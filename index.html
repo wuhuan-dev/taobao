@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<!-- 学号：24001011028 姓名：wuhuan -->
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学号:24001011028 姓名:wuhuan - 淘宝首页</title>
+    <!-- 引入全局样式 -->
+    <link rel="stylesheet" href="style.css">
+    
+    <style>
+        /* ================= 基础重置与电脑端样式 ================= */
+        body {
+            background-color: #f4f4f4;
+            font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft Yahei", sans-serif;
+        }
+
+        .wu_mobile-container {
+            width: 100%;
+            background-color: #f4f4f4;
+            min-height: 100vh;
+            position: relative;
+            padding-bottom: 60px;
+            margin: 0 auto;
+        }
+
+        /* 1. 顶部渐变背景与导航 */
+        .wu_app-header {
+            background: linear-gradient(to bottom, #ffeadf, #ff5000);
+            padding: 15px 10px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .wu_app-nav {
+            display: flex;
+            overflow-x: auto;
+            white-space: nowrap;
+            margin-bottom: 10px;
+            scrollbar-width: none;
+            max-width: 1200px;
+            margin: 0 auto 10px auto;
+        }
+        .wu_app-nav::-webkit-scrollbar { display: none; }
+        .wu_app-nav span {
+            font-size: 16px;
+            margin-right: 15px;
+            color: #333;
+        }
+        .wu_app-nav span.active {
+            font-size: 20px;
+            font-weight: bold;
+            color: #fff;
+            position: relative;
+        }
+        .wu_app-nav span.active::after {
+            content: "";
+            display: block;
+            width: 20px;
+            height: 4px;
+            background: #fff;
+            border-radius: 2px;
+            position: absolute;
+            bottom: -5px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        .wu_app-search {
+            display: flex;
+            align-items: center;
+            background: #fff;
+            border-radius: 20px;
+            padding: 4px 4px 4px 10px;
+            border: 2px solid #fff;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .wu_app-search input {
+            flex: 1;
+            border: none;
+            outline: none;
+            font-size: 14px;
+            padding-left: 8px;
+        }
+        .wu_app-search .wu_search-btn {
+            background: #ff5000;
+            color: #fff;
+            border: none;
+            border-radius: 15px;
+            padding: 8px 18px;
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        /* 2. 金刚区：电脑端默认10列 */
+        .wu_icon-grid {
+            background: #fff;
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 15px 0;
+            padding: 15px 5px;
+            border-radius: 0 0 12px 12px;
+            text-align: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .wu_icon-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 12px;
+            color: #333;
+        }
+        .wu_icon-item img {
+            width: 42px;
+            height: 42px;
+            object-fit: contain;
+            margin-bottom: 5px;
+        }
+
+        /* 3. 三个特色栏目 */
+        .wu_special-row {
+            display: flex;
+            gap: 8px;
+            padding: 10px;
+            background: #fff;
+            margin-top: 10px;
+            max-width: 1200px;
+            margin: 10px auto 0;
+        }
+        .wu_special-card {
+            flex: 1;
+            background: #fff;
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+        }
+        .wu_special-card img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+        }
+        .wu_special-card .wu_tag {
+            position: absolute;
+            top: 0;
+            left: 0;
+            background: rgba(255, 255, 255, 0.8);
+            color: #333;
+            font-size: 12px;
+            font-weight: bold;
+            padding: 3px 6px;
+            border-bottom-right-radius: 8px;
+        }
+        .wu_special-card .wu_price-tag {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            background: rgba(255,255,255,0.9);
+            text-align: center;
+            font-size: 12px;
+            color: #ff5000;
+            font-weight: bold;
+            padding: 4px 0;
+        }
+
+        /* 4. 长条 Banner */
+        .wu_long-banner {
+            padding: 10px;
+            background: #fff;
+            max-width: 1200px;
+            margin: 10px auto 0;
+        }
+        .wu_long-banner img {
+            width: 100%;
+            border-radius: 8px;
+            display: block;
+        }
+
+        /* 5. 左右拼图 */
+        .wu_side-by-side {
+            display: flex;
+            gap: 8px;
+            padding: 0 10px;
+            background: #fff;
+            margin-bottom: 10px;
+            max-width: 1200px;
+            margin: 10px auto;
+        }
+        .wu_side-by-side .wu_side-img {
+            flex: 1;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .wu_side-by-side img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* 6. 悬浮广告条 */
+        .wu_float-ad {
+            margin: 10px auto;
+            max-width: 1180px;
+            background: #fff1f0;
+            border-radius: 8px;
+            padding: 10px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .wu_float-ad .wu_ad-text {
+            font-size: 13px;
+            color: #ff5000;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .wu_float-ad .wu_ad-btn {
+            background: #ff5000;
+            color: #fff;
+            border: none;
+            border-radius: 15px;
+            padding: 6px 15px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        /* 7. 商品列表：电脑端默认 4 列网格 */
+        .wu_app-goods {
+            padding: 10px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .wu_goods-item {
+            background: #fff;
+            border-radius: 10px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .wu_goods-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .wu_goods-item img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            display: block;
+        }
+        .wu_goods-info { padding: 10px; }
+        .wu_goods-title {
+            font-size: 14px;
+            color: #333;
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+        .wu_goods-price {
+            font-size: 20px;
+            color: #ff5000;
+            font-weight: bold;
+        }
+        .wu_goods-price::before { content: "¥"; font-size: 14px; }
+
+        /* 8. 底部固定导航栏 */
+        .wu_tab-bar {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            background: #fff;
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0;
+            border-top: 1px solid #eee;
+            z-index: 100;
+        }
+        .wu_tab-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 11px;
+            color: #666;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .wu_tab-item i { font-size: 22px; margin-bottom: 2px; }
+        .wu_tab-item.active { color: #ff5000; }
+
+        /* ========================================================= */
+        /* ================= F12 手机端适配（媒体查询） ================= */
+        /* ========================================================= */
+        @media (max-width: 768px) {
+            .wu_mobile-container {
+                max-width: 414px; /* 手机上限制最大宽度，居中 */
+            }
+            .wu_app-nav {
+                max-width: 100%;
+            }
+            .wu_app-search {
+                max-width: 100%;
+            }
+            .wu_icon-grid {
+                grid-template-columns: repeat(5, 1fr); /* 手机端变回 5 列 */
+                max-width: 100%;
+            }
+            .wu_app-goods {
+                display: block; /* 取消 Grid */
+                columns: 2; /* 启用双列瀑布流 */
+                column-gap: 10px;
+                max-width: 100%;
+            }
+            .wu_goods-item {
+                margin-bottom: 10px;
+                break-inside: avoid; /* 防止卡片被截断 */
+            }
+            .wu_goods-item img {
+                height: auto; /* 手机端图片高度自适应 */
+            }
+            .wu_tab-bar {
+                max-width: 414px;
+                left: 50%;
+                transform: translateX(-50%);
+            }
+            .wu_special-row, .wu_long-banner, .wu_side-by-side, .wu_float-ad {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="wu_mobile-container">
+        <!-- 1. 顶部区域 -->
+        <header class="wu_app-header">
+            <div class="wu_app-nav">
+                <span>关注</span>
+                <span class="active">推荐</span>
+                <span>闪购<small style="background:#ff5000; color:#fff; padding:0 3px; font-size:10px; border-radius: 2px;">外卖</small></span>
+                <span>国补</span>
+                <span>飞猪</span>
+                <span>双11</span>
+                <span>穿搭</span>
+            </div>
+            <div class="wu_app-search">
+                <span style="font-size:16px; color:#999; margin-right:5px;">🔍</span>
+                <input type="text" placeholder="beautigo">
+                <span style="font-size:18px; color:#999; margin-right:10px;">📷</span>
+                <button class="wu_search-btn">搜索</button>
+            </div>
+        </header>
+
+        <!-- 2. 金刚区图标 -->
+        <div class="wu_icon-grid">
+            <div class="wu_icon-item"><img src="img/icon-1.png" alt="天猫国际"><span>天猫国际</span></div>
+            <div class="wu_icon-item"><img src="img/icon-2.png" alt="红包签到"><span>红包签到</span></div>
+            <div class="wu_icon-item"><img src="img/icon-3.png" alt="试用领取"><span>试用领取</span></div>
+            <div class="wu_icon-item"><img src="img/icon-4.png" alt="淘工厂"><span>淘工厂</span></div>
+            <div class="wu_icon-item"><img src="img/icon-5.png" alt="菜鸟驿站"><span>菜鸟驿站</span></div>
+            <div class="wu_icon-item"><img src="img/icon-6.png" alt="领淘金币"><span>领淘金币</span></div>
+            <div class="wu_icon-item"><img src="img/icon-7.png" alt="芭芭农场"><span>芭芭农场</span></div>
+            <div class="wu_icon-item"><img src="img/icon-8.png" alt="天猫超市"><span>天猫超市</span></div>
+            <div class="wu_icon-item"><img src="img/icon-9.png" alt="连连消"><span>连连消</span></div>
+            <div class="wu_icon-item"><img src="img/icon-10.png" alt="淘宝人生"><span>淘宝人生</span></div>
+        </div>
+
+        <!-- 3. 三个特色栏目 -->
+        <div class="wu_special-row">
+            <div class="wu_special-card">
+                <div class="wu_tag">双11 淘宝直播</div>
+                <img src="img/Banner.png" alt="淘宝直播">
+            </div>
+            <div class="wu_special-card">
+                <div class="wu_tag" style="color:#d81e06;">双11 百亿补贴</div>
+                <img src="img/goods1.png" alt="百亿补贴">
+                <div class="wu_price-tag">¥9.9 <span style="background:#ff5000; color:#fff; padding:0 2px;">补贴价</span></div>
+            </div>
+            <div class="wu_special-card">
+                <div class="wu_tag" style="color:#d81e06;">双11 淘宝秒杀</div>
+                <img src="img/goods2.png" alt="淘宝秒杀">
+                <div class="wu_price-tag">¥3.08 <span style="background:#ff5000; color:#fff; padding:0 2px;">秒杀价</span></div>
+            </div>
+        </div>
+
+        <!-- 4. 长条 Banner -->
+        <div class="wu_long-banner">
+            <img src="img/banner-88.png" alt="双11开门红">
+        </div>
+
+        <!-- 5. 左右拼图 -->
+        <div class="wu_side-by-side">
+            <div class="wu_side-img">
+                <img src="img/banner-left.png" alt="穿搭">
+            </div>
+            <div class="wu_side-img">
+                <img src="img/banner-ulike.png" alt="Ulike">
+            </div>
+        </div>
+
+        <!-- 6. 悬浮广告条 -->
+        <div class="wu_float-ad">
+            <div class="wu_ad-text">
+                <span style="background:#ff0036; color:#fff; padding:1px 4px; border-radius:3px;">补</span>
+                您有满300减30鲜食加补券待领取
+            </div>
+            <button class="wu_ad-btn">立即领取</button>
+        </div>
+
+        <!-- 7. 商品列表 (由 JS 动态渲染) -->
+        <div class="wu_app-goods" id="wu_goods-list">
+            <!-- 数据由下面 JS 渲染 -->
+        </div>
+
+        <!-- 8. 底部固定导航栏 -->
+        <nav class="wu_tab-bar">
+            <a href="index.html" class="wu_tab-item active">
+                <div style="font-size:24px; color:#ff5000; font-weight:bold; line-height: 1;">淘</div>
+                <span>首页</span>
+            </a>
+            <a href="category.html" class="wu_tab-item">
+                <i>📺</i><span>逛逛</span>
+            </a>
+            <a href="about.html" class="wu_tab-item">
+                <i>💬</i><span>消息</span>
+            </a>
+            <a href="cart.html" class="wu_tab-item">
+                <i>🛒</i><span>购物车</span>
+            </a>
+            <a href="profile.html" class="wu_tab-item">
+                <i>👤</i><span>我的淘宝</span>
+            </a>
+        </nav>
+    </div>
+
+    <!-- Fetch 数据交互逻辑 -->
+    <script>
+        fetch('data.json')
+            .then(res => res.json())
+            .then(data => {
+                const goodsList = document.getElementById('wu_goods-list');
+                let html = '';
+                // 复制数据制造瀑布流/多列效果
+                let allGoods = data.concat(data); 
+                
+                allGoods.forEach(item => {
+                    html += `
+                        <div class="wu_goods-item" onclick="window.location.href='detail.html?id=${item.id}'">
+                            <img src="${item.img}" alt="${item.name}">
+                            <div class="wu_goods-info">
+                                <p class="wu_goods-title">${item.name}</p>
+                                <div style="display:flex; justify-content:space-between; align-items:center;">
+                                    <p class="wu_goods-price">${item.price.toFixed(2)}</p>
+                                    <span style="font-size:11px; color:#999;">已售1000+</span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                goodsList.innerHTML = html;
+            })
+            .catch(error => console.error('获取数据失败:', error));
+    </script>
+</body>
+</html>
