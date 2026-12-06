@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<!-- 学号：24001011028 姓名：wuhuan -->
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学号:24001011028 姓名:wuhuan - 注册账号</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background-color: #f4f4f4;
+            display: flex;
+            justify-content: center;
+            font-family: -apple-system, "PingFang SC", "Microsoft Yahei", sans-serif;
+            color: #333;
+        }
+        .wu_page {
+            width: 100%;
+            max-width: 414px;
+            min-height: 100vh;
+            background-color: #f4f4f4;
+        }
+
+        /* 顶部 */
+        .wu_page-header {
+            background: #fff;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid #eee;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .wu_back-link {
+            color: #666;
+            text-decoration: none;
+            font-size: 14px;
+        }
+        .wu_back-link:hover { color: #ff5000; }
+        .wu_page-title {
+            flex: 1;
+            text-align: center;
+            font-size: 17px;
+            font-weight: bold;
+            margin-right: 42px;
+        }
+
+        /* 表单卡片 */
+        .wu_register-box {
+            margin: 20px 15px;
+            background: #fff;
+            border-radius: 10px;
+            padding: 26px 20px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+            position: relative;
+            overflow: hidden;
+        }
+        .wu_register-box::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 4px;
+            background: #ff5000;
+        }
+        .wu_register-logo {
+            text-align: center;
+            font-size: 22px;
+            font-weight: bold;
+            color: #ff5000;
+            margin-bottom: 24px;
+            letter-spacing: 2px;
+        }
+
+        .wu_form-group { margin-bottom: 18px; }
+        .wu_form-group label {
+            display: block;
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 7px;
+        }
+        .wu_form-group input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            outline: none;
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+        .wu_form-group input:focus { border-color: #ff5000; }
+        .wu_error-input { border-color: #ff4d4f !important; background-color: #fff1f0; }
+
+        .wu_error-msg {
+            color: #ff4d4f;
+            font-size: 13px;
+            margin-bottom: 14px;
+            display: none;
+        }
+
+        .wu_btn-register {
+            width: 100%;
+            padding: 13px;
+            background: #ff5000;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .wu_btn-register:hover { background: #e04600; }
+        .wu_btn-register:disabled { background: #ffab80; cursor: not-allowed; }
+
+        .wu_bottom-link {
+            text-align: center;
+            font-size: 13px;
+            color: #666;
+            margin-top: 18px;
+        }
+        .wu_bottom-link a { color: #ff5000; text-decoration: none; }
+    </style>
+</head>
+<body>
+
+    <div class="wu_page">
+        <header class="wu_page-header">
+            <a href="login.html" class="wu_back-link">‹ 返回登录</a>
+            <div class="wu_page-title">注册账号</div>
+        </header>
+
+        <div class="wu_register-box">
+            <div class="wu_register-logo">淘宝注册</div>
+            <div class="wu_error-msg" id="wu_error-msg"></div>
+
+            <form id="wu_register-form">
+                <div class="wu_form-group">
+                    <label>用户名</label>
+                    <input type="text" id="wu_username" placeholder="3~20 个字符" autocomplete="username">
+                </div>
+                <div class="wu_form-group">
+                    <label>密码</label>
+                    <input type="password" id="wu_password" placeholder="6~20 个字符" autocomplete="new-password">
+                </div>
+                <div class="wu_form-group">
+                    <label>确认密码</label>
+                    <input type="password" id="wu_password2" placeholder="请再次输入密码" autocomplete="new-password">
+                </div>
+
+                <button type="submit" class="wu_btn-register" id="wu_submit-btn">注 册</button>
+            </form>
+
+            <div class="wu_bottom-link">已有账号？<a href="login.html">去登录</a></div>
+        </div>
+    </div>
+
+    <script>
+        const wuForm = document.getElementById('wu_register-form');
+        const wuError = document.getElementById('wu_error-msg');
+        const wuSubmitBtn = document.getElementById('wu_submit-btn');
+
+        function wu_showError(message) {
+            wuError.textContent = message;
+            wuError.style.display = 'block';
+        }
+
+        wuForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const userInput = document.getElementById('wu_username');
+            const passInput = document.getElementById('wu_password');
+            const pass2Input = document.getElementById('wu_password2');
+
+            const username = userInput.value.trim();
+            const password = passInput.value.trim();
+            const password2 = pass2Input.value.trim();
+
+            [userInput, passInput, pass2Input].forEach(el => el.classList.remove('wu_error-input'));
+            wuError.style.display = 'none';
+
+            // 前端校验
+            if (username.length < 3 || username.length > 20) {
+                userInput.classList.add('wu_error-input');
+                return wu_showError('用户名长度需为 3~20 个字符');
+            }
+            if (password.length < 6 || password.length > 20) {
+                passInput.classList.add('wu_error-input');
+                return wu_showError('密码长度需为 6~20 个字符');
+            }
+            if (password !== password2) {
+                pass2Input.classList.add('wu_error-input');
+                return wu_showError('两次输入的密码不一致');
+            }
+
+            wuSubmitBtn.disabled = true;
+            wuSubmitBtn.textContent = '注册中...';
+
+            fetch('/api/user/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username: username, password: password })
+            })
+                .then(res => res.json())
+                .then(json => {
+                    if (json.code === 0) {
+                        alert('注册成功，请使用新账号登录');
+                        window.location.href = 'login.html';
+                        return;
+                    }
+                    wu_showError(json.msg || '注册失败');
+                })
+                .catch(() => wu_showError('网络异常，请稍后重试'))
+                .finally(() => {
+                    wuSubmitBtn.disabled = false;
+                    wuSubmitBtn.textContent = '注 册';
+                });
+        });
+    </script>
+</body>
+</html>

@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="style.css">
     
     <style>
-        /* ================= 基础重置与电脑端样式 ================= */
+        /* ================= 基础重置与手机端样式 ================= */
         body {
             background-color: #f4f4f4;
             font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft Yahei", sans-serif;
@@ -17,6 +17,7 @@
 
         .wu_mobile-container {
             width: 100%;
+            max-width: 414px;
             background-color: #f4f4f4;
             min-height: 100vh;
             position: relative;
@@ -92,11 +93,11 @@
             font-weight: bold;
         }
 
-        /* 2. 金刚区：电脑端默认10列 */
+        /* 2. 金刚区：手机端 5 列 */
         .wu_icon-grid {
             background: #fff;
             display: grid;
-            grid-template-columns: repeat(10, 1fr);
+            grid-template-columns: repeat(5, 1fr);
             gap: 15px 0;
             padding: 15px 5px;
             border-radius: 0 0 12px 12px;
@@ -226,12 +227,12 @@
             font-weight: bold;
         }
 
-        /* 7. 商品列表：电脑端默认 4 列网格 */
+        /* 7. 商品列表：手机端两列瀑布流 */
         .wu_app-goods {
             padding: 10px;
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 15px;
+            display: block;
+            columns: 2;
+            column-gap: 10px;
             max-width: 1200px;
             margin: 0 auto;
         }
@@ -241,6 +242,8 @@
             overflow: hidden;
             cursor: pointer;
             transition: transform 0.2s;
+            margin-bottom: 10px;
+            break-inside: avoid;
         }
         .wu_goods-item:hover {
             transform: translateY(-5px);
@@ -248,7 +251,7 @@
         }
         .wu_goods-item img {
             width: 100%;
-            height: 220px;
+            height: auto;
             object-fit: cover;
             display: block;
         }
@@ -274,7 +277,10 @@
         .wu_tab-bar {
             position: fixed;
             bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
             width: 100%;
+            max-width: 414px;
             background: #fff;
             display: flex;
             justify-content: space-around;
@@ -291,48 +297,16 @@
             text-decoration: none;
             cursor: pointer;
         }
-        .wu_tab-item i { font-size: 22px; margin-bottom: 2px; }
-        .wu_tab-item.active { color: #ff5000; }
-
-        /* ========================================================= */
-        /* ================= F12 手机端适配（媒体查询） ================= */
-        /* ========================================================= */
-        @media (max-width: 768px) {
-            .wu_mobile-container {
-                max-width: 414px; /* 手机上限制最大宽度，居中 */
-            }
-            .wu_app-nav {
-                max-width: 100%;
-            }
-            .wu_app-search {
-                max-width: 100%;
-            }
-            .wu_icon-grid {
-                grid-template-columns: repeat(5, 1fr); /* 手机端变回 5 列 */
-                max-width: 100%;
-            }
-            .wu_app-goods {
-                display: block; /* 取消 Grid */
-                columns: 2; /* 启用双列瀑布流 */
-                column-gap: 10px;
-                max-width: 100%;
-            }
-            .wu_goods-item {
-                margin-bottom: 10px;
-                break-inside: avoid; /* 防止卡片被截断 */
-            }
-            .wu_goods-item img {
-                height: auto; /* 手机端图片高度自适应 */
-            }
-            .wu_tab-bar {
-                max-width: 414px;
-                left: 50%;
-                transform: translateX(-50%);
-            }
-            .wu_special-row, .wu_long-banner, .wu_side-by-side, .wu_float-ad {
-                max-width: 100%;
-            }
+        
+        /* 新增：控制 SVG 图标的尺寸 */
+        .wu_tab-item img {
+            width: 24px;
+            height: 24px;
+            margin-bottom: 2px;
+            object-fit: contain;
         }
+        
+        .wu_tab-item.active { color: #ff5000; }
     </style>
 </head>
 <body>
@@ -350,6 +324,7 @@
                 <span>穿搭</span>
             </div>
             <div class="wu_app-search">
+                <!-- 修复了表情乱码，换成了搜索图标 -->
                 <span style="font-size:16px; color:#999; margin-right:5px;">🔍</span>
                 <input type="text" placeholder="beautigo">
                 <span style="font-size:18px; color:#999; margin-right:10px;">📷</span>
@@ -418,23 +393,32 @@
             <!-- 数据由下面 JS 渲染 -->
         </div>
 
-        <!-- 8. 底部固定导航栏 -->
+        <!-- 8. 底部固定导航栏（已替换为 iconfont SVG 图标） -->
         <nav class="wu_tab-bar">
             <a href="index.html" class="wu_tab-item active">
-                <div style="font-size:24px; color:#ff5000; font-weight:bold; line-height: 1;">淘</div>
+                <!-- 这里换成了你下载的 homepage.svg -->
+                <img src="img/homepage.svg" alt="首页">
                 <span>首页</span>
             </a>
             <a href="category.html" class="wu_tab-item">
-                <i>📺</i><span>逛逛</span>
+                <!-- 这里换成了你下载的 shipin.svg -->
+                <img src="img/shipin.svg" alt="逛逛">
+                <span>逛逛</span>
             </a>
             <a href="about.html" class="wu_tab-item">
-                <i>💬</i><span>消息</span>
+                <!-- 这里换成了你下载的 xiaoxi.svg -->
+                <img src="img/xiaoxi.svg" alt="消息">
+                <span>消息</span>
             </a>
             <a href="cart.html" class="wu_tab-item">
-                <i>🛒</i><span>购物车</span>
+                <!-- 这里换成了你下载的 gouwuche.svg -->
+                <img src="img/gouwuche.svg" alt="购物车">
+                <span>购物车</span>
             </a>
             <a href="profile.html" class="wu_tab-item">
-                <i>👤</i><span>我的淘宝</span>
+                <!-- 这里换成了你下载的 wode.svg -->
+                <img src="img/wode.svg" alt="我的淘宝">
+                <span>我的淘宝</span>
             </a>
         </nav>
     </div>

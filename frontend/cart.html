@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<!-- 学号：24001011028 姓名：wuhuan -->
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学号:24001011028 姓名:wuhuan - 购物车</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background-color: #f4f4f4;
+            display: flex;
+            justify-content: center;
+            font-family: -apple-system, "PingFang SC", "Microsoft Yahei", sans-serif;
+            color: #333;
+        }
+        .wu_app-container {
+            width: 100%; max-width: 414px; background-color: #f4f4f4;
+            min-height: 100vh; position: relative; padding-bottom: 130px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.05);
+        }
+        .wu_app-header {
+            background: #fff; height: 44px; display: flex; align-items: center; justify-content: center;
+            font-size: 17px; font-weight: bold; position: sticky; top: 0; z-index: 100; border-bottom: 1px solid #eee;
+        }
+        .wu_cart-list { padding: 10px; display: flex; flex-direction: column; gap: 10px; }
+        .wu_cart-item {
+            background: #fff; border-radius: 12px; padding: 15px; display: flex; gap: 12px;
+            position: relative; box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+        }
+        .wu_cart-img { width: 90px; height: 90px; object-fit: cover; border-radius: 8px; flex-shrink: 0; }
+        .wu_cart-info { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+        .wu_cart-title { font-size: 14px; line-height: 1.4; color: #333; padding-right: 20px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .wu_cart-bottom-row { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+        .wu_cart-price { font-size: 18px; color: #ff5000; font-weight: bold; }
+        .wu_cart-price::before { content: "¥"; font-size: 13px; }
+        .wu_qty-box { display: flex; align-items: center; }
+        .wu_qty-btn { width: 26px; height: 26px; background: #f5f5f5; border: 1px solid #ddd; font-size: 14px; cursor: pointer; display: flex; justify-content: center; align-items: center; }
+        .wu_qty-btn:active { background: #e0e0e0; }
+        .wu_qty-input { width: 36px; height: 26px; text-align: center; border: 1px solid #ddd; border-left: none; border-right: none; outline: none; font-size: 13px; }
+        .wu_del-btn { position: absolute; top: 15px; right: 15px; background: none; border: none; font-size: 16px; color: #999; cursor: pointer; padding: 5px; }
+        .wu_cart-footer {
+            position: fixed; bottom: 55px; width: 100%; max-width: 414px; background: #fff;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 10px 15px; box-shadow: 0 -2px 10px rgba(0,0,0,0.05); z-index: 99;
+        }
+        .wu_total-info { font-size: 13px; color: #666; }
+        .wu_total-price { font-size: 20px; color: #ff5000; font-weight: bold; margin-left: 5px; }
+        .wu_checkout-btn { background: #ff5000; color: #fff; border: none; padding: 8px 24px; border-radius: 20px; font-size: 15px; font-weight: bold; }
+        
+        /* 底部导航 */
+        .wu_tab-bar {
+            position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 414px; background: #fff;
+            display: flex; justify-content: space-around; padding: 6px 0; border-top: 1px solid #eee; z-index: 100;
+        }
+        .wu_tab-item { display: flex; flex-direction: column; align-items: center; font-size: 10px; color: #666; text-decoration: none; }
+        .wu_tab-item.active { color: #ff5000; }
+        .wu_tab-item img { width: 20px; height: 20px; margin-bottom: 2px; object-fit: contain; }
+    </style>
+</head>
+<body>
+
+    <div class="wu_app-container">
+        <header class="wu_app-header">
+            购物车 (<span id="wu_total-count">0</span>)
+        </header>
+
+        <div class="wu_cart-list" id="wu_cart-list">
+            <!-- 由 JS 自动渲染 -->
+        </div>
+
+        <div class="wu_cart-footer">
+            <div class="wu_total-info">
+                合计：<span class="wu_total-price" id="wu_total-price">¥0.00</span>
+            </div>
+            <button class="wu_checkout-btn" onclick="wu_checkout()">去结算</button>
+        </div>
+
+        <!-- 底部导航 (替换为 SVG) -->
+        <nav class="wu_tab-bar">
+            <a href="index.html" class="wu_tab-item">
+                <img src="img/homepage.svg" alt="首页">
+                <span>首页</span>
+            </a>
+            <a href="category.html" class="wu_tab-item">
+                <img src="img/shipin.svg" alt="逛逛">
+                <span>逛逛</span>
+            </a>
+            <a href="about.html" class="wu_tab-item">
+                <img src="img/xiaoxi.svg" alt="消息">
+                <span>消息</span>
+            </a>
+            <a href="cart.html" class="wu_tab-item active">
+                <img src="img/gouwuche.svg" alt="购物车">
+                <span>购物车</span>
+            </a>
+            <a href="profile.html" class="wu_tab-item">
+                <img src="img/wode.svg" alt="我的淘宝">
+                <span>我的淘宝</span>
+            </a>
+        </nav>
+    </div>
+
+    <script>
+        fetch('data.json')
+            .then(res => res.json())
+            .then(data => {
+                let cartData = [
+                    ...data,
+                    { id: 101, name: "d'zzit地素长袖针织衫冬新款", price: 723.00, img: "img/women1.png", qty: 1 },
+                    { id: 102, name: "大码胖mm假两件拼接T恤美式复古", price: 39.68, img: "img/women2.png", qty: 1 },
+                    { id: 103, name: "精梳纯棉长袖T恤2XL建议135-155斤", price: 30.95, img: "img/women3.png", qty: 1 },
+                    { id: 104, name: "300斤大码正肩亨利领长袖T恤", price: 35.90, img: "img/women4.png", qty: 1 },
+                    { id: 201, name: "FILA斐乐官方针织休闲运动裤男", price: 393.69, img: "img/men1.png", qty: 1 },
+                    { id: 202, name: "英伦雅痞假两件格纹衬衫男秋季", price: 120.50, img: "img/men2.png", qty: 1 },
+                    { id: 203, name: "WASSUP VALS宽松夹克套装", price: 189.16, img: "img/men3.png", qty: 1 },
+                    { id: 204, name: "美式复古解构拼接夹克3XL", price: 155.00, img: "img/men4.png", qty: 1 }
+                ];
+
+                cartData.forEach(item => { if(!item.qty) item.qty = 1; });
+
+                window.renderCart = function() {
+                    const listBox = document.getElementById('wu_cart-list');
+                    let html = '';
+                    let totalCount = 0;
+                    let totalPrice = 0;
+
+                    cartData.forEach((item, index) => {
+                        let subtotal = item.price * item.qty;
+                        totalCount += item.qty;
+                        totalPrice += subtotal;
+
+                        html += `
+                            <div class="wu_cart-item">
+                                <button class="wu_del-btn" onclick="delItem(${index})">✕</button>
+                                <a href="detail.html?id=${item.id}">
+                                    <img src="${item.img}" alt="${item.name}" class="wu_cart-img">
+                                </a>
+                                <div class="wu_cart-info">
+                                    <div class="wu_cart-title">${item.name}</div>
+                                    <div class="wu_cart-bottom-row">
+                                        <div class="wu_cart-price">${item.price.toFixed(2)}</div>
+                                        <div class="wu_qty-box">
+                                            <button class="wu_qty-btn" onclick="changeQty(${index}, -1)">-</button>
+                                            <input type="text" class="wu_qty-input" value="${item.qty}" readonly>
+                                            <button class="wu_qty-btn" onclick="changeQty(${index}, 1)">+</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    
+                    listBox.innerHTML = html;
+                    document.getElementById('wu_total-count').innerText = totalCount;
+                    document.getElementById('wu_total-price').innerText = '¥' + totalPrice.toFixed(2);
+                };
+
+                window.renderCart();
+            })
+            .catch(error => {
+                document.getElementById('wu_cart-list').innerHTML = `<p style="text-align: center; padding: 20px; color: red;">数据加载失败！请务必使用 Live Server 打开。</p>`;
+            });
+
+        function changeQty(index, change) {
+            const itemDom = document.querySelectorAll('.wu_cart-item')[index];
+            const input = itemDom.querySelector('.wu_qty-input');
+            let currentQty = parseInt(input.value);
+            
+            if (currentQty + change >= 1) {
+                input.value = currentQty + change;
+                let totalCount = 0;
+                let totalPrice = 0;
+                document.querySelectorAll('.wu_cart-item').forEach((dom, i) => {
+                    let qty = parseInt(dom.querySelector('.wu_qty-input').value);
+                    let priceStr = dom.querySelector('.wu_cart-price').innerText;
+                    let price = parseFloat(priceStr);
+                    totalCount += qty;
+                    totalPrice += (price * qty);
+                });
+                document.getElementById('wu_total-count').innerText = totalCount;
+                document.getElementById('wu_total-price').innerText = '¥' + totalPrice.toFixed(2);
+            }
+        }
+
+        function delItem(index) {
+            if (confirm("确定要删除这个商品吗？")) {
+                const items = document.querySelectorAll('.wu_cart-item');
+                items[index].remove();
+                let totalCount = 0;
+                let totalPrice = 0;
+                document.querySelectorAll('.wu_cart-item').forEach((dom) => {
+                    let qty = parseInt(dom.querySelector('.wu_qty-input').value);
+                    let price = parseFloat(dom.querySelector('.wu_cart-price').innerText);
+                    totalCount += qty;
+                    totalPrice += (price * qty);
+                });
+                document.getElementById('wu_total-count').innerText = document.querySelectorAll('.wu_cart-item').length;
+                document.getElementById('wu_total-price').innerText = '¥' + totalPrice.toFixed(2);
+            }
+        }
+
+        function wu_checkout() { alert("结算成功！（演示功能）"); }
+    </script>
+</body>
+</html>

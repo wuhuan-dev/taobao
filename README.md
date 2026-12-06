@@ -1,0 +1,121 @@
+# 淘宝网页仿制 + 智能导购客服（LLM 应用设计）
+
+**学号：** 24001011028  
+**姓名：** wuhuan  
+**课程：** 高级网页设计 I  
+**实验：** LLM 应用设计（综合设计性）
+
+## 一、项目介绍
+
+本项目在原有淘宝仿制静态页面的基础上，增加了基于大语言模型的**智能导购客服“小淘”**。系统采用前后端分离架构：
+
+- 前端：原生 HTML/CSS/JavaScript，共 9 个页面（首页、分类、详情、购物车、登录、个人中心、消息、后台管理、AI 导购）；
+- 中间层：Node.js + Express，负责保管 API Key、转发大模型请求、跨域处理、统一响应与日志；
+- 模型服务：硅基流动 SiliconFlow，默认模型 `deepseek-ai/DeepSeek-V4-Flash`；
+- 数据层：开发环境使用 JSON 文件持久化会话，另提供 MySQL 8.0 建表脚本与表结构文档。
+
+## 二、目录结构
+
+```
+├─ frontend/                 前端页面（Express 静态托管）
+│  ├─ index.html             淘宝首页（底部导航含 AI 导购入口）
+│  ├─ ai.html / ai.js / ai.css   AI 智能导购客服
+│  ├─ category.html / detail.html / cart.html
+│  ├─ login.html / profile.html / about.html / admin.html
+│  ├─ data.json / style.css / img/
+├─ backend/                  后端中间层
+│  ├─ server.js              入口（跨域、日志、静态托管、路由）
+│  ├─ routes/ai.js           AI 接口
+│  ├─ services/llm.js        大模型调用（流式 + 非流式）
+│  ├─ services/context.js    Token 预算与历史压缩
+│  ├─ services/store.js      会话存储
+│  ├─ prompts/system.js      系统提示词
+│  ├─ .env.example           配置模板
+│  ├─ wuhuan_interface.md      接口清单
+│  ├─ wuhuan_database.md       数据表设计
+│  └─ schema.sql             MySQL 建表脚本
+├─ AGENTS.md                 开发规约
+├─ wuhuan_prompt.md         AI 开发提示词记录
+└─ README.md
+```
+
+## 三、环境要求
+
+- Node.js 18 及以上（本项目在 Node.js 24 下验证）
+- 硅基流动账号与 API Key（或任意 OpenAI 兼容平台）
+- 浏览器：Chrome / Edge
+- 可选：MySQL 8.0（使用 JSON 存储时不需要）
+
+## 四、启动步骤
+
+```bash
+# 1. 安装后端依赖
+cd backend
+npm install
+
+# 2. 配置密钥
+copy .env.example .env      # Windows
+# 编辑 .env，填写 LLM_API_KEY=sk-xxxx
+# 如需更换模型，修改 LLM_MODEL
+
+# 3. 启动服务
+npm start
+```
+
+浏览器访问：
+
+- 首页：<http://localhost:8028/>
+- AI 智能导购：<http://localhost:8028/ai.html>
+
+`.env` 已被 `.gitignore` 排除，密钥不会进入代码仓库。
+
+## 五、功能清单
+
+### 1. AI 智能导购客服
+
+- 多轮对话：按会话保存上下文，刷新页面后可从会话列表回放历史。
+- 流式输出：SSE 逐字渲染，支持“停止”中断。
+- 上下文压缩：估算 Token 超过 `CONTEXT_TOKEN_BUDGET`（默认 3000）时，早期消息自动摘要并写入会话摘要，页面顶部展示摘要。
+- 会话管理：新建、切换、重命名、删除、导出 Markdown。
+- 错误处理：未配置密钥、超时、上游异常均以统一格式提示。
+- 提示词约束：角色、任务、约束、输出格式四要素 + 店铺事实清单，避免编造价格与优惠。
+
+### 2. 原有淘宝页面
+
+首页商品瀑布流、分类页、商品详情数量与总价计算、购物车、登录校验、个人中心、消息中心、后台数据表格等，均保持原有功能与响应式布局。
+
+## 六、接口摘要
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | /api/ai/config | 模型配置（不含密钥） |
+| GET | /api/ai/prompt | 系统提示词全文 |
+| GET | /api/ai/conversations | 会话列表 |
+| POST | /api/ai/conversations | 新建会话 |
+| GET | /api/ai/conversations/:id | 会话详情 |
+| PATCH | /api/ai/conversations/:id | 重命名 |
+| DELETE | /api/ai/conversations/:id | 删除 |
+| GET | /api/ai/conversations/:id/export | 导出 Markdown |
+| POST | /api/ai/chat | 聊天（默认 SSE 流式） |
+
+完整请求/响应示例见 [backend/wuhuan_interface.md](backend/wuhuan_interface.md)。
+
+## 七、数据库
+
+默认使用文件存储，无需 MySQL 即可运行。若需切换 MySQL：
+
+```bash
+mysql -u root -p < backend/schema.sql
+```
+
+表结构与测试数据说明见 [backend/wuhuan_database.md](backend/wuhuan_database.md)。
+
+## 八、测试取证建议
+
+1. 启动后端后，终端会打印每次请求的完整提示词与模型返回内容，可截图作为“发送给 LLM 的提示词”。
+2. 浏览器按 F12 打开控制台，发送消息后可看到 `[发送给后端]` 与 `[收到模型信息]` 日志。
+3. 连续发送 10 轮以上对话，可触发“上下文压缩”，终端会打印 `[上下文压缩] 已将 N 条历史消息压缩为摘要`。
+
+## 九、说明
+
+前端页面未使用 Vue/React/Bootstrap 等第三方框架与 CDN，所有 CSS 类名使用 `wu_` 前缀；AI 相关新增代码同样遵循该约定。

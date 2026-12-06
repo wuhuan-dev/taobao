@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<!-- 学号：24001011028 姓名：wuhuan -->
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学号:24001011028 姓名:wuhuan - 用户登录</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body { background-color: #f5f5f5; }
+
+        .wu_login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: calc(100vh - 100px);
+        }
+
+        .wu_login-box {
+            width: 400px;
+            background: #fff;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .wu_login-box::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 4px;
+            background: #ff5000;
+        }
+
+        .wu_login-logo {
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: #ff5000;
+            margin-bottom: 30px;
+            letter-spacing: 2px;
+        }
+
+        .wu_form-group { margin-bottom: 20px; position: relative; }
+        .wu_form-group label { display: block; font-size: 14px; color: #333; margin-bottom: 8px; }
+        .wu_form-group input {
+            width: 100%; padding: 12px 15px; border: 1px solid #ddd;
+            border-radius: 4px; outline: none; font-size: 14px; transition: border-color 0.2s;
+        }
+        .wu_form-group input:focus { border-color: #ff5000; }
+        .wu_error-input { border-color: #ff4d4f !important; background-color: #fff1f0; }
+
+        #wu_error-msg { color: #ff4d4f; font-size: 13px; text-align: left; margin-bottom: 15px; display: none; }
+
+        .wu_btn-login {
+            width: 100%; padding: 14px; background: #ff5000; color: white;
+            border: none; border-radius: 4px; cursor: pointer; font-size: 16px;
+            font-weight: bold; transition: background 0.2s;
+        }
+        .wu_btn-login:hover { background: #e04600; }
+
+        .wu_login-links {
+            display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 25px;
+        }
+        .wu_login-links a { color: #666; text-decoration: none; }
+        .wu_login-links a:hover { color: #ff5000; }
+
+        /* ================= 第三方登录样式 ================= */
+        .wu_third-party {
+            border-top: 1px solid #eee;
+            padding-top: 20px;
+            text-align: center;
+        }
+        .wu_third-party-title {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 15px;
+            position: relative;
+        }
+        
+        .wu_icons-group {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+        }
+
+        .wu_icon-btn {
+            width: 40px; height: 40px; border-radius: 50%;
+            display: flex; justify-content: center; align-items: center;
+            cursor: pointer; transition: transform 0.2s;
+        }
+        .wu_icon-btn:hover { transform: scale(1.15); }
+        
+        /* 微信绿 */
+        .wu_icon-wechat { background: #07c160; }
+        /* QQ蓝 */
+        .wu_icon-qq { background: #12b7f5; }
+        /* 支付宝蓝 */
+        .wu_icon-alipay { background: #1677ff; }
+
+        /* 用 SVG 控制图标大小和颜色 */
+        .wu_icon-btn svg { width: 24px; height: 24px; fill: #fff; }
+
+        /* 手机端适配 */
+        @media (max-width: 768px) {
+            .wu_login-box { width: 90%; padding: 30px 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="wu_header">
+        <div class="wu_container wu_header-inner">
+            <div class="wu_header-left">
+                <a href="index.html" class="wu_logo">淘宝网</a>
+                <span>欢迎登录</span>
+            </div>
+            <nav class="wu_nav">
+                <a href="index.html">返回首页</a>
+                <a href="cart.html">购物车</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="wu_login-container">
+        <div class="wu_login-box">
+            <div class="wu_login-logo">淘宝登录</div>
+            
+            <div id="wu_error-msg">⚠️ 请输入账号和密码</div>
+            
+            <form id="wu_login-form">
+                <div class="wu_form-group">
+                    <label>账号</label>
+                    <input type="text" id="wu_username" placeholder="请输入手机号/用户名">
+                </div>
+                <div class="wu_form-group">
+                    <label>密码</label>
+                    <input type="password" id="wu_password" placeholder="请输入登录密码">
+                </div>
+                
+                <button type="submit" class="wu_btn-login" style="margin-bottom: 15px;">登 录</button>
+                
+                <div class="wu_login-links">
+                    <a href="#" onclick="alert('演示功能：忘记密码')">忘记密码?</a>
+                    <a href="register.html">免费注册</a>
+                </div>
+            </form>
+
+            <!-- 第三方登录区域 -->
+            <div class="wu_third-party">
+                <div class="wu_third-party-title">其他方式登录</div>
+                <div class="wu_icons-group">
+                    <!-- 微信 SVG -->
+                    <div class="wu_icon-btn wu_icon-wechat" title="微信登录" onclick="thirdLogin('微信')">
+                        <svg viewBox="0 0 1024 1024"><path d="M682.666667 618.666667c-8.533333-4.266667-21.333333 0-25.6 4.266666-4.266667 8.533333-8.533333 17.066667-17.066667 21.333334-12.8 8.533333-29.866667 12.8-42.666667 12.8-38.4 0-72.533333-17.066667-98.133333-46.933334-8.533333-8.533333-12.8-21.333333-12.8-34.133333 0-21.333333 12.8-42.666667 29.866667-55.466667 17.066667-12.8 38.4-21.333333 59.733333-21.333333 17.066667 0 34.133333 4.266667 46.933333 17.066666 12.8 8.533333 25.6 21.333333 34.133334 34.133334 8.533333 17.066667 21.333333 25.6 38.4 25.6 21.333333 0 38.4-17.066667 38.4-38.4 0-34.133333-21.333333-64-51.2-81.066667-29.866667-21.333333-68.266667-29.866667-106.666667-29.866667-55.466667 0-110.933333 17.066667-153.6 51.2-42.666667 34.133333-64 81.066667-64 136.533334 0 25.6 4.266667 46.933333 17.066667 68.266666-8.533333 21.333333-21.333333 38.4-34.133333 55.466667-4.266667 4.266667-8.533333 8.533333-8.533333 12.8 0 8.533333 4.266667 12.8 8.533333 12.8 4.266667 0 8.533333 0 12.8-4.266667 12.8-8.533333 25.6-21.333333 34.133333-34.133333 29.866667 21.333333 68.266667 34.133333 106.666667 34.133333 21.333333 0 42.666667-4.266667 59.733333-8.533333 8.533333 0 17.066667 4.266667 25.6 4.266666 21.333333 0 38.4-17.066667 38.4-38.4 0-17.066667-8.533333-29.866667-25.6-38.4z m-110.933334-341.333334c-179.2 0-320 119.466667-320 264.533334 0 89.6 51.2 166.4 128 213.333333 0 4.266667-4.266667 8.533333-4.266666 12.8-4.266667 12.8-8.533333 25.6-8.533334 38.4 0 8.533333 4.266667 12.8 12.8 12.8 8.533333 0 17.066667-4.266667 21.333334-12.8l42.666666-42.666667c25.6 4.266667 51.2 8.533333 76.8 8.533334 179.2 0 320-119.466667 320-264.533334S750.933333 277.333333 571.733333 277.333333z m-170.666666 170.666667c-17.066667 0-29.866667-12.8-29.866667-29.866667s12.8-29.866667 29.866667-29.866667 29.866667 12.8 29.866667 29.866667-12.8 29.866667-29.866667 29.866667z m170.666666 0c-17.066667 0-29.866667-12.8-29.866666-29.866667s12.8-29.866667 29.866666-29.866667 29.866667 12.8 29.866667 29.866667-12.8 29.866667-29.866667 29.866667z"></path></svg>
+                    </div>
+                    <!-- QQ SVG -->
+                    <div class="wu_icon-btn wu_icon-qq" title="QQ登录" onclick="thirdLogin('QQ')">
+                        <svg viewBox="0 0 1024 1024"><path d="M824.8 613.2c-16-51.4-34.4-94.6-62.7-165.3C766.5 262.2 689.3 112 511.5 112 331.7 112 256.2 265.2 261 447.9c-28.4 70.8-46.7 113.7-62.7 165.3-16 51.4-9.7 65.4-13.1 79.3-3.3 13.7-1.2 27.1 18 33 18.1 5.5 42.3-16 76.3-45.1 16.8-14.5 30-24.7 42.9-34.8 8.8 16.2 24.8 32.7 47.9 47.2C383 714 401.1 755.4 422.5 788.9 442.5 820 473.5 844 511.5 844c37.6 0 68.3-23.3 88-53.6 21.7-33.5 39-73.1 53.2-94.3 23.2-14.8 39.4-31.7 47.9-47.2 12.9 10.1 26.1 20.3 42.9 34.8 34 29.1 58.2 50.6 76.3 45.1 19.2-5.9 21.3-19.3 18-33-3.4-13.9 2.9-27.9-13.1-79.3z"></path></svg>
+                    </div>
+                    <!-- 支付宝 SVG -->
+                    <div class="wu_icon-btn wu_icon-alipay" title="支付宝登录" onclick="thirdLogin('支付宝')">
+                        <svg viewBox="0 0 1024 1024"><path d="M512 85.333333c235.648 0 426.666667 191.018667 426.666667 426.666667s-191.018667 426.666667-426.666667 426.666667S85.333333 747.648 85.333333 512 276.352 85.333333 512 85.333333z m269.482667 553.813334c-32.512-15.36-72.533333-31.914667-115.84-46.933334 24.405333-40.96 44.288-86.784 57.685333-136.277333H482.901333v-43.648h146.688v-27.904H482.901333V299.648h-65.536v84.736H268.586667v27.904h148.778666v43.648H285.866667v27.904h238.08c-9.130667 27.562667-20.224 53.504-33.024 77.610667-49.152-16.426667-96.170667-28.757333-127.616-28.757334-67.413333 0-110.933333 29.184-127.146667 68.010667-17.066667 40.96 1.28 99.84 80.725333 99.84 82.090667 0 148.821333-43.136 192.682667-100.181333 61.013333 29.354667 126.122667 68.352 181.589333 110.165333-30.848 57.258667-100.693333 104.106667-195.669333 104.106667-94.549333 0-167.168-42.368-197.674667-83.712-15.104-20.48-13.824-37.205333-13.824-37.205333l-43.264 2.901333s-3.328 23.808 12.970667 50.261333c35.285333 57.429333 124.928 107.690667 241.408 107.690667 128.768 0 210.176-64.384 240.896-139.562667 17.621333 11.136 34.816 22.784 51.2 34.986667 49.066667 36.437333 94.890667 51.2 94.890667 51.2v-113.493333c-1.536 0-38.272-16.853333-87.893333-40.277334zM368.298667 607.232c-53.504 0-56.832-34.133333-48.128-53.333333 8.277333-18.005333 31.061333-31.104 58.709333-31.104 23.594667 0 52.736 8.576 84.053333 20.608-31.104 43.477333-61.866667 63.829333-94.634666 63.829333z"></path></svg>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // 表单验证 + 真实登录
+        document.getElementById('wu_login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            let userInput = document.getElementById('wu_username');
+            let passInput = document.getElementById('wu_password');
+            let errorMsg = document.getElementById('wu_error-msg');
+            
+            let user = userInput.value.trim();
+            let pass = passInput.value.trim();
+
+            userInput.classList.remove('wu_error-input');
+            passInput.classList.remove('wu_error-input');
+
+            if(user === '' || pass === '') {
+                errorMsg.textContent = '⚠️ 请输入账号和密码';
+                errorMsg.style.display = 'block';
+                if(user === '') userInput.classList.add('wu_error-input');
+                if(pass === '') passInput.classList.add('wu_error-input');
+                return;
+            }
+
+            errorMsg.style.display = 'none';
+
+            fetch('/api/user/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username: user, password: pass })
+            })
+                .then(res => res.json())
+                .then(json => {
+                    if (json.code === 0 && json.data && json.data.token) {
+                        localStorage.setItem('wu_token', json.data.token);
+                        localStorage.setItem('wu_username', json.data.user.username);
+                        alert('🎉 登录成功！即将进入后台管理页...');
+                        window.location.href = 'admin.html';
+                    } else {
+                        errorMsg.textContent = '⚠️ ' + (json.msg || '登录失败');
+                        errorMsg.style.display = 'block';
+                    }
+                })
+                .catch(() => {
+                    errorMsg.textContent = '⚠️ 网络异常，请稍后重试';
+                    errorMsg.style.display = 'block';
+                });
+        });
+
+        // 第三方登录弹窗逻辑
+        function thirdLogin(platform) {
+            alert('正在唤起【' + platform + '】授权登录...\n\n(演示功能：真实环境会跳转到第三方应用)');
+            // 模拟登录成功后跳转
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>

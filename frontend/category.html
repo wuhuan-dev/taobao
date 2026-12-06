@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<!-- 学号：24001011028 姓名：wuhuan -->
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学号:24001011028 姓名:wuhuan - 分类栏目</title>
+    <style>
+        /* ================= 手机端基础重置 ================= */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background-color: #f4f4f4;
+            display: flex;
+            justify-content: center;
+            font-family: -apple-system, "PingFang SC", "Microsoft Yahei", sans-serif;
+        }
+        .wu_app-container {
+            width: 100%;
+            max-width: 414px;
+            background-color: #f4f4f4;
+            min-height: 100vh;
+            position: relative;
+            padding-bottom: 60px;
+        }
+
+        /* ================= 顶部导航与切换 ================= */
+        .wu_top-bar {
+            background: #fff;
+            padding: 15px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #eee;
+        }
+        .wu_top-title { font-size: 18px; font-weight: bold; color: #333; }
+        .wu_switch-btns { display: flex; gap: 8px; }
+        .wu_switch-btn {
+            padding: 4px 12px; border-radius: 15px; border: 1px solid #ff5000;
+            background: #fff; color: #ff5000; font-size: 13px; cursor: pointer; transition: 0.3s;
+        }
+        .wu_switch-btn.active { background: #ff5000; color: #fff; }
+
+        /* ================= 左图右文列表 ================= */
+        .wu_list-container {
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .wu_list-item {
+            display: flex;
+            background: #fff;
+            border-radius: 10px;
+            padding: 10px;
+            cursor: pointer;
+        }
+        .wu_list-img {
+            width: 110px;
+            height: 110px;
+            border-radius: 8px;
+            object-fit: cover;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+        .wu_list-info { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+        .wu_list-title { font-size: 14px; font-weight: bold; color: #333; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .wu_list-tags { font-size: 12px; color: #ff5000; margin-top: 5px; }
+        .wu_list-price-row { display: flex; align-items: baseline; gap: 8px; margin-top: 5px; }
+        .wu_list-price { font-size: 20px; color: #ff5000; font-weight: bold; }
+        .wu_list-price::before { content: "¥"; font-size: 14px; }
+        .wu_list-sales { font-size: 12px; color: #999; }
+
+        /* ================= 底部导航 ================= */
+        .wu_tab-bar {
+            position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 414px; background: #fff;
+            display: flex; justify-content: space-around; padding: 8px 0; border-top: 1px solid #eee; z-index: 100;
+        }
+        .wu_tab-item { display: flex; flex-direction: column; align-items: center; font-size: 11px; color: #666; text-decoration: none; }
+        .wu_tab-item.active { color: #ff5000; }
+        .wu_tab-item img { width: 20px; height: 20px; margin-bottom: 2px; object-fit: contain; }
+    </style>
+</head>
+<body>
+
+    <div class="wu_app-container">
+        <!-- 顶部 -->
+        <div class="wu_top-bar">
+            <div class="wu_top-title" id="wu_header_title">👗 女装精选</div>
+            <div class="wu_switch-btns">
+                <button class="wu_switch-btn active" onclick="switchCate('women', this)">女装</button>
+                <button class="wu_switch-btn" onclick="switchCate('men', this)">男装</button>
+            </div>
+        </div>
+
+        <!-- 列表区 -->
+        <div class="wu_list-container" id="wu_cate-list">
+            <p style="text-align:center; padding:20px;">正在加载数据...</p>
+        </div>
+
+        <!-- 底部导航 (替换为 SVG) -->
+        <nav class="wu_tab-bar">
+            <a href="index.html" class="wu_tab-item">
+                <img src="img/homepage.svg" alt="首页">
+                <span>首页</span>
+            </a>
+            <a href="category.html" class="wu_tab-item active">
+                <img src="img/shipin.svg" alt="逛逛">
+                <span>逛逛</span>
+            </a>
+            <a href="about.html" class="wu_tab-item">
+                <img src="img/xiaoxi.svg" alt="消息">
+                <span>消息</span>
+            </a>
+            <a href="cart.html" class="wu_tab-item">
+                <img src="img/gouwuche.svg" alt="购物车">
+                <span>购物车</span>
+            </a>
+            <a href="profile.html" class="wu_tab-item">
+                <img src="img/wode.svg" alt="我的淘宝">
+                <span>我的淘宝</span>
+            </a>
+        </nav>
+    </div>
+
+    <script>
+        const fallbackData = {
+            women: [
+                { id: 101, title: "d'zzit地素长袖针织衫冬新款", price: "723", sales: "700+", tag: "天猫 双11 消费券", img: "img/women1.png" },
+                { id: 102, title: "大码胖mm假两件拼接T恤美式复古", price: "39.68", sales: "3000+", tag: "双11 退货宝", img: "img/women2.png" },
+                { id: 103, title: "精梳纯棉长袖T恤2XL建议135-155斤", price: "30.95", sales: "200+", tag: "秋上新", img: "img/women3.png" },
+                { id: 104, title: "300斤大码正肩亨利领长袖T恤", price: "35.9", sales: "8000+", tag: "双11", img: "img/women4.png" }
+            ],
+            men: [
+                { id: 201, title: "FILA斐乐官方针织休闲运动裤男", price: "393.69", sales: "7000+", tag: "天猫 双11 超级爆款", img: "img/men1.png" },
+                { id: 202, title: "英伦雅痞假两件格纹衬衫男秋季", price: "120.5", sales: "1万+", tag: "同款优选", img: "img/men2.png" },
+                { id: 203, title: "WASSUP VALS宽松夹克套装", price: "189.16", sales: "2000+", tag: "双11 慢人休闲风", img: "img/men3.png" },
+                { id: 204, title: "美式复古解构拼接夹克3XL", price: "155", sales: "1000+", tag: "双11 秋意慵懒搭", img: "img/men4.png" }
+            ]
+        };
+
+        // 前端栏目标识与后端分类名映射
+        const categoryMap = { women: '女装', men: '男装' };
+
+        function wu_escape(text) {
+            return String(text === undefined || text === null ? '' : text).replace(/[&<>"']/g, ch => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[ch]));
+        }
+
+        function renderItems(items) {
+            const listBox = document.getElementById('wu_cate-list');
+            if (!items || items.length === 0) {
+                listBox.innerHTML = '<p style="text-align:center; padding:30px; color:#999;">该分类暂无商品</p>';
+                return;
+            }
+            let html = '';
+            items.forEach(item => {
+                html += `
+                    <div class="wu_list-item" onclick="window.location.href='detail.html?id=${encodeURIComponent(item.id)}'">
+                        <img src="${wu_escape(item.img)}" alt="${wu_escape(item.title)}" class="wu_list-img">
+                        <div class="wu_list-info">
+                            <div>
+                                <div class="wu_list-title">${wu_escape(item.title)}</div>
+                                <div class="wu_list-tags">${wu_escape(item.tag)}</div>
+                            </div>
+                            <div class="wu_list-price-row">
+                                <div class="wu_list-price">${wu_escape(item.price)}</div>
+                                <div class="wu_list-sales">${wu_escape(item.sales)}人付款</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            listBox.innerHTML = html;
+        }
+
+        function renderFallback(type) {
+            renderItems(fallbackData[type]);
+        }
+
+        function renderList(type) {
+            fetch('/api/products/list?category=' + encodeURIComponent(categoryMap[type]) + '&page=1&size=50')
+                .then(res => res.json())
+                .then(json => {
+                    if (json.code === 0 && json.data && Array.isArray(json.data.list) && json.data.list.length > 0) {
+                        const items = json.data.list.map(item => ({
+                            id: item.id,
+                            title: item.name,
+                            price: Number(item.price || 0).toFixed(2),
+                            sales: '1000+',
+                            tag: item.category
+                                ? item.category + (item.stock === undefined ? '' : ' · 库存' + item.stock)
+                                : '好物推荐',
+                            img: item.img
+                        }));
+                        renderItems(items);
+                    } else {
+                        renderFallback(type);
+                    }
+                })
+                .catch(() => renderFallback(type));
+        }
+
+        function switchCate(type, btnElement) {
+            document.getElementById('wu_header_title').innerText = type === 'women' ? '👗 女装精选' : '🧥 男装精选';
+            document.querySelectorAll('.wu_switch-btn').forEach(btn => btn.classList.remove('active'));
+            btnElement.classList.add('active');
+            renderList(type);
+        }
+
+        renderList('women');
+    </script>
+</body>
+</html>

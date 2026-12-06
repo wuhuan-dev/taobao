@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<!-- 学号：24001011028 姓名：wuhuan -->
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学号:24001011028 姓名:wuhuan - 后台管理</title>
+    <script>
+        // 未登录立即跳回登录页
+        if (!localStorage.getItem('wu_token')) {
+            location.replace('login.html');
+        }
+    </script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background-color: #f4f4f4;
+            display: flex;
+            justify-content: center;
+            font-family: -apple-system, "PingFang SC", "Microsoft Yahei", sans-serif;
+            color: #333;
+        }
+        .wu_admin-container {
+            width: 100%;
+            max-width: 414px;
+            min-height: 100vh;
+            background-color: #f4f4f4;
+            padding-bottom: 20px;
+        }
+
+        /* ================= 顶部 ================= */
+        .wu_admin-header {
+            background: #fff;
+            padding: 14px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #eee;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .wu_admin-title { font-size: 18px; font-weight: bold; color: #333; }
+        .wu_admin-user { font-size: 12px; color: #999; margin-top: 3px; }
+        .wu_logout-btn {
+            background: #fff;
+            color: #ff5000;
+            border: 1px solid #ff5000;
+            border-radius: 15px;
+            padding: 5px 14px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .wu_logout-btn:hover { background: #fff5f0; }
+
+        /* ================= 标签栏 ================= */
+        .wu_admin-tabs {
+            display: flex;
+            background: #fff;
+            border-bottom: 1px solid #eee;
+            position: sticky;
+            top: 62px;
+            z-index: 99;
+        }
+        .wu_tab-btn {
+            flex: 1;
+            background: none;
+            border: none;
+            border-bottom: 2px solid transparent;
+            padding: 11px 4px;
+            font-size: 13px;
+            color: #666;
+            cursor: pointer;
+        }
+        .wu_tab-btn.active {
+            color: #ff5000;
+            font-weight: bold;
+            border-bottom-color: #ff5000;
+        }
+
+        /* ================= 面板 ================= */
+        .wu_panel { padding: 10px; }
+        .wu_panel[hidden] { display: none; }
+
+        /* 统计卡片 */
+        .wu_stat-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        .wu_stat-card {
+            background: #fff;
+            border-radius: 8px;
+            padding: 14px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+        }
+        .wu_stat-value { font-size: 22px; font-weight: bold; color: #ff5000; }
+        .wu_stat-label { font-size: 12px; color: #999; margin-top: 4px; }
+
+        /* 图表 */
+        .wu_chart-card {
+            background: #fff;
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 10px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+        }
+        .wu_chart-title { font-size: 13px; font-weight: bold; color: #333; margin-bottom: 8px; }
+        #wu_chart { width: 100%; height: 230px; display: block; }
+
+        /* 工具栏 */
+        .wu_toolbar {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+        .wu_search {
+            flex: 1;
+            min-width: 0;
+            padding: 8px 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 13px;
+            outline: none;
+        }
+        .wu_search:focus { border-color: #ff5000; }
+        .wu_btn {
+            border: none;
+            border-radius: 6px;
+            padding: 8px 11px;
+            font-size: 12px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .wu_btn-search { background: #ff9000; color: #fff; }
+        .wu_btn-add { background: #ff5000; color: #fff; }
+        .wu_btn-cancel { background: #f0f0f0; color: #666; }
+        .wu_btn-save { background: #ff5000; color: #fff; }
+
+        /* 表格 */
+        .wu_table-wrap {
+            background: #fff;
+            border-radius: 8px;
+            overflow-x: auto;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+        }
+        .wu_table {
+            width: 100%;
+            min-width: 520px;
+            border-collapse: collapse;
+        }
+        .wu_table th, .wu_table td {
+            padding: 9px 7px;
+            font-size: 12px;
+            text-align: left;
+            border-bottom: 1px solid #f2f2f2;
+            vertical-align: middle;
+        }
+        .wu_table th { background: #fafafa; color: #666; font-weight: normal; }
+        .wu_table td.wu_cell-name {
+            max-width: 130px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .wu_table .wu_empty { text-align: center; color: #999; padding: 20px 0; }
+        .wu_mini {
+            border: 1px solid #ff5000;
+            color: #ff5000;
+            background: #fff;
+            border-radius: 3px;
+            padding: 3px 7px;
+            font-size: 11px;
+            cursor: pointer;
+            margin-right: 4px;
+        }
+        .wu_mini-danger { border-color: #ff4d4f; color: #ff4d4f; }
+
+        /* 分页 */
+        .wu_pager {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 2px;
+            font-size: 12px;
+            color: #666;
+        }
+        .wu_page-btn {
+            border: 1px solid #ddd;
+            background: #fff;
+            color: #666;
+            border-radius: 4px;
+            padding: 5px 10px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .wu_page-btn:disabled { color: #ccc; border-color: #eee; cursor: not-allowed; }
+
+        /* ================= 模态层 ================= */
+        .wu_modal-mask {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.45);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+            padding: 20px;
+        }
+        .wu_modal-mask[hidden] { display: none; }
+        .wu_modal {
+            width: 100%;
+            max-width: 360px;
+            max-height: 80vh;
+            overflow-y: auto;
+            background: #fff;
+            border-radius: 10px;
+        }
+        .wu_modal-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 16px;
+            border-bottom: 1px solid #f2f2f2;
+            font-size: 15px;
+            font-weight: bold;
+        }
+        .wu_modal-close {
+            border: none;
+            background: none;
+            font-size: 22px;
+            line-height: 1;
+            color: #999;
+            cursor: pointer;
+        }
+        .wu_modal-body { padding: 14px 16px; }
+        .wu_field { margin-bottom: 12px; }
+        .wu_field label { display: block; font-size: 12px; color: #666; margin-bottom: 5px; }
+        .wu_field input, .wu_field select, .wu_field textarea {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 13px;
+            outline: none;
+            font-family: inherit;
+        }
+        .wu_field input:focus, .wu_field select:focus, .wu_field textarea:focus { border-color: #ff5000; }
+        .wu_field textarea { min-height: 66px; resize: vertical; }
+        .wu_modal-foot {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            padding: 12px 16px;
+            border-top: 1px solid #f2f2f2;
+        }
+        .wu_modal-foot .wu_btn { padding: 8px 18px; font-size: 13px; }
+    </style>
+</head>
+<body>
+
+    <div class="wu_admin-container">
+        <header class="wu_admin-header">
+            <div>
+                <div class="wu_admin-title">后台管理</div>
+                <div class="wu_admin-user">当前用户：<span id="wu_admin-user">-</span></div>
+            </div>
+            <button class="wu_logout-btn" onclick="wu_logout()">退出</button>
+        </header>
+
+        <nav class="wu_admin-tabs">
+            <button class="wu_tab-btn active" data-tab="dashboard">仪表盘</button>
+            <button class="wu_tab-btn" data-tab="products">商品管理</button>
+            <button class="wu_tab-btn" data-tab="categories">分类管理</button>
+            <button class="wu_tab-btn" data-tab="users">用户管理</button>
+        </nav>
+
+        <!-- 仪表盘 -->
+        <section class="wu_panel" id="wu_panel-dashboard">
+            <div class="wu_stat-grid">
+                <div class="wu_stat-card">
+                    <div class="wu_stat-value" id="wu_stat-products">-</div>
+                    <div class="wu_stat-label">商品总数</div>
+                </div>
+                <div class="wu_stat-card">
+                    <div class="wu_stat-value" id="wu_stat-categories">-</div>
+                    <div class="wu_stat-label">分类总数</div>
+                </div>
+                <div class="wu_stat-card">
+                    <div class="wu_stat-value" id="wu_stat-users">-</div>
+                    <div class="wu_stat-label">用户总数</div>
+                </div>
+                <div class="wu_stat-card">
+                    <div class="wu_stat-value" id="wu_stat-conversations">-</div>
+                    <div class="wu_stat-label">会话总数</div>
+                </div>
+            </div>
+
+            <div class="wu_chart-card">
+                <div class="wu_chart-title">各分类商品数量</div>
+                <canvas id="wu_chart" height="230"></canvas>
+            </div>
+        </section>
+
+        <!-- 商品管理 -->
+        <section class="wu_panel" id="wu_panel-products" hidden>
+            <div class="wu_toolbar">
+                <input class="wu_search" id="wu_kw-products" data-type="products" placeholder="搜索商品名称/描述">
+                <button class="wu_btn wu_btn-search" onclick="wu_search('products')">搜索</button>
+                <button class="wu_btn wu_btn-add" onclick="wu_openModal('products')">新增</button>
+            </div>
+            <div class="wu_table-wrap"><table class="wu_table" id="wu_table-products"></table></div>
+            <div class="wu_pager" id="wu_pager-products"></div>
+        </section>
+
+        <!-- 分类管理 -->
+        <section class="wu_panel" id="wu_panel-categories" hidden>
+            <div class="wu_toolbar">
+                <input class="wu_search" id="wu_kw-categories" data-type="categories" placeholder="搜索分类名称/标识">
+                <button class="wu_btn wu_btn-search" onclick="wu_search('categories')">搜索</button>
+                <button class="wu_btn wu_btn-add" onclick="wu_openModal('categories')">新增</button>
+            </div>
+            <div class="wu_table-wrap"><table class="wu_table" id="wu_table-categories"></table></div>
+            <div class="wu_pager" id="wu_pager-categories"></div>
+        </section>
+
+        <!-- 用户管理 -->
+        <section class="wu_panel" id="wu_panel-users" hidden>
+            <div class="wu_toolbar">
+                <input class="wu_search" id="wu_kw-users" data-type="users" placeholder="搜索用户名/角色">
+                <button class="wu_btn wu_btn-search" onclick="wu_search('users')">搜索</button>
+                <button class="wu_btn wu_btn-add" onclick="wu_openModal('users')">新增</button>
+            </div>
+            <div class="wu_table-wrap"><table class="wu_table" id="wu_table-users"></table></div>
+            <div class="wu_pager" id="wu_pager-users"></div>
+        </section>
+    </div>
+
+    <!-- 新增 / 编辑模态层 -->
+    <div class="wu_modal-mask" id="wu_modal-mask" hidden>
+        <div class="wu_modal">
+            <div class="wu_modal-head">
+                <span id="wu_modal-title">新增</span>
+                <button class="wu_modal-close" onclick="wu_closeModal()">×</button>
+            </div>
+            <div class="wu_modal-body" id="wu_modal-body"></div>
+            <div class="wu_modal-foot">
+                <button class="wu_btn wu_btn-cancel" onclick="wu_closeModal()">取消</button>
+                <button class="wu_btn wu_btn-save" id="wu_modal-save">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const wu_token = localStorage.getItem('wu_token');
+
+        const wu_state = {
+            tab: 'dashboard',
+            pages: { products: 1, categories: 1, users: 1 },
+            kw: { products: '', categories: '', users: '' },
+            rows: { products: [], categories: [], users: [] },
+            totalPages: { products: 1, categories: 1, users: 1 },
+            modal: null
+        };
+
+        function wu_escape(text) {
+            return String(text === undefined || text === null ? '' : text).replace(/[&<>"']/g, ch => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[ch]));
+        }
+
+        function wu_logout() {
+            localStorage.removeItem('wu_token');
+            localStorage.removeItem('wu_username');
+            location.href = 'login.html';
+        }
+
+        // 统一请求：自动携带 token，401 清空登录态
+        async function wu_api(path, options) {
+            const opts = Object.assign({ method: 'GET' }, options || {});
+            opts.headers = Object.assign({ 'Authorization': 'Bearer ' + wu_token }, opts.headers || {});
+            if (opts.body) opts.headers['Content-Type'] = 'application/json';
+
+            const res = await fetch(path, opts);
+            if (res.status === 401) {
+                wu_logout();
+                throw new Error('登录已过期');
+            }
+            const json = await res.json();
+            if (json.code === 401) {
+                wu_logout();
+                throw new Error(json.msg);
+            }
+            return json;
+        }
+
+        // ================= 标签切换 =================
+        function wu_switchTab(tab) {
+            wu_state.tab = tab;
+            document.querySelectorAll('.wu_tab-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.tab === tab);
+            });
+            ['dashboard', 'products', 'categories', 'users'].forEach(name => {
+                document.getElementById('wu_panel-' + name).hidden = name !== tab;
+            });
+            if (tab === 'dashboard') {
+                wu_loadOverview();
+            } else {
+                wu_loadList(tab);
+            }
+        }
+
+        // ================= 仪表盘 =================
+        async function wu_loadOverview() {
+            let json;
+            try {
+                json = await wu_api('/api/admin/stat/overview');
+            } catch (e) {
+                return;
+            }
+            if (json.code !== 0) return;
+
+            const data = json.data;
+            document.getElementById('wu_stat-products').textContent = data.productCount;
+            document.getElementById('wu_stat-categories').textContent = data.categoryCount;
+            document.getElementById('wu_stat-users').textContent = data.userCount;
+            document.getElementById('wu_stat-conversations').textContent = data.conversationCount;
+            wu_drawChart(data.productsByCategory || []);
+        }
+
+        // 原生 Canvas 柱状图
+        function wu_drawChart(items) {
+            const canvas = document.getElementById('wu_chart');
+            const cssWidth = canvas.clientWidth || 360;
+            const cssHeight = 230;
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = Math.round(cssWidth * dpr);
+            canvas.height = Math.round(cssHeight * dpr);
+
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.clearRect(0, 0, cssWidth, cssHeight);
+
+            const padding = { top: 26, right: 10, bottom: 34, left: 28 };
+            const chartW = cssWidth - padding.left - padding.right;
+            const chartH = cssHeight - padding.top - padding.bottom;
+            const baseY = padding.top + chartH;
+
+            if (!items.length) {
+                ctx.fillStyle = '#999';
+                ctx.font = '13px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('暂无数据', cssWidth / 2, cssHeight / 2);
+                return;
+            }
+
+            const maxValue = Math.max(1, ...items.map(item => Number(item.value) || 0));
+
+            // 坐标轴
+            ctx.strokeStyle = '#e5e5e5';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(padding.left, padding.top);
+            ctx.lineTo(padding.left, baseY);
+            ctx.lineTo(padding.left + chartW, baseY);
+            ctx.stroke();
+
+            const slot = chartW / items.length;
+            const barW = Math.min(36, slot * 0.5);
+
+            items.forEach((item, index) => {
+                const value = Number(item.value) || 0;
+                const barH = (value / maxValue) * chartH;
+                const x = padding.left + slot * index + (slot - barW) / 2;
+                const y = baseY - barH;
+
+                // 柱子
+                ctx.fillStyle = '#ff5000';
+                ctx.fillRect(x, y, barW, barH);
+
+                // 数值标签
+                ctx.fillStyle = '#333';
+                ctx.font = '12px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(String(value), x + barW / 2, y - 6);
+
+                // 分类名
+                ctx.fillStyle = '#666';
+                ctx.font = '11px sans-serif';
+                ctx.fillText(String(item.name), x + barW / 2, baseY + 18);
+            });
+        }
+
+        // ================= 列表数据 =================
+        async function wu_loadList(type) {
+            const page = wu_state.pages[type];
+            const keyword = wu_state.kw[type];
+            const url = '/api/admin/' + type + '?kw=' + encodeURIComponent(keyword) + '&page=' + page + '&size=5';
+
+            let json;
+            try {
+                json = await wu_api(url);
+            } catch (e) {
+                return;
+            }
+            if (json.code !== 0) {
+                alert(json.msg || '加载失败');
+                return;
+            }
+
+            const data = json.data;
+            wu_state.rows[type] = data.list || [];
+
+            if (type === 'products') wu_renderProducts(wu_state.rows[type]);
+            if (type === 'categories') wu_renderCategories(wu_state.rows[type]);
+            if (type === 'users') wu_renderUsers(wu_state.rows[type]);
+            wu_renderPager(type, data);
+        }
+
+        function wu_renderProducts(list) {
+            const table = document.getElementById('wu_table-products');
+            let html = '<thead><tr><th>商品名</th><th>价格</th><th>分类</th><th>库存</th><th>操作</th></tr></thead><tbody>';
+            if (!list.length) {
+                html += '<tr><td colspan="5" class="wu_empty">暂无数据</td></tr>';
+            }
+            list.forEach(item => {
+                html += `<tr>
+                    <td class="wu_cell-name" title="${wu_escape(item.name)}">${wu_escape(item.name)}</td>
+                    <td>¥${(Number(item.price) || 0).toFixed(2)}</td>
+                    <td>${wu_escape(item.category)}</td>
+                    <td>${wu_escape(item.stock)}</td>
+                    <td>
+                        <button class="wu_mini" onclick="wu_openModal('products', ${JSON.stringify(item.id)})">编辑</button>
+                        <button class="wu_mini wu_mini-danger" onclick="wu_deleteOne('products', ${JSON.stringify(item.id)})">删除</button>
+                    </td>
+                </tr>`;
+            });
+            table.innerHTML = html + '</tbody>';
+        }
+
+        function wu_renderCategories(list) {
+            const table = document.getElementById('wu_table-categories');
+            let html = '<thead><tr><th>分类名称</th><th>分类标识</th><th>操作</th></tr></thead><tbody>';
+            if (!list.length) {
+                html += '<tr><td colspan="3" class="wu_empty">暂无数据</td></tr>';
+            }
+            list.forEach(item => {
+                html += `<tr>
+                    <td>${wu_escape(item.name)}</td>
+                    <td>${wu_escape(item.code)}</td>
+                    <td>
+                        <button class="wu_mini" onclick="wu_openModal('categories', ${JSON.stringify(item.id)})">编辑</button>
+                        <button class="wu_mini wu_mini-danger" onclick="wu_deleteOne('categories', ${JSON.stringify(item.id)})">删除</button>
+                    </td>
+                </tr>`;
+            });
+            table.innerHTML = html + '</tbody>';
+        }
+
+        function wu_renderUsers(list) {
+            const table = document.getElementById('wu_table-users');
+            let html = '<thead><tr><th>用户名</th><th>角色</th><th>注册时间</th><th>操作</th></tr></thead><tbody>';
+            if (!list.length) {
+                html += '<tr><td colspan="4" class="wu_empty">暂无数据</td></tr>';
+            }
+            list.forEach(item => {
+                const created = item.createdAt ? String(item.createdAt).slice(0, 10) : '-';
+                html += `<tr>
+                    <td>${wu_escape(item.username)}</td>
+                    <td>${item.role === 'admin' ? '管理员' : '普通用户'}</td>
+                    <td>${wu_escape(created)}</td>
+                    <td>
+                        <button class="wu_mini" onclick="wu_openModal('users', ${JSON.stringify(item.id)})">编辑</button>
+                        <button class="wu_mini wu_mini-danger" onclick="wu_deleteOne('users', ${JSON.stringify(item.id)})">删除</button>
+                    </td>
+                </tr>`;
+            });
+            table.innerHTML = html + '</tbody>';
+        }
+
+        function wu_renderPager(type, data) {
+            const totalPages = Math.max(1, Math.ceil(data.total / data.size));
+            wu_state.totalPages[type] = totalPages;
+            const pager = document.getElementById('wu_pager-' + type);
+            pager.innerHTML = `
+                <button class="wu_page-btn" ${data.page <= 1 ? 'disabled' : ''} onclick="wu_changePage('${type}', -1)">上一页</button>
+                <span>第 ${data.page} 页 / 共 ${totalPages} 页（共 ${data.total} 条）</span>
+                <button class="wu_page-btn" ${data.page >= totalPages ? 'disabled' : ''} onclick="wu_changePage('${type}', 1)">下一页</button>
+            `;
+        }
+
+        function wu_changePage(type, delta) {
+            const next = wu_state.pages[type] + delta;
+            if (next < 1 || next > wu_state.totalPages[type]) return;
+            wu_state.pages[type] = next;
+            wu_loadList(type);
+        }
+
+        function wu_search(type) {
+            const input = document.getElementById('wu_kw-' + type);
+            wu_state.kw[type] = input.value.trim();
+            wu_state.pages[type] = 1;
+            wu_loadList(type);
+        }
+
+        // ================= 新增 / 编辑 =================
+        const wu_typeLabel = { products: '商品', categories: '分类', users: '用户' };
+
+        function wu_openModal(type, id) {
+            const row = id === undefined ? null : (wu_state.rows[type] || []).find(item => String(item.id) === String(id));
+            wu_state.modal = { type: type, id: id === undefined ? null : id };
+
+            document.getElementById('wu_modal-title').textContent = (row ? '编辑' : '新增') + wu_typeLabel[type];
+            const body = document.getElementById('wu_modal-body');
+
+            if (type === 'products') {
+                body.innerHTML = `
+                    <div class="wu_field"><label>商品名称</label><input id="wu_f_name" value="${wu_escape(row ? row.name : '')}"></div>
+                    <div class="wu_field"><label>价格</label><input id="wu_f_price" type="number" step="0.01" min="0" value="${row ? row.price : ''}"></div>
+                    <div class="wu_field"><label>分类</label><input id="wu_f_category" placeholder="如：女装" value="${wu_escape(row ? row.category : '')}"></div>
+                    <div class="wu_field"><label>库存</label><input id="wu_f_stock" type="number" min="0" value="${row ? row.stock : 0}"></div>
+                    <div class="wu_field"><label>图片路径</label><input id="wu_f_img" placeholder="img/goods1.png" value="${wu_escape(row ? row.img : 'img/goods1.png')}"></div>
+                    <div class="wu_field"><label>描述</label><textarea id="wu_f_desc">${wu_escape(row ? row.desc : '')}</textarea></div>
+                `;
+            } else if (type === 'categories') {
+                body.innerHTML = `
+                    <div class="wu_field"><label>分类名称</label><input id="wu_f_name" value="${wu_escape(row ? row.name : '')}"></div>
+                    <div class="wu_field"><label>分类标识</label><input id="wu_f_code" placeholder="如：women" value="${wu_escape(row ? row.code : '')}"></div>
+                `;
+            } else {
+                body.innerHTML = `
+                    <div class="wu_field"><label>用户名</label><input id="wu_f_username" value="${wu_escape(row ? row.username : '')}"></div>
+                    <div class="wu_field"><label>密码</label><input id="wu_f_password" type="password" placeholder="${row ? '留空则不修改密码' : '6~20 个字符'}"></div>
+                    <div class="wu_field"><label>角色</label>
+                        <select id="wu_f_role">
+                            <option value="user" ${row && row.role === 'user' ? 'selected' : ''}>普通用户</option>
+                            <option value="admin" ${row && row.role === 'admin' ? 'selected' : ''}>管理员</option>
+                        </select>
+                    </div>
+                `;
+            }
+
+            document.getElementById('wu_modal-mask').hidden = false;
+            document.getElementById('wu_modal-save').onclick = wu_saveModal;
+        }
+
+        function wu_closeModal() {
+            document.getElementById('wu_modal-mask').hidden = true;
+            wu_state.modal = null;
+        }
+
+        function wu_fieldValue(id) {
+            const el = document.getElementById(id);
+            return el ? el.value : '';
+        }
+
+        async function wu_saveModal() {
+            const modal = wu_state.modal;
+            if (!modal) return;
+
+            const editing = modal.id !== null && modal.id !== undefined;
+            const url = '/api/admin/' + modal.type + (editing ? '/' + encodeURIComponent(modal.id) : '');
+            let body;
+
+            if (modal.type === 'products') {
+                const name = wu_fieldValue('wu_f_name').trim();
+                const price = Number(wu_fieldValue('wu_f_price'));
+                if (!name) return alert('请填写商品名称');
+                if (!Number.isFinite(price) || price < 0) return alert('请填写正确的价格');
+                body = {
+                    name: name,
+                    price: price,
+                    category: wu_fieldValue('wu_f_category').trim(),
+                    stock: Number(wu_fieldValue('wu_f_stock')) || 0,
+                    img: wu_fieldValue('wu_f_img').trim(),
+                    desc: wu_fieldValue('wu_f_desc').trim()
+                };
+            } else if (modal.type === 'categories') {
+                const name = wu_fieldValue('wu_f_name').trim();
+                const code = wu_fieldValue('wu_f_code').trim();
+                if (!name) return alert('请填写分类名称');
+                if (!code) return alert('请填写分类标识');
+                body = { name: name, code: code };
+            } else {
+                const username = wu_fieldValue('wu_f_username').trim();
+                const password = wu_fieldValue('wu_f_password');
+                if (username.length < 3 || username.length > 20) return alert('用户名长度需为 3~20 个字符');
+                if (!editing && (password.length < 6 || password.length > 20)) return alert('密码长度需为 6~20 个字符');
+                if (password && (password.length < 6 || password.length > 20)) return alert('密码长度需为 6~20 个字符');
+                body = { username: username, role: wu_fieldValue('wu_f_role') };
+                if (password) body.password = password;
+            }
+
+            const saveBtn = document.getElementById('wu_modal-save');
+            saveBtn.disabled = true;
+            try {
+                const json = await wu_api(url, {
+                    method: editing ? 'PUT' : 'POST',
+                    body: JSON.stringify(body)
+                });
+                if (json.code !== 0) {
+                    alert(json.msg || '保存失败');
+                    return;
+                }
+                wu_closeModal();
+                wu_loadList(modal.type);
+            } catch (e) {
+                // 401 已在 wu_api 内跳转登录页
+            } finally {
+                saveBtn.disabled = false;
+            }
+        }
+
+        // ================= 删除 =================
+        async function wu_deleteOne(type, id) {
+            if (!confirm('确定删除该条记录吗？')) return;
+            try {
+                const json = await wu_api('/api/admin/' + type + '/' + encodeURIComponent(id), { method: 'DELETE' });
+                if (json.code !== 0) {
+                    alert(json.msg || '删除失败');
+                    return;
+                }
+                // 当前页删空则回退一页
+                if (wu_state.rows[type].length === 1 && wu_state.pages[type] > 1) {
+                    wu_state.pages[type] -= 1;
+                }
+                wu_loadList(type);
+            } catch (e) {
+                // 401 已在 wu_api 内跳转登录页
+            }
+        }
+
+        // ================= 初始化 =================
+        function wu_init() {
+            document.getElementById('wu_admin-user').textContent = localStorage.getItem('wu_username') || '管理员';
+
+            document.querySelectorAll('.wu_tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => wu_switchTab(btn.dataset.tab));
+            });
+
+            document.querySelectorAll('.wu_search').forEach(input => {
+                input.addEventListener('keydown', e => {
+                    if (e.key === 'Enter') wu_search(input.dataset.type);
+                });
+            });
+
+            wu_switchTab('dashboard');
+        }
+
+        if (wu_token) {
+            wu_init();
+        }
+    </script>
+</body>
+</html>
