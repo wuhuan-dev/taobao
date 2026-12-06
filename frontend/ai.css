@@ -103,7 +103,7 @@ body {
     box-shadow: 2px 0 10px rgba(0, 0, 0, 0.12);
 }
 
-.wu_ai-sidebar.open {
+.wu_ai-sidebar.wu_open {
     transform: translateX(0);
 }
 
@@ -140,7 +140,7 @@ body {
     background: #f7f7f7;
 }
 
-.wu_ai-conv.active {
+.wu_ai-conv.wu_active {
     background: #fff1e8;
 }
 

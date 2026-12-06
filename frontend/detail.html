@@ -29,7 +29,7 @@
         .wu_spec-row { display: flex; align-items: center; margin-bottom: 20px; }
         .wu_spec-label { width: 60px; color: #999; font-size: 14px; }
         .wu_spec-btn { border: 1px solid #ccc; background: #fff; padding: 5px 15px; margin-right: 10px; border-radius: 4px; cursor: pointer; font-size: 14px; }
-        .wu_spec-btn.active { border-color: #ff5000; color: #ff5000; background: #fff5f0; }
+        .wu_spec-btn.wu_active { border-color: #ff5000; color: #ff5000; background: #fff5f0; }
         
         /* 数量加减 */
         .wu_qty-box { display: flex; align-items: center; }
@@ -102,6 +102,39 @@
         ];
 
         const detailBox = document.getElementById('wu_detail-box');
+        let wu_currentProduct = null;
+        const WU_CART_KEY = 'wu_cart';
+
+        function wu_readCart() {
+            try {
+                const raw = localStorage.getItem(WU_CART_KEY);
+                const cart = raw ? JSON.parse(raw) : [];
+                return Array.isArray(cart) ? cart : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function wu_addToCart() {
+            if (!wu_currentProduct) return;
+            const qtyInput = document.getElementById('wu_qty');
+            const qty = Math.max(1, parseInt(qtyInput && qtyInput.value, 10) || 1);
+            const cart = wu_readCart();
+            const existing = cart.find(item => String(item.id) === String(wu_currentProduct.id));
+            if (existing) {
+                existing.qty = (parseInt(existing.qty, 10) || 1) + qty;
+            } else {
+                cart.push({
+                    id: wu_currentProduct.id,
+                    name: wu_currentProduct.name,
+                    price: Number(wu_currentProduct.price) || 0,
+                    img: wu_currentProduct.img,
+                    qty: qty
+                });
+            }
+            localStorage.setItem(WU_CART_KEY, JSON.stringify(cart));
+            alert('已成功加入购物车！');
+        }
 
         function wu_escape(text) {
             return String(text === undefined || text === null ? '' : text).replace(/[&<>"']/g, ch => ({
@@ -110,7 +143,8 @@
         }
 
         // 3. 统一的渲染逻辑
-        function renderProduct(product) {
+        function wu_renderProduct(product) {
+            wu_currentProduct = product;
             const price = Number(product.price) || 0;
             const sales = product.sales || '1000+';
             const name = wu_escape(product.name);
@@ -134,14 +168,14 @@
 
                     <div class="wu_spec-row">
                         <div class="wu_spec-label">颜色：</div>
-                        <button class="wu_spec-btn active">经典黑</button>
+                        <button class="wu_spec-btn wu_active">经典黑</button>
                         <button class="wu_spec-btn">米白色</button>
                     </div>
                     
                     <div class="wu_spec-row">
                         <div class="wu_spec-label">尺码：</div>
                         <button class="wu_spec-btn">S</button>
-                        <button class="wu_spec-btn active">M</button>
+                        <button class="wu_spec-btn wu_active">M</button>
                         <button class="wu_spec-btn">L</button>
                         <button class="wu_spec-btn">XL</button>
                     </div>
@@ -150,14 +184,14 @@
                         <div class="wu_spec-label">数量：</div>
                         <div class="wu_qty-box">
                             <!-- 这里的 changeQty 交给外部 main.js 接管 -->
-                            <button class="wu_qty-btn" onclick="changeQty(-1, ${price})">-</button>
+                            <button class="wu_qty-btn" onclick="wu_changeQty(-1, ${price})">-</button>
                             <input type="text" class="wu_qty-input" id="wu_qty" value="1" readonly>
-                            <button class="wu_qty-btn" onclick="changeQty(1, ${price})">+</button>
+                            <button class="wu_qty-btn" onclick="wu_changeQty(1, ${price})">+</button>
                         </div>
                     </div>
 
                     <div class="wu_btn-group">
-                        <button class="wu_btn-cart" onclick="alert('已成功加入购物车！')">加入购物车</button>
+                        <button class="wu_btn-cart" onclick="wu_addToCart()">加入购物车</button>
                         <button class="wu_btn-buy" onclick="alert('正在跳转支付页面...')">立即购买</button>
                     </div>
                 </div>
@@ -165,10 +199,10 @@
         }
 
         // 4. 本地兜底渲染
-        function renderFromLocal() {
+        function wu_renderFromLocal() {
             const product = allProducts.find(item => item.id == productId);
             if (product) {
-                renderProduct(product);
+                wu_renderProduct(product);
             } else {
                 detailBox.innerHTML = `<p style="text-align: center; width: 100%; padding: 50px;">商品不存在</p>`;
             }
@@ -179,12 +213,13 @@
             .then(res => res.json())
             .then(json => {
                 if (json.code === 0 && json.data) {
-                    renderProduct(json.data);
+                    wu_renderProduct(json.data);
                 } else {
-                    renderFromLocal();
+                    wu_renderFromLocal();
                 }
             })
-            .catch(() => renderFromLocal());
+            .catch(() => wu_renderFromLocal());
     </script>
+    <footer class="wu_footer" style="text-align:center;padding:12px;font-size:11px;color:#999;">学号：24001011028　姓名：wuhuan</footer>
 </body>
 </html>

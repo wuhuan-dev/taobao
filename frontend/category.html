@@ -78,6 +78,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei
 </style>
 </head>
 <body>
+<header class="wu_page-header" style="height:44px;display:flex;align-items:center;justify-content:center;background:#fff;font-weight:bold;">逛逛</header>
 <main class="wu_stage" aria-label="逛逛视频页面">
   <div class="wu_status">
     <span>20:52</span>
@@ -114,14 +115,15 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei
       <div class="wu_ret"><b>✦</b> 7天无理由退换</div>
     </div>
     <div class="wu_price"><span class="wu_yen">¥</span><span class="wu_num">71.9</span><span class="wu_off">已减8元</span></div>
-    <div class="wu_buy"><button class="wu_add" type="button" onclick="wuToast('已加入购物车')">加购</button><button class="wu_go" type="button" onclick="wuToast('正在前往购买')">去购买</button></div>
+    <div class="wu_buy"><button class="wu_add" type="button" onclick="wu_toast('已加入购物车')">加购</button><button class="wu_go" type="button" onclick="wu_toast('正在前往购买')">去购买</button></div>
   </div>
   <a class="wu_detail" href="detail.html?id=1">查看详情 <span>›</span></a>
   <div class="wu_home"></div>
 </main>
 <div class="wu_toast" id="wu_toast" role="status" aria-live="polite"></div>
 <script>
-function wuToast(msg){var t=document.getElementById('wu_toast');t.textContent=msg;t.classList.add('wu_show');clearTimeout(window.wuToastTimer);window.wuToastTimer=setTimeout(function(){t.classList.remove('wu_show')},1800)}
+function wu_toast(msg){var t=document.getElementById('wu_toast');t.textContent=msg;t.classList.add('wu_show');clearTimeout(window.wu_toastTimer);window.wu_toastTimer=setTimeout(function(){t.classList.remove('wu_show')},1800)}
 </script>
+    <footer class="wu_footer" style="text-align:center;padding:10px;font-size:11px;color:#999;">学号：24001011028　姓名：wuhuan</footer>
 </body>
 </html>

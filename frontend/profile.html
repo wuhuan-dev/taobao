@@ -102,7 +102,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei
     </div>
     <span class="wu_rightedge">全部权益</span>
   </section>
-  <div class="wu_coupon"><span class="wu_y">¥</span> 10元优惠券待使用，限指定商品可用 <button class="wu_go" type="button" onclick="wuToast('正在前往使用')">去使用</button></div>
+  <div class="wu_coupon"><span class="wu_y">¥</span> 10元优惠券待使用，限指定商品可用 <button class="wu_go" type="button" onclick="wu_toast('正在前往使用')">去使用</button></div>
   <section class="wu_card wu_quick">
     <a class="wu_i" href="#"><span class="wu_badge">2</span><svg viewBox="0 0 24 24"><path d="M5 8h11v10H5zM8 8V5h8v3M16 12h4v6h-4"/><circle cx="8" cy="18" r="1.5"/><circle cx="17" cy="18" r="1.5"/></svg>快递</a>
     <a class="wu_i" href="#"><span class="wu_badge">10件降价</span><svg viewBox="0 0 24 24"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.2-.9z"/></svg>收藏</a>
@@ -137,7 +137,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei
 </nav>
 <div class="wu_homebar"></div>
 <script>
-function wuToast(msg){var t=document.createElement('div');t.textContent=msg;t.style.cssText='position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:rgba(0,0,0,.78);color:#fff;font-size:12px;padding:8px 14px;border-radius:16px;z-index:99';document.body.appendChild(t);setTimeout(function(){t.remove()},1800)}
+function wu_toast(msg){var t=document.createElement('div');t.textContent=msg;t.style.cssText='position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:rgba(0,0,0,.78);color:#fff;font-size:12px;padding:8px 14px;border-radius:16px;z-index:99';document.body.appendChild(t);setTimeout(function(){t.remove()},1800)}
 </script>
+    <footer class="wu_footer" style="text-align:center;padding:10px;font-size:11px;color:#999;">学号：24001011028　姓名：wuhuan</footer>
 </body>
 </html>

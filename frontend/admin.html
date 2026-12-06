@@ -72,7 +72,7 @@
             color: #666;
             cursor: pointer;
         }
-        .wu_tab-btn.active {
+        .wu_tab-btn.wu_active {
             color: #ff5000;
             font-weight: bold;
             border-bottom-color: #ff5000;
@@ -273,7 +273,7 @@
         </header>
 
         <nav class="wu_admin-tabs">
-            <button class="wu_tab-btn active" data-tab="dashboard">仪表盘</button>
+            <button class="wu_tab-btn wu_active" data-tab="dashboard">仪表盘</button>
             <button class="wu_tab-btn" data-tab="products">商品管理</button>
             <button class="wu_tab-btn" data-tab="categories">分类管理</button>
             <button class="wu_tab-btn" data-tab="users">用户管理</button>
@@ -399,6 +399,10 @@
                 wu_logout();
                 throw new Error(json.msg);
             }
+            if (res.status === 403 || json.code === 403) {
+                alert(json.msg || '无管理员权限');
+                throw new Error(json.msg || '无管理员权限');
+            }
             return json;
         }
 
@@ -406,7 +410,7 @@
         function wu_switchTab(tab) {
             wu_state.tab = tab;
             document.querySelectorAll('.wu_tab-btn').forEach(btn => {
-                btn.classList.toggle('active', btn.dataset.tab === tab);
+                btn.classList.toggle('wu_active', btn.dataset.tab === tab);
             });
             ['dashboard', 'products', 'categories', 'users'].forEach(name => {
                 document.getElementById('wu_panel-' + name).hidden = name !== tab;
@@ -804,5 +808,6 @@
             wu_init();
         }
     </script>
+    <footer class="wu_footer" style="text-align:center;padding:10px;font-size:11px;color:#999;">学号：24001011028　姓名：wuhuan</footer>
 </body>
 </html>

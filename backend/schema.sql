@@ -137,8 +137,7 @@ INSERT INTO wu_category (id, name, code) VALUES
 (3, '家居', 'home'),
 (4, '美妆', 'beauty');
 
--- 用户测试数据
--- 密码 123456 的哈希与盐由应用运行时生成（services/wu_auth.js：crypto.scryptSync + 随机盐），
--- 出于安全考虑不在 SQL 中写死，实际部署时请通过 /api/user/register 或后台新增用户创建账号。
+-- 用户测试数据（与 backend/database_export.sql 一致；明文密码为 123456）
 INSERT INTO wu_user (id, username, password_hash, salt, role, created_at) VALUES
-(1, 'admin', '由应用 wu_hashPassword 生成', '由应用随机生成', 'admin', '2026-11-01 00:00:00');
+(1, 'admin', '3f78f675ad326e8a1b592528ad1cdb60ce5679749bfb917b366ed2a7a689d6833fc73651ac2a88f27fb66cc97cc9e3e372c48d0f7c4f4fc64efc046fa2aabeef', '754732d8dde22a762c92ce19287762cb', 'admin', '2026-11-01 00:00:00'),
+(2, 'test', '26d4bde2b69ddf80e30c8d6f297e0a2222c2b1937b3541d4ec0ad18e06ec4884dd7ec368571d51fcbb6ee76cfa09074c79a4d8ad450bec5d3a371aa672885c47', '47b6fee2cc7326465d7ec2a8e64fb0b4', 'user', '2026-12-06 07:27:05');

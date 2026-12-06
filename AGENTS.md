@@ -14,22 +14,26 @@ taobao/
 │  ├─ detail.html       商品详情页
 │  ├─ cart.html         购物车
 │  ├─ login.html        登录页
+│  ├─ register.html     注册页
 │  ├─ profile.html      个人中心
+│  ├─ settings.html     设置页
 │  ├─ about.html        消息中心
 │  ├─ admin.html        后台管理
+│  ├─ main.js / wu_auth_ui.js / style.css
 │  ├─ data.json         商品数据
 │  └─ img/              图片与 SVG 图标
 ├─ backend/             后端中间层（Node.js + Express）
 │  ├─ server.js         入口：静态托管、跨域、日志、路由挂载
-│  ├─ routes/ai.js      /api/ai 全部接口
-│  ├─ services/         llm.js（模型调用）/ context.js（上下文压缩）/ store.js（会话存储）
+│  ├─ routes/           ai.js / user.js / products.js / admin.js
+│  ├─ services/         wu_auth.js / wu_db.js / llm.js / context.js / store.js
 │  ├─ prompts/system.js 系统提示词与摘要提示词
-│  ├─ data/             会话数据（运行时生成，不提交）
+│  ├─ data/             会话与 SQLite 数据（运行时生成，不提交）
 │  ├─ .env              密钥配置（不提交）
 │  ├─ .env.example      配置模板
 │  ├─ package.json
 │  ├─ wuhuan_interface.md 接口清单
 │  ├─ wuhuan_database.md  数据表设计
+│  ├─ database_export.sql SQLite 导出（含测试数据）
 │  └─ schema.sql        MySQL 建表脚本
 ├─ AGENTS.md
 ├─ wuhuan_prompt.md    AI 开发提示词记录
@@ -53,4 +57,4 @@ taobao/
 - 服务端口：`8028`（本人学号 24001011028 后三位 028）。
 - 启动：`cd backend && npm install && npm start`。
 - 访问：`http://localhost:8028/`（首页）、`http://localhost:8028/ai.html`（AI 导购）。
-- 环境变量：`LLM_API_KEY`、`LLM_BASE_URL`、`LLM_MODEL`、`CONTEXT_TOKEN_BUDGET`、`LLM_TIMEOUT`。
+- 环境变量：`LLM_API_KEY`、`LLM_BASE_URL`、`LLM_MODEL`、`CONTEXT_TOKEN_BUDGET`、`LLM_TIMEOUT`、`TOKEN_SECRET`。

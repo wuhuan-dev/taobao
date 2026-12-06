@@ -5,21 +5,21 @@
  * 通过 data-wu-auth 属性自动绑定页面上的登录入口、用户名显示与结算拦截。
  */
 (function () {
-    function wuLogged() {
+    function wu_logged() {
         return !!(localStorage.getItem('wu_token') && localStorage.getItem('wu_username'));
     }
-    function wuName() {
+    function wu_name() {
         return localStorage.getItem('wu_username') || '';
     }
-    function wuLogout() {
+    function wu_logout() {
         localStorage.removeItem('wu_token');
         localStorage.removeItem('wu_username');
         location.reload();
     }
 
-    function wuBind() {
-        var logged = wuLogged();
-        var name = wuName();
+    function wu_bind() {
+        var logged = wu_logged();
+        var name = wu_name();
 
         document.querySelectorAll('[data-wu-auth]').forEach(function (el) {
             var kind = el.getAttribute('data-wu-auth');
@@ -36,7 +36,7 @@
                 if (logged) {
                     el.textContent = '退出登录';
                     el.setAttribute('href', 'javascript:void(0)');
-                    el.onclick = function (e) { e.preventDefault(); wuLogout(); };
+                    el.onclick = function (e) { e.preventDefault(); wu_logout(); };
                 } else {
                     el.textContent = el.getAttribute('data-guest') || '登录 / 注册';
                     el.setAttribute('href', 'login.html');
@@ -44,7 +44,7 @@
             } else if (kind === 'logout') {
                 // 独立退出按钮：未登录隐藏，避免空操作
                 el.style.display = logged ? '' : 'none';
-                el.onclick = wuLogout;
+                el.onclick = wu_logout;
             } else if (kind === 'account') {
                 // 设置页“账号与安全”：未登录跳登录页，已登录跳个人中心
                 el.setAttribute('href', logged ? 'profile.html' : 'login.html');
@@ -61,10 +61,10 @@
         });
     }
 
-    window.wuAuth = { logged: wuLogged, name: wuName, logout: wuLogout, bind: wuBind };
+    window.wu_auth = { logged: wu_logged, name: wu_name, logout: wu_logout, bind: wu_bind };
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', wuBind);
+        document.addEventListener('DOMContentLoaded', wu_bind);
     } else {
-        wuBind();
+        wu_bind();
     }
 })();

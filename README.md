@@ -9,7 +9,7 @@
 
 本项目在原有淘宝仿制静态页面的基础上，增加了基于大语言模型的**智能导购客服“小淘”**。系统采用前后端分离架构：
 
-- 前端：原生 HTML/CSS/JavaScript，共 9 个页面（首页、分类、详情、购物车、登录、个人中心、消息、后台管理、AI 导购）；
+- 前端：原生 HTML/CSS/JavaScript，共 10 个前台页面（首页、分类、详情、购物车、登录、注册、个人中心、设置、消息、AI 导购）和 1 个后台管理页；
 - 中间层：Node.js + Express，负责保管 API Key、转发大模型请求、跨域处理、统一响应与日志；
 - 模型服务：硅基流动 SiliconFlow，默认模型 `deepseek-ai/DeepSeek-V4-Flash`；
 - 数据层：路径 A 真实数据库，使用 Node.js 内置 `node:sqlite` 存储商品 / 分类 / 用户（`wu_product` / `wu_category` / `wu_user`），AI 会话仍使用 JSON 文件持久化；首次运行自动从 JSON 迁移历史数据，并生成 `backend/database_export.sql` 数据库导出文件。另提供 MySQL 8.0 建表脚本 `backend/schema.sql` 供迁移参考。
@@ -21,11 +21,13 @@
 │  ├─ index.html             淘宝首页（底部导航含 AI 导购入口）
 │  ├─ ai.html / ai.js / ai.css   AI 智能导购客服
 │  ├─ category.html / detail.html / cart.html
-│  ├─ login.html / profile.html / about.html / admin.html
-│  ├─ data.json / style.css / img/
+│  ├─ login.html / register.html / profile.html / settings.html
+│  ├─ about.html / admin.html
+│  ├─ main.js / wu_auth_ui.js / data.json / style.css / img/
 ├─ backend/                  后端中间层
 │  ├─ server.js              入口（跨域、日志、静态托管、路由）
-│  ├─ routes/ai.js           AI 接口
+│  ├─ routes/                ai.js / user.js / products.js / admin.js
+│  ├─ services/wu_auth.js    密码哈希、HMAC Token、后台角色鉴权
 │  ├─ services/llm.js        大模型调用（流式 + 非流式）
 │  ├─ services/context.js    Token 预算与历史压缩
 │  ├─ services/store.js      会话存储
@@ -33,6 +35,7 @@
 │  ├─ .env.example           配置模板
 │  ├─ wuhuan_interface.md      接口清单
 │  ├─ wuhuan_database.md       数据表设计
+│  ├─ database_export.sql     SQLite 导出（含测试数据）
 │  └─ schema.sql             MySQL 建表脚本
 ├─ AGENTS.md                 开发规约
 ├─ wuhuan_prompt.md         AI 开发提示词记录
@@ -57,6 +60,7 @@ npm install
 copy .env.example .env      # Windows
 # 编辑 .env，填写 LLM_API_KEY=sk-xxxx
 # 如需更换模型，修改 LLM_MODEL
+# 部署前修改 TOKEN_SECRET 为随机字符串（后台 HMAC 令牌签名密钥）
 
 # 3. 启动服务
 npm start
@@ -82,7 +86,7 @@ npm start
 
 ### 2. 原有淘宝页面
 
-首页商品瀑布流、分类页、商品详情数量与总价计算、购物车、登录校验、个人中心、消息中心、后台数据表格等，均保持原有功能与响应式布局。
+首页商品瀑布流、分类页、商品详情数量与总价计算、购物车（localStorage 持久化）、图形验证码登录、注册、个人中心、设置、消息中心、后台数据表格等，均保持原有功能与移动端布局。后台接口在 token 鉴权基础上增加管理员角色校验，普通登录用户访问返回 403。
 
 ## 六、接口摘要
 

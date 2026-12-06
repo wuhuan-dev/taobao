@@ -4,8 +4,8 @@
   - `services/wu_db.js` 用 `CREATE TABLE` 建 `wu_product` / `wu_category` / `wu_user` 三张表，首次运行自动从 `backend/data/wu_*.json` 迁移历史数据。
   - 导出文件 `backend/database_export.sql` 可直接重建这三张表与全部测试数据（`sqlite3 taobao_ai.sqlite < database_export.sql`）。
   - MySQL 8.0 等价建表脚本见 `backend/schema.sql`（库名 `taobao_ai`，字符集 `utf8mb4`）。
-- AI 会话：`backend/services/store.js` 仍使用 JSON 文件持久化 `conversations.json`，字段结构与下表 `conversation` / `message` 保持一致。
-- 表清单：`wu_product`（商品表）、`wu_category`（分类表）、`wu_user`（用户表）、`conversation`（会话表）、`message`（消息表）、`ai_call_log`（模型调用日志表）
+- AI 会话：`backend/services/store.js` 使用 JSON 文件持久化 `conversations.json`；下表 `wu_conversation` / `wu_message` / `wu_ai_call_log` 是 MySQL 迁移脚本中的逻辑表，运行时不创建 SQLite 表。
+- 表清单：`wu_product`（商品表）、`wu_category`（分类表）、`wu_user`（用户表）、`wu_conversation`（会话表）、`wu_message`（消息表）、`wu_ai_call_log`（模型调用日志表）
 
 ## 0. 实际使用的 SQLite 三表（路径 A）
 
@@ -17,7 +17,7 @@
 
 > 三张表均以本人姓名拼音 `wu_` 开头，符合命名规范。CRUD、分页、模糊搜索均由 `services/wu_db.js` 提供，接口见 `wuhuan_interface.md`。
 
-## 1. conversation —— 会话表
+## 1. wu_conversation —— 会话表
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
@@ -28,12 +28,12 @@
 | created_at | DATETIME | 创建时间 |
 | updated_at | DATETIME | 最后更新时间 |
 
-## 2. message —— 消息表
+## 2. wu_message —— 消息表
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
 | id | BIGINT UNSIGNED | 主键，自增 |
-| conversation_id | VARCHAR(32) | 外键，关联 conversation.id |
+| conversation_id | VARCHAR(32) | 外键，关联 wu_conversation.id |
 | role | ENUM('system','user','assistant') | 消息角色 |
 | content | TEXT | 消息正文 |
 | token_count | INT | 估算 Token 数 |
@@ -41,7 +41,7 @@
 
 索引：`idx_conv_created (conversation_id, created_at)`，用于按会话回放历史消息。
 
-## 3. ai_call_log —— 模型调用日志表
+## 3. wu_ai_call_log —— 模型调用日志表
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
@@ -57,7 +57,7 @@
 
 ## 4. 建表与测试数据
 
-完整 SQL 见 [schema.sql](./schema.sql)，包含 3 张表、3 条会话、8 条消息与 3 条调用日志测试数据。
+完整 SQL 见 [schema.sql](./schema.sql)，包含 6 张表（`wu_product` / `wu_category` / `wu_user` 及 3 张 AI 逻辑表）和 3 条会话、8 条消息、3 条调用日志测试数据。
 
 执行方式：
 
@@ -76,8 +76,8 @@ ORDER BY created_at;
 
 -- 统计每个会话的消息数与最近更新时间
 SELECT c.id, c.title, COUNT(m.id) AS msg_count, c.updated_at
-FROM conversation c
-LEFT JOIN message m ON m.conversation_id = c.id
+FROM wu_conversation c
+LEFT JOIN wu_message m ON m.conversation_id = c.id
 GROUP BY c.id
 ORDER BY c.updated_at DESC;
 

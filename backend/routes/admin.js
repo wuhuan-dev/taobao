@@ -1,7 +1,7 @@
 /**
  * routes/admin.js —— 后台管理接口（商品 / 分类 / 用户 / 统计）
  * 学号：24001011028 姓名：wuhuan
- * 所有接口需登录：Authorization: Bearer <token>
+ * 所有接口需登录且具备 admin 角色：Authorization: Bearer <token>
  * 统一响应：{ code, msg, data }，code 为 0 表示成功
  */
 const express = require('express');
@@ -18,8 +18,16 @@ const router = express.Router();
 const ok = (res, data, msg = 'ok') => res.json({ code: 0, msg, data });
 const fail = (res, code, msg) => res.json({ code, msg, data: null });
 
-// 所有管理接口统一鉴权
+// 所有管理接口统一鉴权：先校验 token，再校验管理员角色
 router.use(wu_authMiddleware);
+router.use((req, res, next) => {
+  const user = wu_userStore.get(req.wuUserId);
+  if (!user || user.role !== 'admin') {
+    return res.status(403).json({ code: 403, msg: '无管理员权限', data: null });
+  }
+  req.wuAdminUser = user;
+  next();
+});
 
 function wu_toInt(value, def) {
   const n = parseInt(value, 10);

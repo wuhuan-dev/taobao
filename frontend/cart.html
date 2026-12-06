@@ -54,7 +54,7 @@
             display: flex; justify-content: space-around; padding: 6px 0; border-top: 1px solid #eee; z-index: 100;
         }
         .wu_tab-item { display: flex; flex-direction: column; align-items: center; font-size: 10px; color: #666; text-decoration: none; }
-        .wu_tab-item.active { color: #ff5000; }
+        .wu_tab-item.wu_active { color: #ff5000; }
         .wu_tab-item img { width: 20px; height: 20px; margin-bottom: 2px; object-fit: contain; }
     </style>
 </head>
@@ -90,7 +90,7 @@
                 <img src="img/xiaoxi.svg" alt="消息">
                 <span>消息</span>
             </a>
-            <a href="cart.html" class="wu_tab-item active">
+            <a href="cart.html" class="wu_tab-item wu_active">
                 <img src="img/gouwuche.svg" alt="购物车">
                 <span>购物车</span>
             </a>
@@ -102,106 +102,120 @@
     </div>
 
     <script>
-        fetch('data.json')
-            .then(res => res.json())
-            .then(data => {
-                let cartData = [
-                    ...data,
-                    { id: 101, name: "d'zzit地素长袖针织衫冬新款", price: 723.00, img: "img/women1.png", qty: 1 },
-                    { id: 102, name: "大码胖mm假两件拼接T恤美式复古", price: 39.68, img: "img/women2.png", qty: 1 },
-                    { id: 103, name: "精梳纯棉长袖T恤2XL建议135-155斤", price: 30.95, img: "img/women3.png", qty: 1 },
-                    { id: 104, name: "300斤大码正肩亨利领长袖T恤", price: 35.90, img: "img/women4.png", qty: 1 },
-                    { id: 201, name: "FILA斐乐官方针织休闲运动裤男", price: 393.69, img: "img/men1.png", qty: 1 },
-                    { id: 202, name: "英伦雅痞假两件格纹衬衫男秋季", price: 120.50, img: "img/men2.png", qty: 1 },
-                    { id: 203, name: "WASSUP VALS宽松夹克套装", price: 189.16, img: "img/men3.png", qty: 1 },
-                    { id: 204, name: "美式复古解构拼接夹克3XL", price: 155.00, img: "img/men4.png", qty: 1 }
-                ];
+        (function () {
+            const WU_CART_KEY = 'wu_cart';
+            let cartData = [];
 
-                cartData.forEach(item => { if(!item.qty) item.qty = 1; });
+            function wu_readCart() {
+                try {
+                    const raw = localStorage.getItem(WU_CART_KEY);
+                    return raw ? JSON.parse(raw) : null;
+                } catch (e) {
+                    return null;
+                }
+            }
 
-                window.renderCart = function() {
-                    const listBox = document.getElementById('wu_cart-list');
-                    let html = '';
-                    let totalCount = 0;
-                    let totalPrice = 0;
+            function wu_saveCart() {
+                localStorage.setItem(WU_CART_KEY, JSON.stringify(cartData));
+            }
 
-                    cartData.forEach((item, index) => {
-                        let subtotal = item.price * item.qty;
-                        totalCount += item.qty;
-                        totalPrice += subtotal;
+            function wu_escape(text) {
+                return String(text === undefined || text === null ? '' : text).replace(/[&<>"']/g, ch => ({
+                    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+                }[ch]));
+            }
 
-                        html += `
-                            <div class="wu_cart-item">
-                                <button class="wu_del-btn" onclick="delItem(${index})">✕</button>
-                                <a href="detail.html?id=${item.id}">
-                                    <img src="${item.img}" alt="${item.name}" class="wu_cart-img">
-                                </a>
-                                <div class="wu_cart-info">
-                                    <div class="wu_cart-title">${item.name}</div>
-                                    <div class="wu_cart-bottom-row">
-                                        <div class="wu_cart-price">${item.price.toFixed(2)}</div>
-                                        <div class="wu_qty-box">
-                                            <button class="wu_qty-btn" onclick="changeQty(${index}, -1)">-</button>
-                                            <input type="text" class="wu_qty-input" value="${item.qty}" readonly>
-                                            <button class="wu_qty-btn" onclick="changeQty(${index}, 1)">+</button>
-                                        </div>
+            window.wu_renderCart = function () {
+                const listBox = document.getElementById('wu_cart-list');
+                let html = '';
+                let totalCount = 0;
+                let totalPrice = 0;
+
+                cartData.forEach((item, index) => {
+                    const price = Number(item.price) || 0;
+                    const qty = Math.max(1, parseInt(item.qty, 10) || 1);
+                    item.qty = qty;
+                    totalCount += qty;
+                    totalPrice += price * qty;
+                    html += `
+                        <div class="wu_cart-item">
+                            <button class="wu_del-btn" onclick="wu_delItem(${index})">✕</button>
+                            <a href="detail.html?id=${wu_escape(item.id)}">
+                                <img src="${wu_escape(item.img)}" alt="${wu_escape(item.name)}" class="wu_cart-img">
+                            </a>
+                            <div class="wu_cart-info">
+                                <div class="wu_cart-title">${wu_escape(item.name)}</div>
+                                <div class="wu_cart-bottom-row">
+                                    <div class="wu_cart-price">${price.toFixed(2)}</div>
+                                    <div class="wu_qty-box">
+                                        <button class="wu_qty-btn" onclick="wu_changeQty(${index}, -1)">-</button>
+                                        <input type="text" class="wu_qty-input" value="${qty}" readonly>
+                                        <button class="wu_qty-btn" onclick="wu_changeQty(${index}, 1)">+</button>
                                     </div>
                                 </div>
                             </div>
-                        `;
-                    });
-                    
-                    listBox.innerHTML = html;
-                    document.getElementById('wu_total-count').innerText = totalCount;
-                    document.getElementById('wu_total-price').innerText = '¥' + totalPrice.toFixed(2);
-                };
-
-                window.renderCart();
-            })
-            .catch(error => {
-                document.getElementById('wu_cart-list').innerHTML = `<p style="text-align: center; padding: 20px; color: red;">数据加载失败！请务必使用 Live Server 打开。</p>`;
-            });
-
-        function changeQty(index, change) {
-            const itemDom = document.querySelectorAll('.wu_cart-item')[index];
-            const input = itemDom.querySelector('.wu_qty-input');
-            let currentQty = parseInt(input.value);
-            
-            if (currentQty + change >= 1) {
-                input.value = currentQty + change;
-                let totalCount = 0;
-                let totalPrice = 0;
-                document.querySelectorAll('.wu_cart-item').forEach((dom, i) => {
-                    let qty = parseInt(dom.querySelector('.wu_qty-input').value);
-                    let priceStr = dom.querySelector('.wu_cart-price').innerText;
-                    let price = parseFloat(priceStr);
-                    totalCount += qty;
-                    totalPrice += (price * qty);
+                        </div>
+                    `;
                 });
+
+                listBox.innerHTML = html;
                 document.getElementById('wu_total-count').innerText = totalCount;
                 document.getElementById('wu_total-price').innerText = '¥' + totalPrice.toFixed(2);
-            }
-        }
+            };
 
-        function delItem(index) {
-            if (confirm("确定要删除这个商品吗？")) {
-                const items = document.querySelectorAll('.wu_cart-item');
-                items[index].remove();
-                let totalCount = 0;
-                let totalPrice = 0;
-                document.querySelectorAll('.wu_cart-item').forEach((dom) => {
-                    let qty = parseInt(dom.querySelector('.wu_qty-input').value);
-                    let price = parseFloat(dom.querySelector('.wu_cart-price').innerText);
-                    totalCount += qty;
-                    totalPrice += (price * qty);
+            window.wu_changeQty = function (index, change) {
+                const item = cartData[index];
+                if (!item) return;
+                const nextQty = (parseInt(item.qty, 10) || 1) + change;
+                if (nextQty < 1) return;
+                item.qty = nextQty;
+                wu_saveCart();
+                window.wu_renderCart();
+            };
+
+            window.wu_delItem = function (index) {
+                if (!confirm('确定要删除这个商品吗？')) return;
+                cartData.splice(index, 1);
+                wu_saveCart();
+                window.wu_renderCart();
+            };
+
+            window.wu_checkout = function () {
+                alert('结算成功！（演示功能）');
+            };
+
+            fetch('data.json')
+                .then(res => res.json())
+                .then(data => {
+                    const defaultCart = [
+                        ...data,
+                        { id: 101, name: "d'zzit地素长袖针织衫冬新款", price: 723.00, img: "img/women1.png", qty: 1 },
+                        { id: 102, name: "大码胖mm假两件拼接T恤美式复古", price: 39.68, img: "img/women2.png", qty: 1 },
+                        { id: 103, name: "精梳纯棉长袖T恤2XL建议135-155斤", price: 30.95, img: "img/women3.png", qty: 1 },
+                        { id: 104, name: "300斤大码正肩亨利领长袖T恤", price: 35.90, img: "img/women4.png", qty: 1 },
+                        { id: 201, name: "FILA斐乐官方针织休闲运动裤男", price: 393.69, img: "img/men1.png", qty: 1 },
+                        { id: 202, name: "英伦雅痞假两件格纹衬衫男秋季", price: 120.50, img: "img/men2.png", qty: 1 },
+                        { id: 203, name: "WASSUP VALS宽松夹克套装", price: 189.16, img: "img/men3.png", qty: 1 },
+                        { id: 204, name: "美式复古解构拼接夹克3XL", price: 155.00, img: "img/men4.png", qty: 1 }
+                    ].map(item => ({ ...item, qty: Math.max(1, parseInt(item.qty, 10) || 1) }));
+
+                    const savedCart = wu_readCart();
+                    cartData = Array.isArray(savedCart)
+                        ? savedCart.map(saved => {
+                            const base = defaultCart.find(item => String(item.id) === String(saved.id)) || saved;
+                            return { ...base, qty: Math.max(1, parseInt(saved.qty, 10) || 1) };
+                        })
+                        : defaultCart;
+
+                    wu_saveCart();
+                    window.wu_renderCart();
+                })
+                .catch(() => {
+                    document.getElementById('wu_cart-list').innerHTML = '<p style="text-align: center; padding: 20px; color: red;">数据加载失败！请务必使用 Live Server 打开。</p>';
                 });
-                document.getElementById('wu_total-count').innerText = document.querySelectorAll('.wu_cart-item').length;
-                document.getElementById('wu_total-price').innerText = '¥' + totalPrice.toFixed(2);
-            }
-        }
-
-        function wu_checkout() { alert("结算成功！（演示功能）"); }
+        })();
     </script>
     <script src="wu_auth_ui.js"></script>
+    <footer class="wu_footer" style="text-align:center;padding:10px;font-size:11px;color:#999;">学号：24001011028　姓名：wuhuan</footer>
 </body>
 </html>

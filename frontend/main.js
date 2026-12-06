@@ -3,7 +3,7 @@
    ============================================ */
 
 // 详情页：数量增减与实时总价计算逻辑
-function changeQty(step, price) {
+function wu_changeQty(step, price) {
     const qtyInput = document.getElementById('wu_qty');
     // 如果当前页面没有数量输入框，直接返回
     if (!qtyInput) return; 
@@ -27,7 +27,7 @@ function changeQty(step, price) {
 document.addEventListener('click', function(e) {
     if (e.target.classList.contains('wu_spec-btn')) {
         const siblings = e.target.parentNode.querySelectorAll('.wu_spec-btn');
-        siblings.forEach(btn => btn.classList.remove('active'));
-        e.target.classList.add('active');
+        siblings.forEach(btn => btn.classList.remove('wu_active'));
+        e.target.classList.add('wu_active');
     }
 });

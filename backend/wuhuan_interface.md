@@ -2,7 +2,7 @@
 
 - 服务地址：`http://localhost:8028`
 - 统一响应：`{ "code": 0, "msg": "ok", "data": ... }`
-- 错误码：`4001` 参数错误 / `401` 未登录或登录已过期 / `4040` 接口不存在 / `4041` 资源不存在 / `5000` 服务内部错误 / `5001` 大模型调用失败 / `5002` 未配置 API Key / `5041` 调用超时
+- 错误码：`4001` 参数错误 / `4002` 验证码错误或已过期 / `401` 未登录或登录已过期 / `403` 无管理员权限 / `4040` 接口不存在 / `4041` 资源不存在 / `5000` 服务内部错误 / `5001` 大模型调用失败 / `5002` 未配置 API Key / `5041` 调用超时
 
 ## 1. GET /api/health
 
@@ -161,6 +161,14 @@ data: {"type":"error","code":5002,"msg":"未配置 LLM_API_KEY，请在 backend/
 - 上下文压缩：当`系统提示词 + 摘要 + 最近消息`估算 token 超过 `CONTEXT_TOKEN_BUDGET`（默认 3000）时，服务端把早期消息摘要化并写入会话 `summary` 字段，历史消息只保留最近若干轮。
 - 请求与响应均打印到后端终端，前端 `console.log` 同时输出请求参数与模型返回内容，便于截图取证。
 
+## 11.1 GET /api/user/captcha
+
+获取图形验证码，返回 4 位数字 SVG 与一次性 `captchaId`，5 分钟有效。
+
+```json
+{ "code": 0, "msg": "验证码已生成", "data": { "captchaId": "a1b2...", "svg": "<svg ...>...</svg>" } }
+```
+
 ## 12. POST /api/user/register
 
 用户注册（无需登录）。
@@ -192,8 +200,10 @@ data: {"type":"error","code":5002,"msg":"未配置 LLM_API_KEY，请在 backend/
 请求体：
 
 ```json
-{ "username": "admin", "password": "123456" }
+{ "username": "admin", "password": "123456", "captchaId": "a1b2...", "captcha": "3821" }
 ```
+
+`captchaId` 与 `captcha` 必须来自 `/api/user/captcha`，校验一次后即失效。
 
 成功响应：
 
@@ -209,6 +219,10 @@ data: {"type":"error","code":5002,"msg":"未配置 LLM_API_KEY，请在 backend/
 ```
 
 失败响应：
+
+```json
+{ "code": 4002, "msg": "验证码错误或已过期", "data": null }
+```
 
 ```json
 { "code": 4001, "msg": "用户名或密码错误", "data": null }
@@ -300,7 +314,7 @@ data: {"type":"error","code":5002,"msg":"未配置 LLM_API_KEY，请在 backend/
 
 ## 18. 后台管理接口鉴权说明
 
-以下 `/api/admin/*` 接口全部需要登录，请求头必须携带：
+以下 `/api/admin/*` 接口全部需要登录且账号角色为 `admin`，请求头必须携带：
 
 ```text
 Authorization: Bearer <token>
@@ -310,6 +324,12 @@ Authorization: Bearer <token>
 
 ```json
 { "code": 401, "msg": "未登录或登录已过期", "data": null }
+```
+
+普通用户调用时返回 HTTP 403：
+
+```json
+{ "code": 403, "msg": "无管理员权限", "data": null }
 ```
 
 列表类接口统一支持 `kw`（关键词）、`page`（默认 1）、`size`（默认 10），返回 `{ list, total, page, size }`。
