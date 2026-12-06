@@ -12,7 +12,7 @@
 - 前端：原生 HTML/CSS/JavaScript，共 9 个页面（首页、分类、详情、购物车、登录、个人中心、消息、后台管理、AI 导购）；
 - 中间层：Node.js + Express，负责保管 API Key、转发大模型请求、跨域处理、统一响应与日志；
 - 模型服务：硅基流动 SiliconFlow，默认模型 `deepseek-ai/DeepSeek-V4-Flash`；
-- 数据层：开发环境使用 JSON 文件持久化会话，另提供 MySQL 8.0 建表脚本与表结构文档。
+- 数据层：路径 A 真实数据库，使用 Node.js 内置 `node:sqlite` 存储商品 / 分类 / 用户（`wu_product` / `wu_category` / `wu_user`），AI 会话仍使用 JSON 文件持久化；首次运行自动从 JSON 迁移历史数据，并生成 `backend/database_export.sql` 数据库导出文件。另提供 MySQL 8.0 建表脚本 `backend/schema.sql` 供迁移参考。
 
 ## 二、目录结构
 
@@ -41,10 +41,10 @@
 
 ## 三、环境要求
 
-- Node.js 18 及以上（本项目在 Node.js 24 下验证）
+- Node.js 22.5 及以上（SQLite 使用 Node 内置 `node:sqlite`；低版本自动降级为 JSON 存储）
 - 硅基流动账号与 API Key（或任意 OpenAI 兼容平台）
 - 浏览器：Chrome / Edge
-- 可选：MySQL 8.0（使用 JSON 存储时不需要）
+- 无需额外安装数据库：SQLite 数据文件自动生成于 `backend/data/taobao_ai.sqlite`
 
 ## 四、启动步骤
 

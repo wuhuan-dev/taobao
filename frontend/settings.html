@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<!-- 学号：24001011028 姓名：wuhuan 时间：2026-12-06 -->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>学号:24001011028 姓名:wuhuan - 设置</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;min-height:100%;background:#fff}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;overflow-x:hidden;color:#1a1a1a}
+.wu_stage{width:100%;max-width:414px;min-height:100vh;margin:0 auto;background:#fff;position:relative;padding-bottom:70px}
+/* 状态栏 */
+.wu_status{height:26px;display:flex;align-items:center;justify-content:space-between;padding:0 10px 0 16px;font-size:13px;font-weight:600;color:#111}
+.wu_status .wu_left{display:flex;align-items:center;gap:5px}
+.wu_status .wu_wechat{width:14px;height:14px;border-radius:4px;background:#07c160;color:#fff;font-size:9px;display:flex;align-items:center;justify-content:center}
+.wu_status .wu_more{font-size:13px;color:#666}
+.wu_status .wu_right{display:flex;align-items:center;gap:4px;font-size:10px}
+.wu_status .wu_eye{width:14px;height:9px;border:1.2px solid #111;border-radius:8px;position:relative}
+.wu_status .wu_eye::after{content:"";position:absolute;left:1px;top:1px;width:5px;height:5px;border-radius:50%;background:#111}
+.wu_status .wu_batt{font-size:10px;padding:1px 3px;border:1px solid #111;border-radius:3px;position:relative}
+/* 顶部导航 */
+.wu_nav{height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 16px}
+.wu_nav .wu_back{display:flex;align-items:center;color:#111;text-decoration:none}
+.wu_nav .wu_back svg{width:22px;height:22px;stroke:#111;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.wu_nav .wu_title{font-size:18px;font-weight:700;letter-spacing:1px}
+.wu_nav .wu_dots{font-size:20px;letter-spacing:2px;color:#111;text-decoration:none;line-height:1}
+/* 分组 */
+.wu_group-title{font-size:15px;font-weight:700;color:#1a1a1a;padding:26px 16px 10px}
+.wu_group-first .wu_group-title{padding-top:16px}
+.wu_list{width:100%}
+.wu_row{height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:#fff;position:relative;text-decoration:none;color:#1a1a1a}
+.wu_row::after{content:"";position:absolute;left:16px;right:0;bottom:0;height:1px;background:#f2f2f2}
+.wu_row:last-child::after{display:none}
+.wu_row .wu_label{font-size:15px;color:#1a1a1a}
+.wu_row .wu_sub{font-size:12px;color:#bbb;margin-left:6px}
+.wu_row .wu_arrow{color:#bbb;font-size:16px;font-weight:300;display:flex;align-items:center}
+.wu_row .wu_arrow svg{width:14px;height:14px;stroke:#c8c8c8;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.wu_gap{height:10px;background:#f5f5f5}
+/* 底部按钮 */
+.wu_actions{display:flex;gap:12px;padding:22px 16px 0}
+.wu_actions a,.wu_actions button{flex:1;height:44px;border:1px solid #e8e8e8;border-radius:6px;background:#fff;font-size:14px;color:#1a1a1a;text-decoration:none;display:flex;align-items:center;justify-content:center;cursor:pointer;font-family:inherit}
+.wu_actions .wu_switch{color:#ff6a00;border-color:#f0e0d5}
+.wu_homebar{position:fixed;bottom:6px;left:50%;transform:translateX(-50%);width:120px;height:4px;border-radius:2px;background:#111;opacity:.8;z-index:5}
+.wu_toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:rgba(0,0,0,.78);color:#fff;font-size:12px;padding:8px 14px;border-radius:16px;z-index:99}
+</style>
+</head>
+<body>
+<main class="wu_stage" aria-label="设置页面">
+  <div class="wu_status">
+    <span class="wu_left">23:20 <span class="wu_wechat">微</span> <span class="wu_more">···</span></span>
+    <span class="wu_right"><span class="wu_eye"></span> 🚫 5G ▮▮▮ 5G ▮▮ 89 <span class="wu_batt">89</span></span>
+  </div>
+  <header class="wu_nav">
+    <a class="wu_back" href="profile.html" aria-label="返回"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <span class="wu_title">设置</span>
+    <a class="wu_dots" href="#" aria-label="更多">···</a>
+  </header>
+
+  <section class="wu_group-first">
+    <div class="wu_group-title">账号与安全</div>
+    <div class="wu_list">
+      <a class="wu_row" href="#"><span class="wu_label">收货地址</span><span class="wu_arrow"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span></a>
+      <a class="wu_row" href="login.html" data-wu-auth="account" title="账号与安全"><span class="wu_label">账号与安全</span><span class="wu_arrow"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span></a>
+      <a class="wu_row" href="#"><span class="wu_label">支付设置</span><span class="wu_arrow"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span></a>
+      <a class="wu_row" href="#"><span class="wu_label">国家与地区</span><span class="wu_arrow"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span></a>
+    </div>
+  </section>
+
+  <div class="wu_gap"></div>
+
+  <section>
+    <div class="wu_group-title">功能</div>
+    <div class="wu_list">
+      <a class="wu_row" href="#"><span class="wu_label">通用设置</span><span class="wu_arrow"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span></a>
+      <a class="wu_row" href="#"><span class="wu_label">消息通知</span><span class="wu_arrow"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span></a>
+      <a class="wu_row" href="#"><span class="wu_label">隐私设置</span><span class="wu_arrow"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span></a>
+      <a class="wu_row" href="#"><span class="wu_label">模式切换</span><span style="display:flex;align-items:center"><span class="wu_sub">标准/极简模式/长辈大字/未成年人模式</span><span class="wu_arrow"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span></span></a>
+      <a class="wu_row" href="#"><span class="wu_label">个性皮肤</span><span class="wu_arrow"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span></a>
+    </div>
+  </section>
+
+  <div class="wu_gap"></div>
+
+  <section>
+    <div class="wu_group-title">关于</div>
+    <div class="wu_list">
+      <a class="wu_row" href="#"><span class="wu_label">商家入驻</span><span class="wu_arrow"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span></a>
+      <a class="wu_row" href="#"><span class="wu_label">帮助与反馈</span><span class="wu_arrow"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span></a>
+      <a class="wu_row" href="#"><span class="wu_label">关于淘宝</span><span class="wu_arrow"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span></a>
+    </div>
+  </section>
+
+  <div class="wu_actions">
+    <a class="wu_switch" href="login.html">切换账号</a>
+    <button class="wu_logout" type="button" data-wu-auth="logout">退出登录</button>
+  </div>
+</main>
+<div class="wu_homebar"></div>
+<script src="wu_auth_ui.js"></script>
+<script>
+function wuToast(msg){var t=document.createElement('div');t.className='wu_toast';t.textContent=msg;document.body.appendChild(t);setTimeout(function(){t.remove()},1800)}
+</script>
+</body>
+</html>

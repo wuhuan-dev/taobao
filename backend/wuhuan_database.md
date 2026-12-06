@@ -1,9 +1,21 @@
 # 数据库设计（wuhuan_database.md）
 
-- 数据库：MySQL 8.0，库名 `taobao_ai`，字符集 `utf8mb4`
-- 开发环境实现：`backend/services/store.js` 使用 JSON 文件持久化会话，字段结构与下表保持一致；
-  切换到 MySQL 时，只需把 store.js 的读写替换为下列 SQL（建表脚本见 `backend/schema.sql`）。
-- 表清单：`conversation`（会话表）、`message`（消息表）、`ai_call_log`（模型调用日志表）、`wu_product`（商品表）、`wu_category`（分类表）、`wu_user`（用户表）
+- **路径 A 实际数据库**：Node.js 内置 `node:sqlite`，库文件 `backend/data/taobao_ai.sqlite`（无需安装 MySQL）。
+  - `services/wu_db.js` 用 `CREATE TABLE` 建 `wu_product` / `wu_category` / `wu_user` 三张表，首次运行自动从 `backend/data/wu_*.json` 迁移历史数据。
+  - 导出文件 `backend/database_export.sql` 可直接重建这三张表与全部测试数据（`sqlite3 taobao_ai.sqlite < database_export.sql`）。
+  - MySQL 8.0 等价建表脚本见 `backend/schema.sql`（库名 `taobao_ai`，字符集 `utf8mb4`）。
+- AI 会话：`backend/services/store.js` 仍使用 JSON 文件持久化 `conversations.json`，字段结构与下表 `conversation` / `message` 保持一致。
+- 表清单：`wu_product`（商品表）、`wu_category`（分类表）、`wu_user`（用户表）、`conversation`（会话表）、`message`（消息表）、`ai_call_log`（模型调用日志表）
+
+## 0. 实际使用的 SQLite 三表（路径 A）
+
+| 表名 | 主键 | 主要字段 | 说明 |
+| --- | --- | --- | --- |
+| wu_product | id (INTEGER) | name / price / img / category / stock / desc / createdAt | 商品，整行以 JSON 存于 data 列，便于字段扩展 |
+| wu_category | id (INTEGER) | name / code / sort | 商品分类 |
+| wu_user | id (INTEGER) | username / passwordHash / salt / role / createdAt | 用户，密码 scrypt 加盐哈希 |
+
+> 三张表均以本人姓名拼音 `wu_` 开头，符合命名规范。CRUD、分页、模糊搜索均由 `services/wu_db.js` 提供，接口见 `wuhuan_interface.md`。
 
 ## 1. conversation —— 会话表
 

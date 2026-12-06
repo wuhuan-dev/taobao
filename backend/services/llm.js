@@ -1,5 +1,6 @@
 /**
  * services/llm.js —— 大模型调用封装（硅基流动，OpenAI 兼容协议）
+ * 学号：24001011028 姓名：wuhuan 时间：2026-12-06
  * API Key 只在本文件从 process.env 读取，前端永远接触不到。
  */
 const DEFAULT_TIMEOUT = Number(process.env.LLM_TIMEOUT || 60000);

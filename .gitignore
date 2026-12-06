@@ -2,9 +2,15 @@ node_modules/
 backend/node_modules/
 backend/.env
 backend/data/*.json
+backend/data/*.sqlite
+backend/data/*.sqlite-shm
+backend/data/*.sqlite-wal
 .DS_Store
 Thumbs.db
 *.log
 .uploads/
 .trae-html-share-packages/
 .screenshots/
+.codebuddy/
+report_assets/
+*.docx

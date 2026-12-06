@@ -225,15 +225,19 @@ router.delete('/users/:id', (req, res) => {
 
 // ================= 统计概览 =================
 
-function wu_countConversations() {
+function wu_listConversations() {
   try {
     const file = path.join(__dirname, '..', 'data', 'conversations.json');
-    if (!fs.existsSync(file)) return 0;
+    if (!fs.existsSync(file)) return [];
     const data = JSON.parse(fs.readFileSync(file, 'utf8'));
-    return Array.isArray(data) ? data.length : 0;
+    return Array.isArray(data) ? data : [];
   } catch (e) {
-    return 0;
+    return [];
   }
+}
+
+function wu_countConversations() {
+  return wu_listConversations().length;
 }
 
 function wu_dateKey(date) {
@@ -270,13 +274,24 @@ router.get('/stat/overview', (req, res) => {
     registerMap[key] = (registerMap[key] || 0) + 1;
   });
 
+  // 近 7 天对话数（按会话创建时间统计，真实数据来源）
+  const conversationMap = {};
+  wu_listConversations().forEach(conv => {
+    if (!conv.createdAt) return;
+    const date = new Date(conv.createdAt);
+    if (Number.isNaN(date.getTime())) return;
+    const key = wu_dateKey(date);
+    conversationMap[key] = (conversationMap[key] || 0) + 1;
+  });
+
   ok(res, {
     productCount: products.length,
     categoryCount: categories.length,
     userCount: users.length,
     conversationCount: wu_countConversations(),
     productsByCategory: Array.from(categoryMap, ([name, value]) => ({ name, value })),
-    recent7Days: dayKeys.map(date => ({ date, count: registerMap[date] || 0 }))
+    recent7Days: dayKeys.map(date => ({ date, count: registerMap[date] || 0 })),
+    conversationTrend: dayKeys.map(date => ({ date, count: conversationMap[date] || 0 }))
   });
 });
 

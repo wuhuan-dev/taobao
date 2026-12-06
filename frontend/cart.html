@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 学号：24001011028 姓名：wuhuan -->
+<!-- 学号：24001011028 姓名：wuhuan 时间：2026-12-06 -->
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
@@ -73,7 +73,7 @@
             <div class="wu_total-info">
                 合计：<span class="wu_total-price" id="wu_total-price">¥0.00</span>
             </div>
-            <button class="wu_checkout-btn" onclick="wu_checkout()">去结算</button>
+            <button class="wu_checkout-btn" onclick="wu_checkout()" data-wu-auth="checkout">去结算</button>
         </div>
 
         <!-- 底部导航 (替换为 SVG) -->
@@ -202,5 +202,6 @@
 
         function wu_checkout() { alert("结算成功！（演示功能）"); }
     </script>
+    <script src="wu_auth_ui.js"></script>
 </body>
 </html>

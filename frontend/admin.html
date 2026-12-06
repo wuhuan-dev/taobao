@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 学号：24001011028 姓名：wuhuan -->
+<!-- 学号：24001011028 姓名：wuhuan 时间：2026-12-06 -->
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
@@ -208,6 +208,9 @@
             padding: 20px;
         }
         .wu_modal-mask[hidden] { display: none; }
+        @keyframes wu_maskIn { from { opacity: 0 } to { opacity: 1 } }
+        @keyframes wu_modalIn { from { opacity: 0; transform: translateY(14px) scale(.96) } to { opacity: 1; transform: none } }
+        .wu_modal-mask:not([hidden]) { animation: wu_maskIn .22s ease both; }
         .wu_modal {
             width: 100%;
             max-width: 360px;
@@ -215,6 +218,7 @@
             overflow-y: auto;
             background: #fff;
             border-radius: 10px;
+            animation: wu_modalIn .28s ease both;
         }
         .wu_modal-head {
             display: flex;
@@ -299,6 +303,10 @@
             <div class="wu_chart-card">
                 <div class="wu_chart-title">各分类商品数量</div>
                 <canvas id="wu_chart" height="230"></canvas>
+            </div>
+            <div class="wu_chart-card">
+                <div class="wu_chart-title">近 7 天对话趋势</div>
+                <canvas id="wu_chart-trend" height="230"></canvas>
             </div>
         </section>
 
@@ -426,6 +434,44 @@
             document.getElementById('wu_stat-users').textContent = data.userCount;
             document.getElementById('wu_stat-conversations').textContent = data.conversationCount;
             wu_drawChart(data.productsByCategory || []);
+            wu_drawTrend(data.conversationTrend || []);
+        }
+
+        // 近 7 天对话趋势（数据来自 /api/admin/stat/overview）
+        function wu_drawTrend(items) {
+            const canvas = document.getElementById('wu_chart-trend');
+            if (!canvas || !items.length) return;
+            const cssWidth = canvas.clientWidth || 360, cssHeight = 230;
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = Math.round(cssWidth * dpr);
+            canvas.height = Math.round(cssHeight * dpr);
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.clearRect(0, 0, cssWidth, cssHeight);
+            const pad = { top: 26, right: 12, bottom: 34, left: 28 };
+            const chartW = cssWidth - pad.left - pad.right, chartH = cssHeight - pad.top - pad.bottom;
+            const baseY = pad.top + chartH;
+            const max = Math.max(1, ...items.map(i => Number(i.count) || 0));
+            ctx.strokeStyle = '#e5e5e5'; ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(pad.left, pad.top); ctx.lineTo(pad.left, baseY);
+            ctx.lineTo(pad.left + chartW, baseY); ctx.stroke();
+            const slot = chartW / items.length;
+            const pts = items.map((it, i) => ({
+                x: pad.left + slot * i + slot / 2,
+                y: baseY - ((Number(it.count) || 0) / max) * chartH,
+                label: String(it.date || '').slice(5),
+                value: Number(it.count) || 0
+            }));
+            // 折线
+            ctx.strokeStyle = '#ff5000'; ctx.lineWidth = 2;
+            ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.stroke();
+            // 数据点与标签
+            pts.forEach(p => {
+                ctx.fillStyle = '#ff5000'; ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#333'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(String(p.value), p.x, p.y - 8);
+                ctx.fillStyle = '#666'; ctx.fillText(p.label, p.x, baseY + 18);
+            });
         }
 
         // 原生 Canvas 柱状图
@@ -468,27 +514,34 @@
             const slot = chartW / items.length;
             const barW = Math.min(36, slot * 0.5);
 
-            items.forEach((item, index) => {
-                const value = Number(item.value) || 0;
-                const barH = (value / maxValue) * chartH;
-                const x = padding.left + slot * index + (slot - barW) / 2;
-                const y = baseY - barH;
-
-                // 柱子
-                ctx.fillStyle = '#ff5000';
-                ctx.fillRect(x, y, barW, barH);
-
-                // 数值标签
-                ctx.fillStyle = '#333';
-                ctx.font = '12px sans-serif';
-                ctx.textAlign = 'center';
-                ctx.fillText(String(value), x + barW / 2, y - 6);
-
-                // 分类名
-                ctx.fillStyle = '#666';
-                ctx.font = '11px sans-serif';
-                ctx.fillText(String(item.name), x + barW / 2, baseY + 18);
-            });
+            // 逐根生长动画（requestAnimationFrame，动画效果①）
+            let progress = 0;
+            const duration = 600;
+            let startTime = null;
+            function wu_frame(timestamp) {
+                if (startTime === null) startTime = timestamp;
+                progress = Math.min(1, (timestamp - startTime) / duration);
+                ctx.clearRect(0, 0, cssWidth, cssHeight);
+                // 重画坐标轴
+                ctx.strokeStyle = '#e5e5e5'; ctx.lineWidth = 1;
+                ctx.beginPath(); ctx.moveTo(padding.left, padding.top);
+                ctx.lineTo(padding.left, baseY); ctx.lineTo(padding.left + chartW, baseY); ctx.stroke();
+                items.forEach((item, index) => {
+                    const value = Number(item.value) || 0;
+                    const fullH = (value / maxValue) * chartH;
+                    const barH = fullH * progress;
+                    const x = padding.left + slot * index + (slot - barW) / 2;
+                    const y = baseY - barH;
+                    ctx.fillStyle = '#ff5000';
+                    ctx.fillRect(x, y, barW, barH);
+                    ctx.fillStyle = '#333'; ctx.font = '12px sans-serif'; ctx.textAlign = 'center';
+                    ctx.fillText(String(value), x + barW / 2, y - 6);
+                    ctx.fillStyle = '#666'; ctx.font = '11px sans-serif';
+                    ctx.fillText(String(item.name), x + barW / 2, baseY + 18);
+                });
+                if (progress < 1) requestAnimationFrame(wu_frame);
+            }
+            requestAnimationFrame(wu_frame);
         }
 
         // ================= 列表数据 =================

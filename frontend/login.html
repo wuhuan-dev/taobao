@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 学号：24001011028 姓名：wuhuan -->
+<!-- 学号：24001011028 姓名：wuhuan 时间：2026-12-06 -->
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
@@ -50,6 +50,16 @@
         }
         .wu_form-group input:focus { border-color: #ff5000; }
         .wu_error-input { border-color: #ff4d4f !important; background-color: #fff1f0; }
+        .wu_captcha-row { display: flex; gap: 10px; align-items: stretch; }
+        .wu_captcha-row input { flex: 1; min-width: 0; }
+        .wu_captcha-img {
+            width: 120px; height: 44px; border: 1px solid #ddd; border-radius: 4px;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+            background: #f7f5f2; overflow: hidden; flex-shrink: 0;
+        }
+        .wu_captcha-img svg { width: 100%; height: 100%; display: block; }
+        .wu_captcha-hint { font-size: 12px; color: #999; margin-top: 6px; cursor: pointer; }
+        .wu_captcha-hint:hover { color: #ff5000; }
 
         #wu_error-msg { color: #ff4d4f; font-size: 13px; text-align: left; margin-bottom: 15px; display: none; }
 
@@ -138,6 +148,14 @@
                     <label>密码</label>
                     <input type="password" id="wu_password" placeholder="请输入登录密码">
                 </div>
+                <div class="wu_form-group">
+                    <label>验证码</label>
+                    <div class="wu_captcha-row">
+                        <input type="text" id="wu_captcha" placeholder="请输入右侧图形验证码" maxlength="4">
+                        <div class="wu_captcha-img" id="wu_captcha-img" title="点击刷新验证码"></div>
+                    </div>
+                    <div class="wu_captcha-hint" id="wu_captcha-refresh">看不清？点击图片换一张</div>
+                </div>
                 
                 <button type="submit" class="wu_btn-login" style="margin-bottom: 15px;">登 录</button>
                 
@@ -170,6 +188,26 @@
     </div>
 
     <script>
+        // 图形验证码：加载 / 点击刷新
+        let wuCaptchaId = '';
+        function wuLoadCaptcha() {
+            fetch('/api/user/captcha')
+                .then(res => res.json())
+                .then(json => {
+                    if (json.code === 0 && json.data) {
+                        wuCaptchaId = json.data.captchaId;
+                        document.getElementById('wu_captcha-img').innerHTML = json.data.svg;
+                        document.getElementById('wu_captcha').value = '';
+                    }
+                })
+                .catch(() => {
+                    document.getElementById('wu_captcha-img').textContent = '验证码加载失败，请刷新页面';
+                });
+        }
+        document.getElementById('wu_captcha-img').addEventListener('click', wuLoadCaptcha);
+        document.getElementById('wu_captcha-refresh').addEventListener('click', wuLoadCaptcha);
+        wuLoadCaptcha();
+
         // 表单验证 + 真实登录
         document.getElementById('wu_login-form').addEventListener('submit', function(e) {
             e.preventDefault();
@@ -180,15 +218,19 @@
             
             let user = userInput.value.trim();
             let pass = passInput.value.trim();
+            let captchaInput = document.getElementById('wu_captcha');
+            let captcha = captchaInput.value.trim();
 
             userInput.classList.remove('wu_error-input');
             passInput.classList.remove('wu_error-input');
+            captchaInput.classList.remove('wu_error-input');
 
-            if(user === '' || pass === '') {
-                errorMsg.textContent = '⚠️ 请输入账号和密码';
+            if(user === '' || pass === '' || captcha === '') {
+                errorMsg.textContent = '⚠️ 请输入账号、密码和验证码';
                 errorMsg.style.display = 'block';
                 if(user === '') userInput.classList.add('wu_error-input');
                 if(pass === '') passInput.classList.add('wu_error-input');
+                if(captcha === '') captchaInput.classList.add('wu_error-input');
                 return;
             }
 
@@ -197,7 +239,7 @@
             fetch('/api/user/login', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ username: user, password: pass })
+                body: JSON.stringify({ username: user, password: pass, captchaId: wuCaptchaId, captcha: captcha })
             })
                 .then(res => res.json())
                 .then(json => {
@@ -209,6 +251,7 @@
                     } else {
                         errorMsg.textContent = '⚠️ ' + (json.msg || '登录失败');
                         errorMsg.style.display = 'block';
+                        wuLoadCaptcha();
                     }
                 })
                 .catch(() => {

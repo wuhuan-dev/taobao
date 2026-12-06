@@ -1,5 +1,6 @@
 /**
  * routes/ai.js —— AI 导购客服接口
+ * 学号：24001011028 姓名：wuhuan 时间：2026-12-06
  * 统一响应格式：{ code, msg, data }，code 为 0 表示成功
  */
 const express = require('express');

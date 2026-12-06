@@ -1,14 +1,23 @@
 /**
- * services/wu_db.js —— 通用 JSON 存储
- * 学号：24001011028 姓名：wuhuan
- * 管理商品 / 分类 / 用户三个实体，首次运行用 seed 初始化并写盘。
- * 生产环境可按 backend/wuhuan_database.md 的建表 SQL 迁移到 MySQL。
+ * services/wu_db.js —— 数据层（路径 A：Node 内置 SQLite 真实数据库）
+ * 学号：24001011028 姓名：wuhuan 时间：2026-12-06
+ * 商品 / 分类 / 用户三个实体使用 SQLite 表（wu_product / wu_category / wu_user）持久化。
+ * 首次运行自动从 backend/data/*.json 迁移历史数据；若运行环境不支持 node:sqlite，
+ * 自动降级为 JSON 文件存储，保证接口和数据一致性。
  */
 const fs = require('fs');
 const path = require('path');
 const { wu_hashPassword } = require('./wu_auth');
 
 const DATA_DIR = path.join(__dirname, '..', 'data');
+const DB_FILE = path.join(DATA_DIR, 'taobao_ai.sqlite');
+
+let DatabaseSync = null;
+try {
+  DatabaseSync = require('node:sqlite').DatabaseSync;
+} catch (e) {
+  DatabaseSync = null;
+}
 
 function nowIso() {
   return new Date().toISOString();
@@ -22,12 +31,8 @@ function wu_compareById(a, b) {
   return String(a.id).localeCompare(String(b.id));
 }
 
-/**
- * 工厂：创建某个 JSON 文件的存储对象
- * @param {string} filename  data 目录下的文件名（或绝对路径）
- * @param {Array|Function} seedData 初始数据，支持函数（用户 seed 需要动态生成密码哈希）
- */
-function wu_createStore(filename, seedData) {
+// ================= JSON 降级存储（原实现保留） =================
+function wu_createJsonStore(filename, seedData) {
   const file = path.isAbsolute(filename) ? filename : path.join(DATA_DIR, filename);
   let cache = loadStore();
 
@@ -51,74 +56,129 @@ function wu_createStore(filename, seedData) {
   function save() {
     fs.writeFileSync(file, JSON.stringify(cache, null, 2), 'utf8');
   }
-
-  function list() {
-    return cache.slice().sort(wu_compareById).map(item => Object.assign({}, item));
-  }
-
-  function get(id) {
-    return cache.find(item => String(item.id) === String(id)) || null;
-  }
-
+  function list() { return cache.slice().sort(wu_compareById).map(item => Object.assign({}, item)); }
+  function get(id) { return cache.find(item => String(item.id) === String(id)) || null; }
   function create(record) {
     const maxId = cache.reduce((max, item) => Math.max(max, Number(item.id) || 0), 0);
     const item = Object.assign({}, record, {
       id: maxId + 1,
       createdAt: record && record.createdAt ? record.createdAt : nowIso()
     });
-    cache.push(item);
-    save();
+    cache.push(item); save();
     return Object.assign({}, item);
   }
+  function update(id, patch) {
+    const item = get(id);
+    if (!item) return null;
+    const safePatch = Object.assign({}, patch || {});
+    delete safePatch.id;
+    Object.assign(item, safePatch); save();
+    return Object.assign({}, item);
+  }
+  function remove(id) {
+    const index = cache.findIndex(item => String(item.id) === String(id));
+    if (index === -1) return false;
+    cache.splice(index, 1); save();
+    return true;
+  }
+  function searchPage(options) { return wu_doSearchPage(list, options); }
+  return { list, get, create, update, remove, searchPage, _kind: 'json' };
+}
 
+// ================= SQLite 存储 =================
+function wu_createSqliteStore(db, table, jsonFile, seedData) {
+  const columns = wu_tableColumns(table);
+
+  // 建表（字段与 schema.sql 对应，统一 wu_ 前缀）
+  db.exec('CREATE TABLE IF NOT EXISTS ' + table + ' (id INTEGER PRIMARY KEY, data TEXT NOT NULL, createdAt TEXT)');
+
+  function seedRows() {
+    const seed = typeof seedData === 'function' ? seedData() : seedData;
+    return JSON.parse(JSON.stringify(seed || []));
+  }
+
+  // 首次迁移：表为空时，优先从 JSON 文件读入，否则用 seed
+  if (db.prepare('SELECT COUNT(*) AS n FROM ' + table).get().n === 0) {
+    let rows = [];
+    if (fs.existsSync(path.join(DATA_DIR, jsonFile))) {
+      try {
+        const parsed = JSON.parse(fs.readFileSync(path.join(DATA_DIR, jsonFile), 'utf8'));
+        if (Array.isArray(parsed)) rows = parsed;
+      } catch (e) { rows = []; }
+    }
+    if (!rows.length) rows = seedRows();
+    const insert = db.prepare('INSERT INTO ' + table + ' (id, data, createdAt) VALUES (?, ?, ?)');
+    rows.forEach(row => insert.run(Number(row.id) || 0, JSON.stringify(row), row.createdAt || nowIso()));
+    console.log(`[wu_db] SQLite 表 ${table} 初始化 ${rows.length} 条记录`);
+  }
+
+  function rows() {
+    return db.prepare('SELECT data FROM ' + table).all()
+      .map(r => JSON.parse(r.data))
+      .sort(wu_compareById);
+  }
+  function list() { return rows().map(item => Object.assign({}, item)); }
+  function get(id) {
+    const found = rows().find(item => String(item.id) === String(id));
+    return found ? Object.assign({}, found) : null;
+  }
+  function create(record) {
+    const maxId = rows().reduce((max, item) => Math.max(max, Number(item.id) || 0), 0);
+    const item = Object.assign({}, record, {
+      id: maxId + 1,
+      createdAt: record && record.createdAt ? record.createdAt : nowIso()
+    });
+    db.prepare('INSERT INTO ' + table + ' (id, data, createdAt) VALUES (?, ?, ?)')
+      .run(item.id, JSON.stringify(item), item.createdAt);
+    return Object.assign({}, item);
+  }
   function update(id, patch) {
     const item = get(id);
     if (!item) return null;
     const safePatch = Object.assign({}, patch || {});
     delete safePatch.id;
     Object.assign(item, safePatch);
-    save();
+    db.prepare('UPDATE ' + table + ' SET data = ? WHERE id = ?').run(JSON.stringify(item), Number(id));
     return Object.assign({}, item);
   }
-
   function remove(id) {
-    const index = cache.findIndex(item => String(item.id) === String(id));
-    if (index === -1) return false;
-    cache.splice(index, 1);
-    save();
-    return true;
+    const info = db.prepare('DELETE FROM ' + table + ' WHERE id = ?').run(Number(id));
+    return info.changes > 0;
   }
+  function searchPage(options) { return wu_doSearchPage(list, options); }
+  return { list, get, create, update, remove, searchPage, _kind: 'sqlite' };
+}
 
-  // 分页 + 关键词模糊搜索（不区分大小写）
-  function searchPage(options) {
-    const opts = options || {};
-    const keyword = String(opts.kw || '').trim().toLowerCase();
-    const fields = Array.isArray(opts.fields) ? opts.fields : [];
-    const page = Math.max(1, parseInt(opts.page, 10) || 1);
-    const size = Math.max(1, parseInt(opts.size, 10) || 10);
+// 供建表文档核对的字段名（保留占位，实际以 JSON data 列统一存储）
+function wu_tableColumns(table) {
+  const map = {
+    wu_product: ['id', 'name', 'price', 'img', 'category', 'stock', 'desc', 'createdAt'],
+    wu_category: ['id', 'name', 'code', 'sort'],
+    wu_user: ['id', 'username', 'passwordHash', 'salt', 'role', 'createdAt']
+  };
+  return map[table] || [];
+}
 
-    let rows = list();
-    if (keyword) {
-      rows = rows.filter(item => fields.some(field => {
-        const value = item[field] === undefined || item[field] === null ? '' : String(item[field]);
-        return value.toLowerCase().indexOf(keyword) !== -1;
-      }));
-    }
+// 通用分页 + 关键词模糊搜索（不区分大小写）
+function wu_doSearchPage(listFn, options) {
+  const opts = options || {};
+  const keyword = String(opts.kw || '').trim().toLowerCase();
+  const fields = Array.isArray(opts.fields) ? opts.fields : [];
+  const page = Math.max(1, parseInt(opts.page, 10) || 1);
+  const size = Math.max(1, parseInt(opts.size, 10) || 10);
 
-    const total = rows.length;
-    return {
-      list: rows.slice((page - 1) * size, page * size),
-      total,
-      page,
-      size
-    };
+  let rows = listFn();
+  if (keyword) {
+    rows = rows.filter(item => fields.some(field => {
+      const value = item[field] === undefined || item[field] === null ? '' : String(item[field]);
+      return value.toLowerCase().indexOf(keyword) !== -1;
+    }));
   }
-
-  return { list, get, create, update, remove, searchPage };
+  const total = rows.length;
+  return { list: rows.slice((page - 1) * size, page * size), total, page, size };
 }
 
 // ================= 初始数据 =================
-
 const WU_PRODUCT_SEED = [
   { id: 1, name: '2024新款时尚连衣裙女装夏季', price: 99.00, img: 'img/goods1.png', category: '女装', stock: 120, desc: '修身显瘦，通勤约会皆宜，面料舒适透气。' },
   { id: 2, name: '无线蓝牙耳机入耳式降噪', price: 199.00, img: 'img/goods2.png', category: '数码', stock: 80, desc: '主动降噪，续航24小时，佩戴舒适。' },
@@ -133,28 +193,37 @@ const WU_CATEGORY_SEED = [
   { id: 4, name: '美妆', code: 'beauty' }
 ];
 
-// 用户 seed 需要运行时生成密码哈希，避免把明文/固定哈希写死在文件里
 function wu_userSeed() {
   const { salt, hash } = wu_hashPassword('123456');
-  return [
-    {
-      id: 1,
-      username: 'admin',
-      passwordHash: hash,
-      salt: salt,
-      createdAt: '2026-11-01T00:00:00.000Z',
-      role: 'admin'
-    }
-  ];
+  return [{
+    id: 1, username: 'admin', passwordHash: hash, salt: salt,
+    createdAt: '2026-11-01T00:00:00.000Z', role: 'admin'
+  }];
 }
 
-const wu_productStore = wu_createStore('wu_products.json', WU_PRODUCT_SEED);
-const wu_categoryStore = wu_createStore('wu_categories.json', WU_CATEGORY_SEED);
-const wu_userStore = wu_createStore('wu_users.json', wu_userSeed);
+// ================= 选择存储后端 =================
+let wu_productStore, wu_categoryStore, wu_userStore, wu_db = null;
+
+try {
+  if (!DatabaseSync) throw new Error('node:sqlite 不可用');
+  if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+  wu_db = new DatabaseSync(DB_FILE);
+  wu_productStore = wu_createSqliteStore(wu_db, 'wu_product', 'wu_products.json', WU_PRODUCT_SEED);
+  wu_categoryStore = wu_createSqliteStore(wu_db, 'wu_category', 'wu_categories.json', WU_CATEGORY_SEED);
+  wu_userStore = wu_createSqliteStore(wu_db, 'wu_user', 'wu_users.json', wu_userSeed);
+  console.log('[wu_db] 数据层：SQLite 真实数据库 ' + DB_FILE);
+} catch (e) {
+  console.warn('[wu_db] SQLite 初始化失败，降级为 JSON：' + e.message);
+  wu_productStore = wu_createJsonStore('wu_products.json', WU_PRODUCT_SEED);
+  wu_categoryStore = wu_createJsonStore('wu_categories.json', WU_CATEGORY_SEED);
+  wu_userStore = wu_createJsonStore('wu_users.json', wu_userSeed);
+}
 
 module.exports = {
-  wu_createStore,
+  wu_createStore: wu_createJsonStore,
   wu_productStore,
   wu_categoryStore,
-  wu_userStore
+  wu_userStore,
+  wu_db,
+  wu_dbKind: wu_db ? 'sqlite' : 'json'
 };

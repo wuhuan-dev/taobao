@@ -11,39 +11,39 @@ CREATE DATABASE IF NOT EXISTS taobao_ai
 
 USE taobao_ai;
 
-DROP TABLE IF EXISTS ai_call_log;
-DROP TABLE IF EXISTS message;
-DROP TABLE IF EXISTS conversation;
+DROP TABLE IF EXISTS wu_ai_call_log;
+DROP TABLE IF EXISTS wu_message;
+DROP TABLE IF EXISTS wu_conversation;
 
 -- 会话表
-CREATE TABLE conversation (
+CREATE TABLE wu_conversation (
   id            VARCHAR(32)  NOT NULL COMMENT '会话ID',
   title         VARCHAR(100) NOT NULL DEFAULT '新会话' COMMENT '会话标题',
   summary       TEXT         NULL COMMENT '历史对话压缩摘要',
-  message_count INT          NOT NULL DEFAULT 0 COMMENT '消息条数',
+  wu_message_count INT          NOT NULL DEFAULT 0 COMMENT '消息条数',
   created_at    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   updated_at    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
   PRIMARY KEY (id)
 ) ENGINE = InnoDB COMMENT = 'AI 会话表';
 
 -- 消息表
-CREATE TABLE message (
+CREATE TABLE wu_message (
   id              BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '主键',
-  conversation_id VARCHAR(32)     NOT NULL COMMENT '会话ID',
+  wu_conversation_id VARCHAR(32)     NOT NULL COMMENT '会话ID',
   role            ENUM('system', 'user', 'assistant') NOT NULL COMMENT '消息角色',
   content         TEXT            NOT NULL COMMENT '消息正文',
   token_count     INT             NOT NULL DEFAULT 0 COMMENT '估算Token数',
   created_at      DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   PRIMARY KEY (id),
-  KEY idx_conv_created (conversation_id, created_at),
-  CONSTRAINT fk_message_conversation FOREIGN KEY (conversation_id)
-    REFERENCES conversation (id) ON DELETE CASCADE
+  KEY idx_wu_conv_created (wu_conversation_id, created_at),
+  CONSTRAINT fk_wu_message_wu_conversation FOREIGN KEY (wu_conversation_id)
+    REFERENCES wu_conversation (id) ON DELETE CASCADE
 ) ENGINE = InnoDB COMMENT = 'AI 消息表';
 
 -- 模型调用日志表
-CREATE TABLE ai_call_log (
+CREATE TABLE wu_ai_call_log (
   id                BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '主键',
-  conversation_id   VARCHAR(32)     NULL COMMENT '会话ID',
+  wu_conversation_id   VARCHAR(32)     NULL COMMENT '会话ID',
   model             VARCHAR(64)     NOT NULL COMMENT '模型名称',
   prompt_tokens     INT             NOT NULL DEFAULT 0 COMMENT '输入Token',
   completion_tokens INT             NOT NULL DEFAULT 0 COMMENT '输出Token',
@@ -52,19 +52,19 @@ CREATE TABLE ai_call_log (
   error_msg         VARCHAR(500)    NULL COMMENT '失败原因',
   created_at        DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '调用时间',
   PRIMARY KEY (id),
-  KEY idx_conversation (conversation_id)
+  KEY idx_wu_conversation (wu_conversation_id)
 ) ENGINE = InnoDB COMMENT = '大模型调用日志表';
 
 -- ============================================================
 -- 测试数据（3 个会话 / 8 条消息 / 3 条调用日志）
 -- ============================================================
 
-INSERT INTO conversation (id, title, summary, message_count) VALUES
+INSERT INTO wu_conversation (id, title, summary, wu_message_count) VALUES
 ('c20261126001', '推荐一条百元以内的连衣裙', '', 4),
 ('c20261126002', '满300减30的券怎么领', '', 2),
 ('c20261126003', '耳机支持7天无理由退换吗', '用户咨询无线蓝牙耳机的退货政策。', 2);
 
-INSERT INTO message (conversation_id, role, content, token_count) VALUES
+INSERT INTO wu_message (wu_conversation_id, role, content, token_count) VALUES
 ('c20261126001', 'user',      '推荐一条百元以内的连衣裙', 14),
 ('c20261126001', 'assistant', '推荐：2024新款时尚连衣裙女装夏季（¥99）。纯棉面料，夏季透气，100元内性价比高。需要我帮您加入购物车吗？', 62),
 ('c20261126001', 'user',      '有别的颜色吗', 8),
@@ -74,7 +74,7 @@ INSERT INTO message (conversation_id, role, content, token_count) VALUES
 ('c20261126003', 'user',      '耳机支持7天无理由退换吗', 13),
 ('c20261126003', 'assistant', '支持。无线蓝牙降噪耳机在不影响二次销售的情况下支持7天无理由退换，运费险已赠送。', 48);
 
-INSERT INTO ai_call_log (conversation_id, model, prompt_tokens, completion_tokens, latency_ms, status, error_msg) VALUES
+INSERT INTO wu_ai_call_log (wu_conversation_id, model, prompt_tokens, completion_tokens, latency_ms, status, error_msg) VALUES
 ('c20261126001', 'deepseek-ai/DeepSeek-V4-Flash', 486, 78, 1543, 1, NULL),
 ('c20261126002', 'deepseek-ai/DeepSeek-V4-Flash', 503, 64, 1321, 1, NULL),
 ('c20261126003', 'deepseek-ai/DeepSeek-V4-Flash', 512, 0, 60012, 0, '调用大模型超时，请稍后重试');

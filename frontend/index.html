@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 学号：24001011028 姓名：wuhuan -->
+<!-- 学号：24001011028 姓名：wuhuan 时间：2026-12-06 -->
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
@@ -163,6 +163,18 @@
             font-weight: bold;
             padding: 4px 0;
         }
+
+        /* 3.5 首页轮播图（自动播放 + 指示点 + 呼吸动画） */
+        .wu_carousel { position: relative; width: 100%; height: 150px; overflow: hidden; background:#fff; margin:10px 0 0; }
+        .wu_carousel .wu_slide { position:absolute; inset:0; opacity:0; transition:opacity .5s ease; }
+        .wu_carousel .wu_slide.wu_on { opacity:1; }
+        .wu_carousel .wu_slide img { width:100%; height:100%; object-fit:cover; display:block; }
+        .wu_dots { position:absolute; bottom:8px; left:50%; transform:translateX(-50%); display:flex; gap:6px; z-index:2; }
+        .wu_dot { width:7px; height:7px; border-radius:50%; background:rgba(255,255,255,.55); }
+        .wu_dot.wu_on { background:#ff5000; animation:wu_breathe 1.5s infinite; }
+        @keyframes wu_breathe { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.35);opacity:.7} }
+        .wu_toast { position:fixed; left:50%; bottom:90px; transform:translateX(-50%) translateY(10px); background:rgba(0,0,0,.78); color:#fff; font-size:12px; padding:8px 14px; border-radius:16px; opacity:0; pointer-events:none; transition:opacity .25s, transform .25s; z-index:999; }
+        .wu_toast.wu_show { opacity:1; transform:translateX(-50%) translateY(0); }
 
         /* 4. 长条 Banner */
         .wu_long-banner {
@@ -346,6 +358,15 @@
             <div class="wu_icon-item"><img src="img/icon-10.png" alt="淘宝人生"><span>淘宝人生</span></div>
         </div>
 
+        <!-- 2.5 首页轮播图 -->
+        <div class="wu_carousel" id="wu_carousel" aria-label="首页活动轮播">
+            <div class="wu_slide wu_on"><img src="img/Banner.png" alt="淘宝直播"></div>
+            <div class="wu_slide"><img src="img/banner-88.png" alt="双11开门红"></div>
+            <div class="wu_slide"><img src="img/banner-left.png" alt="穿搭专场"></div>
+            <div class="wu_slide"><img src="img/banner-ulike.png" alt="Ulike 好物"></div>
+            <div class="wu_dots" id="wu_dots"></div>
+        </div>
+
         <!-- 3. 三个特色栏目 -->
         <div class="wu_special-row">
             <div class="wu_special-card">
@@ -422,6 +443,42 @@
             </a>
         </nav>
     </div>
+
+    <!-- 首页轮播与提示组件 -->
+    <div class="wu_toast" id="wu_toast" role="status" aria-live="polite"></div>
+    <script>
+        /* 轮播图：自动播放 + 指示点切换（JavaScript 效果 ①） */
+        (function () {
+            var slides = [].slice.call(document.querySelectorAll('#wu_carousel .wu_slide'));
+            var dotsBox = document.getElementById('wu_dots');
+            var cur = 0;
+            slides.forEach(function (_, i) {
+                var d = document.createElement('span');
+                d.className = 'wu_dot' + (i === 0 ? ' wu_on' : '');
+                d.setAttribute('role', 'button');
+                d.setAttribute('aria-label', '切换到第' + (i + 1) + '张');
+                d.addEventListener('click', function () { wu_show(i); });
+                dotsBox.appendChild(d);
+            });
+            var dots = [].slice.call(dotsBox.children);
+            function wu_show(i) {
+                cur = (i + slides.length) % slides.length;
+                slides.forEach(function (s, n) { s.classList.toggle('wu_on', n === cur); });
+                dots.forEach(function (d, n) { d.classList.toggle('wu_on', n === cur); });
+            }
+            setInterval(function () { wu_show(cur + 1); }, 3000);
+        })();
+        /* Toast 轻提示（JavaScript 效果 ⑧） */
+        function wuToast(msg) {
+            var t = document.getElementById('wu_toast');
+            t.textContent = msg; t.classList.add('wu_show');
+            clearTimeout(window.wuToastTimer);
+            window.wuToastTimer = setTimeout(function () { t.classList.remove('wu_show'); }, 1800);
+        }
+        document.querySelectorAll('.wu_ad-btn').forEach(function (b) {
+            b.addEventListener('click', function () { wuToast('优惠券已领取'); });
+        });
+    </script>
 
     <!-- Fetch 数据交互逻辑 -->
     <script>

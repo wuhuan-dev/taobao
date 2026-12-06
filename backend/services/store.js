@@ -1,5 +1,6 @@
 /**
  * services/store.js —— 会话数据持久化
+ * 学号：24001011028 姓名：wuhuan 时间：2026-12-06
  * 开发环境使用 JSON 文件存储（backend/data/conversations.json），
  * 生产环境可按 backend/wuhuan_database.md 中的建表 SQL 切换到 MySQL。
  */
