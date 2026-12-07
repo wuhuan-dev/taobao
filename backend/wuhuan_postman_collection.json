@@ -1,0 +1,181 @@
+{
+  "info": {
+    "_postman_id": "a1b2c3d4-0000-4000-8000-240010110028",
+    "name": "淘宝项目接口测试（24001011028 吴欢）",
+    "description": "三级项目接口测试集合。使用顺序：先启动后端（cd backend && npm start），然后依次 Send 第 1、2 个请求即可完成登录；第 1 个请求会自动提取验证码并写入变量 captchaId / captcha 与 token。第 3~8 个接口依次 Send 即可。",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8028" },
+    { "key": "captchaId", "value": "" },
+    { "key": "captcha", "value": "" },
+    { "key": "token", "value": "eyJ1aWQiOjEsImV4cCI6MTc5NzIzMTQyMjkwM30.f7ff88498b06168d20a10761b03fb8080b41c446d643cf09e2d2d64a24358a0f" }
+  ],
+  "item": [
+    {
+      "name": "1. 获取图形验证码（自动提取验证码）",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const j = pm.response.json();",
+              "if (j.code === 0 && j.data) {",
+              "  pm.collectionVariables.set('captchaId', j.data.captchaId);",
+              "  const digits = [...j.data.svg.matchAll(/>([0-9])</g)].map(m => m[1]).join('');",
+              "  pm.collectionVariables.set('captcha', digits);",
+              "  console.log('captchaId =', j.data.captchaId);",
+              "  console.log('captcha   =', digits);",
+              "  pm.test('验证码已自动提取：' + digits, function () { pm.expect(digits.length).to.eql(4); });",
+              "} else {",
+              "  pm.test('获取验证码失败', function () { pm.expect(j.code).to.eql(0); });",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/user/captcha",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "user", "captcha"]
+        },
+        "description": "Send 后，测试脚本会自动把 captchaId 和 4 位验证码写入集合变量，并打印在 Postman 控制台。随后直接 Send 第 2 个请求即可登录。"
+      }
+    },
+    {
+      "name": "2. 用户登录（admin / 123456）",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const j = pm.response.json();",
+              "if (j.code === 0 && j.data && j.data.token) {",
+              "  pm.collectionVariables.set('token', j.data.token);",
+              "  console.log('登录成功，token 已自动保存');",
+              "} else {",
+              "  console.log('登录失败：', j.code, j.msg);",
+              "}",
+              "pm.test('登录返回 code=0', function () { pm.expect(j.code).to.eql(0); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"123456\",\n  \"captchaId\": \"{{captchaId}}\",\n  \"captcha\": \"{{captcha}}\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/user/login",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "user", "login"]
+        },
+        "description": "直接 Send 即可（captchaId / captcha 已由第 1 个请求自动写入）。登录成功后 token 自动写入集合变量，后续接口自动生效。"
+      }
+    },
+    {
+      "name": "3. 商品列表",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/products/list?page=1&size=10",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "products", "list"],
+          "query": [
+            { "key": "page", "value": "1" },
+            { "key": "size", "value": "10" }
+          ]
+        },
+        "description": "预期 HTTP 200，code=0，data.list 为商品数组，data.total=8。"
+      }
+    },
+    {
+      "name": "4. 商品详情（URL 传参 id）",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/products/detail?id=1",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "products", "detail"],
+          "query": [{ "key": "id", "value": "1" }]
+        },
+        "description": "预期返回 id=1 的商品：2024新款时尚连衣裙女装夏季，¥99。"
+      }
+    },
+    {
+      "name": "5. 商品搜索（关键字 kw）",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/products/search?kw=耳机&page=1&size=10",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "products", "search"],
+          "query": [
+            { "key": "kw", "value": "耳机" },
+            { "key": "page", "value": "1" },
+            { "key": "size", "value": "10" }
+          ]
+        },
+        "description": "预期返回名称含“耳机”的商品（无线蓝牙耳机入耳式降噪）。"
+      }
+    },
+    {
+      "name": "6. 后台商品列表（不带 token，应 401）",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/admin/products?page=1&size=10",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "admin", "products"],
+          "query": [
+            { "key": "page", "value": "1" },
+            { "key": "size", "value": "10" }
+          ]
+        },
+        "description": "预期 HTTP 401，{\"code\":401,\"msg\":\"未登录或登录已过期\",\"data\":null}。"
+      }
+    },
+    {
+      "name": "7. 后台商品列表（带 token）",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": {
+          "raw": "{{baseUrl}}/api/admin/products?page=1&size=10",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "admin", "products"],
+          "query": [
+            { "key": "page", "value": "1" },
+            { "key": "size", "value": "10" }
+          ]
+        },
+        "description": "预期 HTTP 200，code=0，data.list 返回商品数组，data.total=8。"
+      }
+    },
+    {
+      "name": "8. 后台统计概览（带 token）",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": {
+          "raw": "{{baseUrl}}/api/admin/stat/overview",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "admin", "stat", "overview"]
+        },
+        "description": "预期返回 productCount / categoryCount / userCount / conversationCount / productsByCategory / recent7Days。"
+      }
+    }
+  ]
+}

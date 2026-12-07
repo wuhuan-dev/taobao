@@ -10,7 +10,8 @@ taobao/
 │  ├─ index.html        淘宝首页（含 AI 导购入口）
 │  ├─ ai.html           AI 智能导购客服页
 │  ├─ ai.js / ai.css    聊天页逻辑与样式
-│  ├─ category.html     栏目页
+│  ├─ category.html     逛逛视频页（左上角三杠菜单可进分类列表）
+│  ├─ list.html         女装/男装分类列表页
 │  ├─ detail.html       商品详情页
 │  ├─ cart.html         购物车
 │  ├─ login.html        登录页

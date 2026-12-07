@@ -70,8 +70,17 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei
 /* ---- 查看详情 ---- */
 .wu_detail{margin:10px;height:44px;background:#eeecea;border-radius:8px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;color:#222;text-decoration:none;font-weight:500}
 .wu_home{margin:0 auto;width:120px;height:4px;background:#fff;border-radius:2px;margin-top:6px;margin-bottom:6px}
-/* toast */
-.wu_toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%) translateY(10px);background:rgba(0,0,0,.78);color:#fff;font-size:12px;padding:8px 14px;border-radius:16px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:99}
+/* ---- 左上角三杠菜单：分类抽屉 ---- */
+.wu_nav .wu_menu{border:0;background:none;padding:0;cursor:pointer}
+.wu_mask{position:fixed;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .25s;z-index:200}
+.wu_mask.wu_show{opacity:1;pointer-events:auto}
+.wu_drawer{position:fixed;top:0;bottom:0;left:max(0px,calc(50% - 207px));width:240px;max-width:72%;background:#fff;color:#333;z-index:201;transform:translateX(-105%);transition:transform .28s ease;padding-top:46px;box-shadow:2px 0 12px rgba(0,0,0,.15)}
+.wu_drawer.wu_show{transform:translateX(0)}
+.wu_drawer h3{font-size:13px;color:#999;font-weight:400;padding:0 18px 12px}
+.wu_drawer a{display:flex;align-items:center;gap:10px;padding:14px 18px;font-size:15px;color:#333;text-decoration:none;border-bottom:1px solid #f2f2f2}
+.wu_drawer a:active{background:#fafafa}
+.wu_drawer .wu_d-icon{width:22px;height:22px;border-radius:50%;background:#ff5000;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;flex:0 0 22px}
+/* toast */.wu_toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%) translateY(10px);background:rgba(0,0,0,.78);color:#fff;font-size:12px;padding:8px 14px;border-radius:16px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:99}
 .wu_toast.wu_show{opacity:1;transform:translateX(-50%) translateY(0)}
 @keyframes wu_breathe{0%,100%{opacity:1}50%{opacity:.45}}
 .wu_rbtn.wu_anim{animation:wu_breathe 1.5s infinite}
@@ -87,7 +96,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei
   </div>
   <nav class="wu_nav">
     <a class="wu_back" href="index.html" aria-label="返回首页"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
-    <span class="wu_menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span>
+    <button class="wu_menu" type="button" onclick="wu_openMenu()" aria-label="打开分类菜单"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <div class="wu_tabs"><span class="wu_tab">直播</span><span class="wu_tab">短剧</span><span class="wu_tab">FM</span><span class="wu_tab">关注</span><span class="wu_tab wu_on">推荐</span></div>
     <span class="wu_search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg></span>
   </nav>
@@ -120,9 +129,18 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei
   <a class="wu_detail" href="detail.html?id=1">查看详情 <span>›</span></a>
   <div class="wu_home"></div>
 </main>
+<div class="wu_mask" id="wu_menu-mask" onclick="wu_closeMenu()"></div>
+<aside class="wu_drawer" id="wu_menu-drawer" aria-label="商品分类菜单">
+  <h3>商品分类</h3>
+  <a href="list.html?type=women"><span class="wu_d-icon">女</span>女装精选</a>
+  <a href="list.html?type=men"><span class="wu_d-icon">男</span>男装精选</a>
+</aside>
 <div class="wu_toast" id="wu_toast" role="status" aria-live="polite"></div>
 <script>
 function wu_toast(msg){var t=document.getElementById('wu_toast');t.textContent=msg;t.classList.add('wu_show');clearTimeout(window.wu_toastTimer);window.wu_toastTimer=setTimeout(function(){t.classList.remove('wu_show')},1800)}
+function wu_openMenu(){document.getElementById('wu_menu-mask').classList.add('wu_show');document.getElementById('wu_menu-drawer').classList.add('wu_show')}
+function wu_closeMenu(){document.getElementById('wu_menu-mask').classList.remove('wu_show');document.getElementById('wu_menu-drawer').classList.remove('wu_show')}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')wu_closeMenu()});
 </script>
     <footer class="wu_footer" style="text-align:center;padding:10px;font-size:11px;color:#999;">学号：24001011028　姓名：wuhuan</footer>
 </body>
