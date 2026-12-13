@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>后台管理</title>
+    <script src="js/wu_config.js"></script>
     <script>
         // 未登录立即跳回登录页
         if (!localStorage.getItem('wu_token')) {
@@ -586,13 +587,14 @@
             location.href = 'login.html';
         }
 
-        // 统一请求：自动携带 token，401 清空登录态
+        // 统一请求：自动拼接接口地址、携带 token，401 清空登录态
         async function wu_api(path, options) {
             const opts = Object.assign({ method: 'GET' }, options || {});
             opts.headers = Object.assign({ 'Authorization': 'Bearer ' + wu_token }, opts.headers || {});
             if (opts.body) opts.headers['Content-Type'] = 'application/json';
 
-            const res = await fetch(path, opts);
+            const fullUrl = (window.WU_API_BASE || '') + path;
+            const res = await fetch(fullUrl, opts);
             if (res.status === 401) {
                 wu_logout();
                 throw new Error('登录已过期');
@@ -858,7 +860,7 @@
         async function wu_loadList(type) {
             const page = wu_state.pages[type];
             const keyword = wu_state.kw[type];
-            const url = '/api/admin/' + type + '?kw=' + encodeURIComponent(keyword) + '&page=' + page + '&size=5';
+            const url = (window.WU_API_BASE || '') + '/api/admin/' + type + '?kw=' + encodeURIComponent(keyword) + '&page=' + page + '&size=5';
 
             let json;
             try {
@@ -1022,7 +1024,7 @@
             if (!modal) return;
 
             const editing = modal.id !== null && modal.id !== undefined;
-            const url = '/api/admin/' + modal.type + (editing ? '/' + encodeURIComponent(modal.id) : '');
+            const url = (window.WU_API_BASE || '') + '/api/admin/' + modal.type + (editing ? '/' + encodeURIComponent(modal.id) : '');
             let body;
 
             if (modal.type === 'products') {

@@ -6,6 +6,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>学号:24001011028 姓名:wuhuan - 商品详情</title>
+<script src="js/wu_config.js"></script>
 <style>
 * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
 body { background:#f4f4f4; display:flex; justify-content:center; font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; color:#222; overflow-x:hidden; }
@@ -192,19 +193,73 @@ const catalog = {
 };
 
 const root=document.getElementById('wu_root');
-const d=detailMap[id];
 let current=null;
-if(d){
-  root.innerHTML=renderDetail(d);
-  current={id:id,name:getName(d),price:getPrice(d),img:getImg(d)};
-}else{
-  // 优先购物车数据，其次本地商品表
-  let item=readCart().find(x=>String(x.id)===String(id));
-  if(!item && catalog[id]){ const c=catalog[id]; item={id:id,name:c[0],price:c[1],img:c[2]}; }
-  if(item){ root.innerHTML=renderGeneric(item); current={id:item.id,name:item.name,price:Number(item.price)||0,img:item.img}; }
-  else { root.innerHTML='<p style="text-align:center;padding:40px;color:#999;">商品不存在，请从购物车或首页进入</p>'; }
+
+// 接口基础地址：本地同源，线上由 js/wu_config.js 指向云端后端
+function apiUrl(p){
+  return window.wuApi ? window.wuApi(p) : p;
 }
-window.wu_current=current;
+
+// 用接口返回的商品数据渲染（文字、价格、图片全部来自接口）
+function renderWithProduct(p){
+  const base = detailMap[p.code] || detailMap[String(p.id)] || null;
+  let d;
+  if(base){
+    // 已有精美详情布局：保留布局，替换为接口数据
+    d = Object.assign({}, base, {
+      title: p.name || base.title,
+      price: String(p.price != null ? p.price : base.price),
+      hero: p.img || base.hero,
+      origin: String(p.originPrice != null ? p.originPrice : (base.origin || '')),
+      sold: base.sold || ('已售 ' + (p.sold || '1000+'))
+    });
+  } else {
+    // 通用布局：全部字段来自接口
+    d = {
+      hero: p.img, theme:'orange', topTag:'双12狂欢节', topRight:'最后2天',
+      label:'优惠后', price:String(p.price != null ? p.price : ''), origin:String(p.originPrice != null ? p.originPrice : ''),
+      sold:'已售 ' + (p.sold || '1000+'),
+      chips:(p.tags||[]).map(t=>[t[0], t[1]]),
+      reuse:false,
+      title:p.name,
+      hots: p.hot ? [[p.hot,'']] : (p.tags||[]).map(t=>[t[0], 'gray']),
+      service:true,
+      pinkCoupon:false
+    };
+  }
+  root.innerHTML = renderDetail(d);
+  current = { id: p.id, name: d.title, price: Number(d.price) || 0, img: d.hero };
+  window.wu_current = current;
+}
+
+// 兜底：接口不可用时使用本地详情表 / 购物车数据
+function renderLocal(){
+  const d = detailMap[id];
+  if(d){
+    root.innerHTML = renderDetail(d);
+    current = { id:id, name:getName(d), price:getPrice(d), img:getImg(d) };
+  } else {
+    let item = readCart().find(x=>String(x.id)===String(id));
+    if(!item && catalog[id]){ const c = catalog[id]; item = { id:id, name:c[0], price:c[1], img:c[2] }; }
+    if(item){ root.innerHTML = renderGeneric(item); current = { id:item.id, name:item.name, price:Number(item.price)||0, img:item.img }; }
+    else { root.innerHTML = '<p style="text-align:center;padding:40px;color:#999;">商品不存在，请从购物车或首页进入</p>'; }
+  }
+  window.wu_current = current;
+}
+
+(async function(){
+  let rendered = false;
+  try{
+    const res = await fetch(apiUrl('/api/products/detail?id=' + encodeURIComponent(id)));
+    const json = await res.json();
+    console.log('[商品详情接口]', json);
+    if(json && json.code === 0 && json.data){ renderWithProduct(json.data); rendered = true; }
+    else { console.error('[商品详情接口] 返回异常：' + ((json && json.msg) || '无数据')); }
+  }catch(err){
+    console.error('[商品详情接口] 取数失败：', err);
+  }
+  if(!rendered){ console.warn('[商品详情接口] 使用本地兜底数据'); renderLocal(); }
+})();
 
 window.wu_goBack=function(){
   if(document.referrer && document.referrer.indexOf(location.origin)>-1){ history.back(); }

@@ -4,7 +4,7 @@
  * 说明：前端只传消息内容，不接触 API Key；所有请求/响应输出到控制台便于取证。
  */
 (function () {
-    const wu_apiBase = '/api/ai';
+    const wu_apiBase = (window.WU_API_BASE || '') + '/api/ai';
     const wu_state = {
         conversationId: null,
         conversations: [],

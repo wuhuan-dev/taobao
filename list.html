@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>学号:24001011028 姓名:wuhuan - 分类列表</title>
+<script src="js/wu_config.js"></script>
 <style>
 * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
 body { background:#f4f4f4; display:flex; justify-content:center; font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; color:#222; overflow-x:hidden; }
@@ -158,24 +159,24 @@ const oldData = {
   ]
 };
 
-function render(type){
-  const items = [...newData[type], ...oldData[type]];
-  const isMen = type === 'men';
-  document.getElementById('wu_title').textContent = isMen ? '男装' : '女装';
-  document.getElementById('wu_weeknew').textContent = isMen ? '本周上新98万+件 ›' : '本周上新114万+件 ›';
-  document.getElementById('wu_tag2').textContent = isMen ? '冬上新' : '冬上新';
-  document.getElementById('wu_tag3').textContent = isMen ? '摩登费尔岛' : '牛仔微喇裤';
-  document.querySelectorAll('.wu_switch-btn').forEach(b=>b.classList.remove('active'));
+// 接口基础地址：本地同源，线上由 js/wu_config.js 指向云端后端
+function apiUrl(p){
+  return window.wuApi ? window.wuApi(p) : p;
+}
+
+// 渲染商品卡片（数据来自接口或兜底数组）
+function renderItems(items){
   let html = '';
   items.forEach(it => {
     const tags = (it.tags||[]).map(t=>`<span class="${t[1]==='g'?'wu_g':t[1]==='gray'?'wu_gray':''}">${esc(t[0])}</span>`).join('');
+    const price = Number(it.price);
     html += `<div class="wu_item" onclick="location.href='detail.html?id=${encodeURIComponent(it.id)}'">
       <img src="${esc(it.img)}" class="wu_item-img" alt="">
       <div class="wu_item-info">
-        <div class="wu_item-title">${it.tm?'<span class="wu_tm">天猫</span>':''}${it.d12?'<span class="wu_d12">双12</span>':''}${esc(it.title)}</div>
+        <div class="wu_item-title">${it.tm?'<span class="wu_tm">天猫</span>':''}${it.d12?'<span class="wu_d12">双12</span>':''}${esc(it.title || it.name)}</div>
         ${it.hot?`<span class="wu_item-hot">${esc(it.hot)}</span>`:''}
         ${it.sales?`<div class="wu_item-sales">${esc(it.sales)}</div>`:''}
-        <div class="wu_item-price"><span class="wu_p"><small>¥</small>${esc(it.price)}</span><span class="wu_pt">${esc(it.pt||'')}</span><span class="wu_sold">${esc(it.sold||'')}</span></div>
+        <div class="wu_item-price"><span class="wu_p"><small>¥</small>${esc(Number.isFinite(price)?price.toFixed(2):it.price)}</span><span class="wu_pt">${esc(it.pt||'')}</span><span class="wu_sold">${esc(it.sold||'')}</span></div>
         ${tags?`<div class="wu_item-tags">${tags}</div>`:''}
         ${it.shop?`<div class="wu_item-shop">${esc(it.shop)}</div>`:''}
       </div>
@@ -184,9 +185,40 @@ function render(type){
   document.getElementById('wu_list').innerHTML = html;
 }
 
-(function(){
+// 兜底数据（接口不可用时使用）
+function fallbackItems(type){
+  return [...newData[type], ...oldData[type]];
+}
+
+// 从商品接口取数渲染，失败时回退本地数据
+async function render(type){
+  const isMen = type === 'men';
+  const category = isMen ? '男装' : '女装';
+  document.getElementById('wu_title').textContent = isMen ? '男装' : '女装';
+  document.getElementById('wu_weeknew').textContent = isMen ? '本周上新98万+件 ›' : '本周上新114万+件 ›';
+  document.getElementById('wu_tag2').textContent = isMen ? '冬上新' : '冬上新';
+  document.getElementById('wu_tag3').textContent = isMen ? '摩登费尔岛' : '牛仔微喇裤';
+  document.querySelectorAll('.wu_switch-btn').forEach(b=>b.classList.remove('active'));
+
+  try {
+    const res = await fetch(apiUrl('/api/products/list?category=' + encodeURIComponent(category) + '&page=1&size=50'));
+    const json = await res.json();
+    console.log('[商品列表接口]', json);
+    if (json && json.code === 0 && json.data && Array.isArray(json.data.list) && json.data.list.length) {
+      const list = json.data.list.slice().sort((a, b) => (Number(a.sort) || 0) - (Number(b.sort) || 0));
+      renderItems(list);
+      return;
+    }
+    throw new Error((json && json.msg) || '接口返回数据为空');
+  } catch (err) {
+    console.error('[商品列表接口] 取数失败，使用兜底数据：', err);
+    renderItems(fallbackItems(type));
+  }
+}
+
+(async function(){
   const type = new URLSearchParams(location.search).get('type') === 'men' ? 'men' : 'women';
-  render(type);
+  await render(type);
 })();
 </script>
 </body>

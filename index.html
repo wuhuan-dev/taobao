@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>学号:24001011028 姓名:wuhuan - 淘宝首页</title>
+    <script src="js/wu_config.js"></script>
     <!-- 引入全局样式 -->
     <link rel="stylesheet" href="css/style.css">
     
@@ -480,51 +481,71 @@
         });
     </script>
 
-    <!-- Fetch 数据交互逻辑 -->
+    <!-- Fetch 数据交互逻辑：商品核心数据统一走接口，失败时回退 data.json -->
     <script>
-        fetch('data.json')
-            .then(res => res.json())
-            .then(data => {
-                const goodsList = document.getElementById('wu_goods-list');
-                let html = '';
-                // 男装 / 女装 / 购物车衣服商品，替代原来的重复商品
-                const extraGoods = [
-                    // 购物车衣服
-                    { id:'cart_p1', name:'300斤特大码女装美式豹纹拼接刺绣牛仔裤', price:95.18, img:'images/pages/cart_p1.jpg', sold:'800+人付款' },
-                    { id:'cart_p2', name:'复古撞色阔腿牛仔裤女春季新款大码胖mm', price:78.1, img:'images/pages/cart_p2.jpg', sold:'1000+人付款' },
-                    { id:'cart_p3', name:'美式复古深蓝色低腰阔腿牛仔裤女', price:104.9, img:'images/pages/cart_p3.jpg', sold:'500+人付款' },
-                    { id:'cart_p4', name:'美式复古宽松直筒休闲牛仔裤', price:89.9, img:'images/women2.png', sold:'2000+人付款' },
-                    // 女装
-                    { id:'list_w1', name:'美式座山雕大毛领条纹羽绒服女', price:148.89, img:'images/pages/list_w1.jpg', sold:'2000+人付款' },
-                    { id:'list_w2', name:'显瘦慵懒风条纹毛衣阔腿裤套装女', price:106.75, img:'images/pages/list_w2.jpg', sold:'1万+人看过' },
-                    { id:'list_w3', name:'JEEP粉色座山雕棉服外套女冬季', price:168, img:'images/pages/list_w3.jpg', sold:'1000+人付款' },
-                    { id:'list_w4', name:'韩系毛呢棉服女 2026冬季新款', price:123, img:'images/pages/list_w4.jpg', sold:'1万+人付款' },
-                    // 男装
-                    { id:'list_m1', name:'悟空有货美式复古解构拼接夹克男', price:119.33, img:'images/pages/list_m1.jpg', sold:'6000+人付款' },
-                    { id:'list_m2', name:'拉夏贝尔假两件长袖卫衣秋季男士', price:96.18, img:'images/pages/list_m2.jpg', sold:'1000+人付款' },
-                    { id:'list_m3', name:'真维斯美式条纹POLO领套头毛衣男', price:77.6, img:'images/pages/list_m3.jpg', sold:'4000+人付款' },
-                    { id:'list_m4', name:'美式风半拉链立领卫衣男 宽松百搭', price:60.3, img:'images/pages/list_m4.jpg', sold:'3000+人付款' }
-                ];
-                // 原商品各一次（不再重复），后面接男装/女装/购物车衣服
-                const allGoods = data.concat(extraGoods);
-                
-                allGoods.forEach(item => {
-                    html += `
-                        <div class="wu_goods-item" onclick="window.location.href='detail.html?id=${item.id}'">
-                            <img src="${item.img}" alt="${item.name}">
-                            <div class="wu_goods-info">
-                                <p class="wu_goods-title">${item.name}</p>
-                                <div style="display:flex; justify-content:space-between; align-items:center;">
-                                <p class="wu_goods-price">${Number(item.price).toFixed(2)}</p>
-                                <span style="font-size:11px; color:#999;">${item.sold || '已售1000+'}</span>
-                                </div>
+        // 接口基础地址：本地同源，线上由 js/wu_config.js 指向云端后端
+        function apiUrl(p){
+            return window.wuApi ? window.wuApi(p) : p;
+        }
+
+        function renderGoods(list){
+            const goodsList = document.getElementById('wu_goods-list');
+            let html = '';
+            list.forEach(item => {
+                const price = Number(item.price);
+                html += `
+                    <div class="wu_goods-item" onclick="window.location.href='detail.html?id=${item.id}'">
+                        <img src="${item.img}" alt="${item.name}">
+                        <div class="wu_goods-info">
+                            <p class="wu_goods-title">${item.name}</p>
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <p class="wu_goods-price">${Number.isFinite(price) ? price.toFixed(2) : item.price}</p>
+                            <span style="font-size:11px; color:#999;">${item.sold || '已售1000+'}</span>
                             </div>
                         </div>
-                    `;
-                });
-                goodsList.innerHTML = html;
-            })
-            .catch(error => console.error('获取数据失败:', error));
+                    </div>
+                `;
+            });
+            goodsList.innerHTML = html;
+        }
+
+        // 兜底：接口不可用时读取本地 data.json + 内置商品
+        function renderFallback(){
+            const extraGoods = [
+                { id:'cart_p1', name:'300斤特大码女装美式豹纹拼接刺绣牛仔裤', price:95.18, img:'images/pages/cart_p1.jpg', sold:'800+人付款' },
+                { id:'cart_p2', name:'复古撞色阔腿牛仔裤女春季新款大码胖mm', price:78.1, img:'images/pages/cart_p2.jpg', sold:'1000+人付款' },
+                { id:'cart_p3', name:'美式复古深蓝色低腰阔腿牛仔裤女', price:104.9, img:'images/pages/cart_p3.jpg', sold:'500+人付款' },
+                { id:'cart_p4', name:'美式复古宽松直筒休闲牛仔裤', price:89.9, img:'images/women2.png', sold:'2000+人付款' },
+                { id:'list_w1', name:'美式座山雕大毛领条纹羽绒服女', price:148.89, img:'images/pages/list_w1.jpg', sold:'2000+人付款' },
+                { id:'list_w2', name:'显瘦慵懒风条纹毛衣阔腿裤套装女', price:106.75, img:'images/pages/list_w2.jpg', sold:'1万+人看过' },
+                { id:'list_w3', name:'JEEP粉色座山雕棉服外套女冬季', price:168, img:'images/pages/list_w3.jpg', sold:'1000+人付款' },
+                { id:'list_w4', name:'韩系毛呢棉服女 2026冬季新款', price:123, img:'images/pages/list_w4.jpg', sold:'1万+人付款' },
+                { id:'list_m1', name:'悟空有货美式复古解构拼接夹克男', price:119.33, img:'images/pages/list_m1.jpg', sold:'6000+人付款' },
+                { id:'list_m2', name:'拉夏贝尔假两件长袖卫衣秋季男士', price:96.18, img:'images/pages/list_m2.jpg', sold:'1000+人付款' },
+                { id:'list_m3', name:'真维斯美式条纹POLO领套头毛衣男', price:77.6, img:'images/pages/list_m3.jpg', sold:'4000+人付款' },
+                { id:'list_m4', name:'美式风半拉链立领卫衣男 宽松百搭', price:60.3, img:'images/pages/list_m4.jpg', sold:'3000+人付款' }
+            ];
+            fetch('data.json')
+                .then(res => res.json())
+                .then(data => renderGoods(data.concat(extraGoods)))
+                .catch(error => console.error('获取数据失败:', error));
+        }
+
+        (async function(){
+            try {
+                const res = await fetch(apiUrl('/api/products/list?page=1&size=100'));
+                const json = await res.json();
+                console.log('[首页商品接口]', json);
+                if (json && json.code === 0 && json.data && Array.isArray(json.data.list) && json.data.list.length) {
+                    renderGoods(json.data.list.slice().sort((a, b) => (Number(a.sort) || 0) - (Number(b.sort) || 0)));
+                    return;
+                }
+                throw new Error((json && json.msg) || '接口返回数据为空');
+            } catch (err) {
+                console.error('[首页商品接口] 取数失败，回退本地数据：', err);
+                renderFallback();
+            }
+        })();
     </script>
     <footer class="wu_footer" style="text-align:center;padding:10px;font-size:11px;color:#999;">学号：24001011028　姓名：wuhuan</footer>
 </body>
