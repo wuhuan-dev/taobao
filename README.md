@@ -125,3 +125,40 @@ mysql -u root -p < backend/schema.sql
 ## 九、说明
 
 前端页面未使用 Vue/React/Bootstrap 等第三方框架与 CDN，所有 CSS 类名使用 `wu_` 前缀；AI 相关新增代码同样遵循该约定。
+
+## 十、代码仓库
+
+| 平台 | 仓库地址 | 克隆命令 | 说明 |
+| --- | --- | --- | --- |
+| GitHub | <https://github.com/wuhuan-dev/taobao> | `git clone git@github.com:wuhuan-dev/taobao.git` | 主仓库，`main` 分支已提交推送 |
+| Gitee | <https://gitee.com/wu-huan-111/taobao-web-project> | `git clone https://gitee.com/wu-huan-111/taobao-web-project.git` | 国内镜像仓库，与 GitHub 保持同一份提交历史 |
+
+- 本地远程名称：GitHub 为 `github`，Gitee 为 `origin`。
+- 推送 GitHub（使用本机已配置的 SSH 公钥）：`git push github main`
+- 推送 Gitee：`git push origin main`
+
+## 十一、在线访问地址（发布网址）
+
+| 用途 | 地址 | 说明 |
+| --- | --- | --- |
+| GitHub Pages | <https://wuhuan-dev.github.io/taobao/> | 由 `gh-pages` 分支发布，公网可直接访问，纯静态 |
+| 静态预览（备用） | <https://37ph2il3pwoxmpm3aig.traesite.cn> | 托管于公网 CDN，内容与 `gh-pages` 一致 |
+
+本地运行（页面 + 接口 + AI 对话全部可用）：
+
+```bash
+cd backend
+npm start
+# 访问 http://localhost:8028/
+```
+
+> `gh-pages` 分支只包含 `frontend/` 的静态文件，供 GitHub Pages 托管，不含后端接口；因此在线版可浏览页面与商品展示，AI 对话、登录注册、后台管理需在本机 `npm start` 后使用。
+
+### 更新 GitHub Pages
+
+前端改动提交到 `main` 后，用以下命令把最新静态文件重新发布到 `gh-pages`：
+
+```powershell
+git subtree push --prefix frontend github gh-pages
+```
+

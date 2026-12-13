@@ -56,6 +56,9 @@
 | 2026-12-13 20:25 | 开启后端服务——停止纯静态服务，按"一直 8028"约定以单进程 server.js 监听 8028 启动后端；验证首页、/api/health、商品列表、AI 配置均 200，8029 无监听，AI 对话恢复可用。 | DeepSeek-V4.1-Flash |
 | 2026-12-13 20:31 | 创建技能skill：提交到github，将本项目提交commit并push到https://github.com/wuhuan-dev/taobao.git，使用已设置公钥——新建项目技能 .trae/skills/github-push（SKILL.md + scripts/push.ps1），远程校正为 git@github.com:wuhuan-dev/taobao.git 走 ssh.github.com:443 与 id_ed25519；执行脚本后本地提交 a1d48f5 成功，推送因本机到 GitHub 20.205.243.160:443 连接被重置而失败。 | DeepSeek-V4.1-Flash |
 | 2026-12-13 20:38 | 好的，执行吧——再次执行 github-push 技能：核对公钥与本机 id_ed25519 一致、SSH 认证通过（Hi wuhuan-dev!），推送成功，远端建立 main 分支（af03e26），本地与远端 0 差异，仓库页面 200。 | DeepSeek-V4.1-Flash |
+| 2026-12-13 20:52 | 帮我整理演示视频的内容，含项目介绍、功能演示、技术亮点、AI使用说明。大概3分钟——核对 17 个页面（16 前台 + 1 后台）与 29 个业务接口后，编写 3 分钟分镜脚本 wuhuan_video_script.md，含录制准备、六段口播稿、时间分配速查、AI 演示提问与录制注意事项。 | DeepSeek-V4.1-Flash |
+| 2026-12-13 21:00 | 请将已提交至GitHub的仓库地址提供给我，并将该GitHub仓库地址以及已提交的Gitee仓库地址共同写入 README.md——在 README 末尾新增「十、代码仓库」章节，用表格列出 GitHub（github.com/wuhuan-dev/taobao）与 Gitee（gitee.com/wu-huan-111/taobao-web-project）地址、克隆命令、远程名与推送命令，原有内容未改动。 | DeepSeek-V4.1-Flash |
+| 2026-12-13 22:45 | 我要的是他们这样的（截图：同班发布网址列均为 github.io 项目地址）——用 frontend 内容生成孤儿分支 gh-pages（含 .nojekyll，142 个文件）并推送，GitHub Pages 自动生效，实测 https://wuhuan-dev.github.io/taobao/ 及 ai/list/detail/css/js/images 全部 200；README 新增「十一、在线访问地址」章节记录 Pages 与静态预览地址及更新命令。 | DeepSeek-V4.1-Flash |
 
 ## 关键提示词优化记录
 
