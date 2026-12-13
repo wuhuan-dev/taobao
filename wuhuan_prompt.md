@@ -54,6 +54,7 @@
 | 2026-12-13 20:00 | 关闭后端服务——停止 8028 上的 server.js 后端，切换为纯静态页面服务（wu_static_proxy.js，日志已去除 8029 字样），实现"后端关闭、页面仍可正常显示、仅内容加载失败"；实测首页/AI 页 200、AI 对话接口 502，全程仅 8028。 | DeepSeek-V4.1-Flash |
 | 2026-12-13 20:23 | 为什么右边出现红色报错，是什么意思——截图中列表页商品正常显示，控制台红色报错为 chrome-extension://invalid/ net::ERR_FAILED（来源 content.js），判定为浏览器扩展插件自身资源加载失败，与项目代码及后端是否关闭无关，可忽略或用无痕窗口消除。 | DeepSeek-V4.1-Flash |
 | 2026-12-13 20:25 | 开启后端服务——停止纯静态服务，按"一直 8028"约定以单进程 server.js 监听 8028 启动后端；验证首页、/api/health、商品列表、AI 配置均 200，8029 无监听，AI 对话恢复可用。 | DeepSeek-V4.1-Flash |
+| 2026-12-13 20:31 | 创建技能skill：提交到github，将本项目提交commit并push到https://github.com/wuhuan-dev/taobao.git，使用已设置公钥——新建项目技能 .trae/skills/github-push（SKILL.md + scripts/push.ps1），远程校正为 git@github.com:wuhuan-dev/taobao.git 走 ssh.github.com:443 与 id_ed25519；执行脚本后本地提交 a1d48f5 成功，推送因本机到 GitHub 20.205.243.160:443 连接被重置而失败。 | DeepSeek-V4.1-Flash |
 
 ## 关键提示词优化记录
 
