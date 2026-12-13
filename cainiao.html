@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>菜鸟驿站</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;background:#f4f4f4;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:#222;overflow-x:hidden}
+.wu_stage{width:100%;max-width:414px;min-height:100vh;margin:0 auto;background:#f7f8fa;position:relative;padding-bottom:64px}
+.wu_status{height:26px;background:linear-gradient(90deg,#f6e4f0,#e8e3f5);display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-size:13px;font-weight:700;color:#222}
+.wu_status .wu_right{display:flex;align-items:center;gap:4px;font-size:10px}
+.wu_status .wu_batt{width:20px;height:10px;border:1px solid #222;border-radius:2px;padding:1px}
+.wu_status .wu_batt::before{content:"";display:block;width:76%;height:100%;background:#222}
+.wu_head{background:linear-gradient(180deg,#f6e4f0 0%,#ece6f4 60%,#f7f8fa 100%);padding:6px 10px 4px}
+.wu_nav{display:flex;align-items:center;gap:8px;height:44px}
+.wu_back{width:30px;height:30px;background:rgba(255,255,255,.6);border-radius:8px;display:flex;align-items:center;justify-content:center}
+.wu_back svg{width:20px;height:20px;stroke:#333;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.wu_nav h1{font-size:19px;font-weight:800;color:#222}
+.wu_nav .wu_sp{flex:1}
+.wu_plus{width:30px;height:30px;background:rgba(255,255,255,.6);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:20px;color:#333}
+.wu_caps{display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.6);border-radius:15px;padding:4px 9px;height:28px}
+.wu_caps b{font-size:15px;color:#333}
+.wu_caps i{width:14px;height:14px;border:2px solid #555;border-radius:50%}
+/* 搜索 */
+.wu_search{display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid #222;border-radius:20px;padding:8px 12px;margin-top:4px}
+.wu_search .wu_svg{width:16px;height:16px;border:2px solid #333;border-radius:50%;position:relative;flex:0 0 16px}
+.wu_search .wu_svg::after{content:"";position:absolute;right:-4px;bottom:-2px;width:7px;height:2px;background:#333;transform:rotate(45deg)}
+.wu_search span.wu_ph{color:#888;font-size:13px}
+/* 功能tab行 */
+.wu_ftabs{display:flex;gap:18px;padding:12px 12px 10px;overflow-x:auto;scrollbar-width:none;background:#fff;border-radius:12px 12px 0 0}
+.wu_ftabs::-webkit-scrollbar{display:none}
+.wu_ftabs span{font-size:13px;color:#444;flex:0 0 auto;position:relative}
+.wu_ftabs span.wu_on{color:#222;font-weight:800}
+.wu_ftabs .wu_badge{background:#ff6a2b;color:#fff;font-size:9px;border-radius:3px;padding:1px 3px;margin-left:2px}
+/* 三卡 */
+.wu_cards{display:flex;gap:8px;padding:10px;background:#fff}
+.wu_fcard{flex:1;background:#f7f9ff;border-radius:10px;padding:10px 8px;min-width:0;position:relative;overflow:hidden}
+.wu_fcard.wu_orange{background:#fff6ee}
+.wu_fcard.wu_green{background:#f0faf3}
+.wu_fcard .wu_t{font-size:14px;font-weight:800;color:#222;display:flex;align-items:center}
+.wu_fcard .wu_t small{font-size:9px;color:#fff;background:#ff6a2b;border-radius:3px;padding:1px 3px;margin-left:3px;font-weight:400}
+.wu_fcard.wu_green .wu_t small{background:#22c55e}
+.wu_fcard img{width:100%;height:74px;object-fit:contain;display:block;margin:4px 0}
+.wu_fcard .wu_go{font-size:12px;color:#2563eb;font-weight:800;display:flex;align-items:center;justify-content:center;gap:2px}
+.wu_fcard.wu_orange .wu_go{color:#ea580c}
+.wu_fcard.wu_green .wu_go{color:#16a34a}
+.wu_fcard .wu_go::after{content:"›";font-size:15px}
+/* 状态标签 */
+.wu_statusbar{display:flex;gap:8px;padding:12px 10px 6px;overflow-x:auto;scrollbar-width:none}
+.wu_statusbar::-webkit-scrollbar{display:none}
+.wu_statusbar span{flex:0 0 auto;font-size:12px;color:#666;background:#eef0f3;border-radius:12px;padding:4px 10px}
+.wu_statusbar span.wu_on{background:#fff0e6;color:#ff6a2b;font-weight:700}
+/* 空状态 */
+.wu_empty{text-align:center;padding:24px 10px 20px}
+.wu_empty .wu_ic{width:70px;height:70px;margin:0 auto 14px;position:relative}
+.wu_empty .wu_ic::before{content:"";position:absolute;left:14px;top:16px;width:44px;height:44px;background:#e8eaed;border-radius:5px}
+.wu_empty .wu_ic::after{content:"➤";position:absolute;left:6px;top:22px;font-size:26px;color:#ffb08a;transform:rotate(-15deg)}
+.wu_empty .wu_txt{font-size:15px;color:#555;margin-bottom:16px}
+.wu_empty .wu_txt b{color:#2563eb;font-size:17px}
+.wu_empty .wu_txt i{font-style:normal;color:#ff6a2b}
+.wu_empty .wu_btns{display:flex;gap:10px;justify-content:center}
+.wu_empty .wu_btns button{border:none;border-radius:18px;padding:9px 18px;font-size:13px;font-weight:700}
+.wu_empty .wu_btns .wu_b1{background:#fff0e6;color:#ff6a2b}
+.wu_empty .wu_btns .wu_b2{background:linear-gradient(90deg,#ff9a3d,#ff6a2b);color:#fff}
+/* 同学都在买 */
+.wu_buy-title{text-align:center;font-size:14px;font-weight:800;color:#333;padding:14px 0 10px;position:relative}
+.wu_buy-title::before,.wu_buy-title::after{content:"";position:absolute;top:50%;width:22%;height:1px;background:#e5e5e5}
+.wu_buy-title::before{left:6%}
+.wu_buy-title::after{right:6%}
+.wu_buy-grid{display:flex;gap:8px;padding:0 10px}
+.wu_bc{flex:1;border-radius:10px;overflow:hidden;background:#fff;min-width:0}
+.wu_bc img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;background:#eef4fb}
+/* 底部导航 */
+.wu_tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:414px;height:58px;background:#fff;border-top:1px solid #f0f0f0;display:flex;z-index:20;padding-bottom:6px}
+.wu_tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-decoration:none;color:#888;font-size:10px}
+.wu_tabbar a.wu_on{color:#ff6a2b}
+.wu_tabbar .wu_em{font-size:20px;line-height:1}
+</style>
+</head>
+<body>
+<div class="wu_stage">
+  <div class="wu_status"><span>16:37</span><div class="wu_right"><span>5G</span><span>▮▮▮</span><span>84</span><span class="wu_batt"></span></div></div>
+
+  <div class="wu_head">
+    <div class="wu_nav">
+      <div class="wu_back" style="cursor:pointer" onclick="location.href='index.html'"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></div>
+      <h1>菜鸟驿站</h1>
+      <span class="wu_sp"></span>
+      <div class="wu_plus">+</div>
+      <div class="wu_caps"><b>···</b><i></i></div>
+    </div>
+    <div class="wu_search"><span class="wu_svg"></span><span class="wu_ph">输入包裹快递单号查询</span></div>
+  </div>
+
+  <div class="wu_ftabs">
+    <span class="wu_on">取件</span>
+    <span>收货密令<span class="wu_badge">必备</span></span>
+    <span>绿色公益</span>
+    <span>跑腿</span>
+    <span>身份码</span>
+  </div>
+
+  <div class="wu_cards">
+    <div class="wu_fcard">
+      <div class="wu_t">寄快递 <small>更省心</small></div>
+      <img src="images/pages/cn_truck.jpg" alt="">
+      <div class="wu_go">去寄件</div>
+    </div>
+    <div class="wu_fcard wu_orange">
+      <div class="wu_t">跑腿送 <small>送快递</small></div>
+      <img src="images/pages/cn_moto.jpg" alt="">
+      <div class="wu_go">快递送到楼</div>
+    </div>
+    <div class="wu_fcard wu_green">
+      <div class="wu_t">收图书 <small>助循环</small></div>
+      <img src="images/pages/cn_book.jpg" alt="">
+      <div class="wu_go">换现金</div>
+    </div>
+  </div>
+
+  <div class="wu_statusbar">
+    <span class="wu_on">待取件</span><span>追踪中</span><span>已签收 17</span><span>已退回</span>
+  </div>
+
+  <div class="wu_empty">
+    <div class="wu_ic"></div>
+    <div class="wu_txt">您的 <b>2个手机号</b> <i>➤</i> 都未查到包裹</div>
+    <div class="wu_btns"><button class="wu_b1">绑定手机号</button><button class="wu_b2">添加包裹</button></div>
+  </div>
+
+  <div class="wu_buy-title">🐝 同学都在买</div>
+  <div class="wu_buy-grid">
+    <div class="wu_bc"><div style="width:100%;aspect-ratio:1/1;background:linear-gradient(135deg,#f2f6fc,#e7eef9)"></div></div>
+    <div class="wu_bc"><img src="images/pages/cn_buy.jpg" alt=""></div>
+  </div>
+
+  <nav class="wu_tabbar">
+    <a class="wu_on" href="cainiao.html"><span class="wu_em">📦</span>首页</a>
+    <a href="index.html"><span class="wu_em">💳</span>省钱月卡</a>
+    <a href="index.html"><span class="wu_em">🪪</span>身份码</a>
+    <a href="index.html"><span class="wu_em">🏛️</span>服务大厅</a>
+    <a href="profile.html"><span class="wu_em">😊</span>我的</a>
+  </nav>
+</div>
+</body>
+</html>

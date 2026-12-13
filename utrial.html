@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>U先试用</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;background:#f4f4f4;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:#222;overflow-x:hidden}
+.wu_stage{width:100%;max-width:414px;min-height:100vh;margin:0 auto;background:#f6f6f6;position:relative;padding-bottom:20px}
+.wu_status{height:26px;background:linear-gradient(90deg,#ffd3e0,#ffc2d8);display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-size:13px;font-weight:700;color:#222}
+.wu_status .wu_right{display:flex;align-items:center;gap:4px;font-size:10px}
+.wu_status .wu_batt{width:20px;height:10px;border:1px solid #222;border-radius:2px;padding:1px}
+.wu_status .wu_batt::before{content:"";display:block;width:76%;height:100%;background:#222}
+.wu_head{background:linear-gradient(180deg,#ffd5e3 0%,#ffc0da 55%,#ffb3d2 100%);padding:6px 10px 0;position:relative}
+.wu_nav{display:flex;align-items:center;gap:8px;height:44px}
+.wu_back{width:30px;height:30px;background:rgba(255,255,255,.4);border-radius:9px;display:flex;align-items:center;justify-content:center}
+.wu_back svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.wu_nav h1{font-size:19px;color:#a3163c;font-weight:900}
+.wu_nav .wu_sp{flex:1}
+.wu_mine{display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.45);border-radius:14px;padding:5px 10px;font-size:12px;color:#a3163c}
+.wu_caps{display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.4);border-radius:15px;padding:4px 9px;height:28px}
+.wu_caps b{font-size:15px;color:#fff}
+.wu_caps i{width:14px;height:14px;border:2px solid #fff;border-radius:50%}
+.wu_search{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.5);border-radius:18px;padding:8px 10px;margin-top:4px}
+.wu_search .wu_svg{width:16px;height:16px;border:2px solid #fff;border-radius:50%;position:relative}
+.wu_search .wu_svg::after{content:"";position:absolute;right:-4px;bottom:-2px;width:7px;height:2px;background:#fff;transform:rotate(45deg)}
+.wu_search input{flex:1;background:transparent;border:none;outline:none;font-size:13px;color:#a3163c}
+.wu_scratch{font-size:13px;color:#a3163c;font-weight:700;display:flex;align-items:center;gap:3px}
+.wu_scratch::before{content:"🎁";font-size:16px}
+/* banner */
+.wu_banner{height:120px;position:relative;display:flex;align-items:center;justify-content:space-between;padding:0 12px;overflow:hidden}
+.wu_banner .wu_txt{font-size:32px;font-weight:900;color:#8f0f2e;letter-spacing:1px;line-height:1.1}
+.wu_banner .wu_txt small{display:block;font-size:13px;font-weight:600;color:#b31540;margin-top:4px}
+.wu_banner .wu_txt2{font-size:30px;font-weight:900;color:#e11d48;white-space:nowrap}
+.wu_banner .wu_prod{position:absolute;left:46%;top:14px;width:24px;height:80px;object-fit:contain}
+.wu_banner .wu_pg{position:absolute;right:8px;bottom:6px;background:rgba(255,255,255,.6);border-radius:8px;font-size:10px;padding:1px 6px;color:#a3163c}
+/* 白卡 */
+.wu_card{background:#fff;border-radius:12px;margin:8px 10px 0;padding:12px 10px;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.wu_quick{display:flex;gap:6px}
+.wu_q{flex:1;min-width:0;text-align:center;position:relative}
+.wu_q .wu_k{font-size:15px;font-weight:800;color:#222;line-height:1.2}
+.wu_q .wu_sub{font-size:10px;color:#888;margin:2px 0 6px}
+.wu_q img{width:100%;aspect-ratio:1/1;object-fit:contain;border-radius:6px;background:#fafafa}
+.wu_q .wu_pr{font-size:13px;color:#e11d48;font-weight:800;margin-top:3px}
+.wu_q .wu_divider{position:absolute;right:-3px;top:32px;width:1px;height:60px;background:#f0f0f0}
+.wu_q.wu_super .wu_coupon{position:absolute;left:2px;top:36px;background:#fff;border:1px solid #ff2d55;border-radius:6px;padding:2px 4px;font-size:11px;color:#e11d48;font-weight:800;z-index:2}
+.wu_q.wu_super .wu_coupon small{display:block;font-size:9px;color:#888;font-weight:400}
+.wu_q.wu_super .wu_coupon b{display:block;background:#ff2d55;color:#fff;border-radius:4px;font-size:10px;padding:1px 4px;margin-top:2px}
+/* 疯狂试用日 */
+.wu_crazy{margin:10px;border-radius:10px;overflow:hidden;background:linear-gradient(135deg,#1e3a8a,#2563eb);padding:10px;display:flex;gap:8px;align-items:center;color:#fff}
+.wu_crazy .wu_ct{flex:0 0 82px}
+.wu_crazy .wu_ct h3{font-size:18px;font-weight:900;font-style:italic;line-height:1.1}
+.wu_crazy .wu_ct p{font-size:12px;margin-top:2px}
+.wu_crazy .wu_ct span{display:inline-block;background:#ffd400;color:#1e3a8a;font-size:11px;font-weight:900;border-radius:8px;padding:1px 6px;margin-top:4px}
+.wu_crazy .wu_ci{flex:1;min-width:0;border-radius:6px;overflow:hidden;background:#fff}
+.wu_crazy .wu_ci img{width:100%;height:56px;object-fit:cover;display:block}
+.wu_crazy .wu_ci .wu_lb{font-size:10px;color:#e11d48;text-align:center;font-weight:800;padding:2px 0}
+/* 限时福利 */
+.wu_welfare-title{font-size:16px;font-weight:900;color:#222;padding:6px 12px}
+.wu_welfare{margin:0 10px;background:#ff1744;border-radius:8px;padding:8px 10px;display:flex;align-items:center;gap:8px;color:#fff}
+.wu_welfare .wu_v{font-size:22px;font-weight:900}
+.wu_welfare .wu_c{font-size:12px;flex:1}
+.wu_welfare .wu_t{font-size:11px;opacity:.95}
+/* tab */
+.wu_tabs{display:flex;gap:16px;padding:12px 10px 8px;overflow-x:auto;scrollbar-width:none}
+.wu_tabs::-webkit-scrollbar{display:none}
+.wu_tabs span{flex:0 0 auto;font-size:15px;color:#555;position:relative;padding-bottom:5px}
+.wu_tabs span.wu_on{color:#e11d48;font-weight:900}
+.wu_tabs span.wu_on::after{content:"";position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:16px;height:3px;border-radius:2px;background:#e11d48}
+/* 列表 */
+.wu_list{padding:0 10px;display:flex;flex-direction:column;gap:8px}
+.wu_item{display:flex;gap:10px;background:#fff;border-radius:10px;padding:10px}
+.wu_item img{width:92px;height:92px;object-fit:contain;border-radius:6px;background:#fafafa;flex:0 0 92px}
+.wu_item .wu_i{flex:1;min-width:0;display:flex;flex-direction:column}
+.wu_item .wu_shop{font-size:11px;color:#b8860b;background:#fff8e6;align-self:flex-start;padding:1px 5px;border-radius:3px}
+.wu_item .wu_title{font-size:14px;font-weight:700;color:#222;margin-top:4px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.wu_item .wu_desc{font-size:11px;color:#888;margin-top:3px}
+.wu_item .wu_bottom{margin-top:auto;display:flex;align-items:center;justify-content:space-between}
+.wu_item .wu_p{color:#e11d48;font-weight:900;font-size:18px}
+.wu_item .wu_p small{font-size:11px}
+.wu_item .wu_btn{border:none;background:#fff3d6;color:#a16207;border-radius:14px;padding:6px 12px;font-size:12px;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wu_stage">
+  <div class="wu_status"><span>16:38</span><div class="wu_right"><span>5G</span><span>▮▮▮</span><span>84</span><span class="wu_batt"></span></div></div>
+
+  <div class="wu_head">
+    <div class="wu_nav">
+      <div class="wu_back" style="cursor:pointer" onclick="location.href='index.html'"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></div>
+      <h1>U先试用</h1>
+      <span class="wu_sp"></span>
+      <span class="wu_mine">👤 我的</span>
+      <div class="wu_caps"><b>···</b><i></i></div>
+    </div>
+    <div class="wu_search"><span class="wu_svg"></span><input placeholder="赫莲娜" readonly><span class="wu_scratch">刮一刮</span></div>
+    <div class="wu_banner">
+      <div class="wu_txt">丸美眼霜<small>WANTING · 体验装</small></div>
+      <img class="wu_prod" src="images/pages/ut_banner_cream.jpg" alt="">
+      <div class="wu_txt2">3.9起试</div>
+      <span class="wu_pg">3/6</span>
+    </div>
+  </div>
+
+  <div class="wu_card">
+    <div class="wu_quick">
+      <div class="wu_q wu_super">
+        <div class="wu_k">U</div>
+        <div class="wu_sub">试用超市</div>
+        <div class="wu_coupon">¥5<small>满5.01可用</small><b>领取</b></div>
+        <div style="height:52px"></div>
+        <img src="images/pages/ut_p1.jpg" alt="">
+        <div class="wu_pr">¥0.01</div>
+      </div>
+      <div class="wu_q">
+        <div class="wu_k">17:00抢红包</div>
+        <div class="wu_sub"> </div>
+        <img src="images/pages/ut_p3.jpg" alt="">
+        <div class="wu_pr">¥8.08</div>
+      </div>
+      <div class="wu_q">
+        <div class="wu_k">每日上新</div>
+        <div class="wu_sub">每日10点上新 ›</div>
+        <img src="images/pages/ut_d1.jpg" alt="">
+        <div class="wu_pr">¥3.7</div>
+      </div>
+      <div class="wu_q">
+        <div class="wu_k">试用榜单</div>
+        <div class="wu_sub"> </div>
+        <img src="images/pages/ut_r1.jpg" alt="">
+        <div class="wu_pr">¥7.73</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wu_crazy">
+    <div class="wu_ct"><h3>疯狂<br>试用日</h3><p>1分起试大牌</p><span>GO →</span></div>
+    <div class="wu_ci"><img src="images/pages/ut_cz1.jpg" alt=""><div class="wu_lb">5.5元10件</div></div>
+    <div class="wu_ci"><img src="images/pages/ut_cz2.jpg" alt=""><div class="wu_lb">3元3件</div></div>
+    <div class="wu_ci"><img src="images/pages/ut_cz3.jpg" alt=""><div class="wu_lb">正在直播</div></div>
+  </div>
+
+  <div class="wu_welfare-title">限时惊喜福利</div>
+  <div class="wu_welfare">
+    <span class="wu_v">¥1.5</span>
+    <span class="wu_c">满2.01可用<br><span class="wu_t">23:58:25后失效</span></span>
+    <span class="wu_t">频道通用红包</span>
+  </div>
+
+  <div class="wu_tabs"><span class="wu_on">试用节</span><span>贪学生</span><span>1元试</span><span>小美盒</span><span>美妆</span><span>家清</span><span>个护</span></div>
+
+  <div class="wu_list">
+    <div class="wu_item">
+      <img src="images/pages/ut_shiseido.jpg" alt="">
+      <div class="wu_i">
+        <span class="wu_shop">SHISEIDO资生堂官方旗舰店</span>
+        <div class="wu_title">资生堂悦薇水乳体验礼</div>
+        <div class="wu_desc">双证美白 · 胶原膨弹 · 回购享优惠券</div>
+        <div class="wu_bottom"><span class="wu_p"><small>¥</small>12.96</span><button class="wu_btn">立即体验</button></div>
+      </div>
+    </div>
+    <div class="wu_item">
+      <img src="images/pages/ut_kiehls.jpg" alt="">
+      <div class="wu_i">
+        <span class="wu_shop">KIEHL'S科颜氏官方旗舰店</span>
+        <div class="wu_title">科颜氏安白乳15ml</div>
+        <div class="wu_desc">减黄提亮 · 焕亮光泽 · 回购享优惠券</div>
+        <div class="wu_bottom"><span class="wu_p"><small>¥</small>14</span><button class="wu_btn">立即体验</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

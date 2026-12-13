@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<!-- 学号：24001011028 姓名：wuhuan 时间：2026-12-06 -->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>学号:24001011028 姓名:wuhuan - 我的淘宝</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;min-height:100%;background:#f4f4f4}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;overflow-x:hidden;color:#1a1a1a}
+.wu_stage{width:100%;max-width:414px;min-height:100vh;margin:0 auto;background:#f4f4f4;position:relative;padding-bottom:64px}
+.wu_status{height:26px;background:#f9d9c4;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:13px;font-weight:600;color:#111;position:relative}
+.wu_status .wu_island{position:absolute;left:50%;top:3px;transform:translateX(-50%);width:120px;height:20px;background:#000;border-radius:12px;color:#fff;display:flex;align-items:center;justify-content:center;gap:6px;font-size:11px}
+.wu_status .wu_island i{width:9px;height:9px;border:1.5px solid #4dd0e1;border-radius:50%;display:inline-block}
+.wu_status .wu_right{display:flex;align-items:center;gap:3px;font-size:10px}
+.wu_status .wu_batt{width:20px;height:10px;border:1px solid #111;border-radius:2px;padding:1px}
+.wu_status .wu_batt::before{content:"";display:block;width:70%;height:100%;background:#111}
+.wu_status .wu_dot{width:6px;height:6px;border-radius:50%;background:#4caf50}
+.wu_user{background:linear-gradient(180deg,#f9d9c4,#f6cbb0);padding:10px 14px 12px;display:flex;align-items:center;gap:10px}
+.wu_user .wu_avatar{width:52px;height:52px;border-radius:50%;border:2px solid #fff;overflow:hidden;flex:0 0 52px;box-shadow:0 0 0 2px #ff7a00}
+.wu_user .wu_avatar img{width:100%;height:100%;object-fit:cover}
+.wu_user .wu_info{flex:1;min-width:0}
+.wu_user .wu_name{font-size:16px;font-weight:700;display:flex;align-items:center;gap:6px}
+.wu_user .wu_name .wu_medal{font-size:9px;color:#8b5a1e;background:rgba(255,255,255,.7);border-radius:3px;padding:1px 4px;font-weight:600}
+.wu_user .wu_badges{display:flex;gap:6px;margin-top:4px}
+.wu_user .wu_badges span,.wu_user .wu_badges a{font-size:10px;color:#5a4632;background:rgba(255,255,255,.55);border-radius:3px;padding:2px 5px;text-decoration:none}
+.wu_user .wu_tools{display:flex;gap:14px}
+.wu_user .wu_tool{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;color:#333}
+.wu_user .wu_tool svg{width:20px;height:20px;stroke:#333;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wu_card{margin:8px 10px;background:#fff;border-radius:10px;overflow:hidden}
+.wu_savings{padding:10px 12px 8px;position:relative}
+.wu_savings .wu_top{display:flex;align-items:center;justify-content:space-between}
+.wu_savings .wu_top .wu_l{font-size:15px;font-weight:700;color:#1a1a1a}
+.wu_savings .wu_top .wu_c{font-size:15px;font-weight:700;color:#ff5a2c}
+.wu_savings .wu_top .wu_v{font-size:16px;font-weight:800;color:#c9a227}
+.wu_savings .wu_top a{font-size:10px;color:#999;text-decoration:none}
+.wu_savings .wu_grid{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;margin-top:10px;text-align:center}
+.wu_savings .wu_grid div{font-size:10px;color:#666}
+.wu_savings .wu_grid b{display:block;font-size:14px;color:#1a1a1a;margin-top:3px}
+.wu_savings .wu_grid .wu_orange{color:#ff5a2c}
+.wu_savings .wu_rightedge{position:absolute;right:0;top:36px;writing-mode:vertical-rl;font-size:9px;color:#999;background:#f6f6f6;padding:6px 2px;border-radius:4px 0 0 4px}
+.wu_coupon{margin:0 10px 8px;background:#fff3ee;border-radius:8px;display:flex;align-items:center;gap:6px;padding:8px 10px;font-size:11px;color:#a05a3a}
+.wu_coupon .wu_y{color:#ff5a2c;font-size:15px;font-weight:700}
+.wu_coupon .wu_go{margin-left:auto;background:#ff3b30;color:#fff;border:0;border-radius:12px;padding:5px 10px;font-size:11px;font-weight:700}
+.wu_quick{display:grid;grid-template-columns:repeat(5,1fr);padding:12px 4px 14px;text-align:center}
+.wu_quick .wu_i{position:relative;font-size:11px;color:#333}
+.wu_quick .wu_i svg{width:24px;height:24px;stroke:#222;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;display:block;margin:0 auto 5px}
+.wu_quick .wu_i .wu_badge{position:absolute;top:-4px;right:6px;background:#ff3b30;color:#fff;font-size:8px;padding:1px 4px;border-radius:6px}
+.wu_orders{padding:12px 12px 10px}
+.wu_orders .wu_h{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:700}
+.wu_orders .wu_h a{font-size:11px;color:#999;font-weight:400;text-decoration:none}
+.wu_orders .wu_icons{display:grid;grid-template-columns:repeat(5,1fr);text-align:center;margin-top:14px;font-size:11px;color:#333}
+.wu_orders .wu_icons svg{width:24px;height:24px;stroke:#222;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;display:block;margin:0 auto 5px}
+.wu_pick{margin:0 10px 8px;background:#fff;border-radius:8px;padding:9px 10px;display:flex;align-items:center;gap:8px;font-size:12px}
+.wu_pick img{width:26px;height:26px;border-radius:3px;object-fit:cover}
+.wu_pick .wu_orange{color:#ff5a2c}
+.wu_pick a{margin-left:auto;color:#ff5a2c;text-decoration:none;font-size:12px}
+.wu_center{margin:0 10px 8px;background:#fff;border-radius:8px;display:flex;align-items:center;gap:8px;padding:9px 10px}
+.wu_center .wu_icon{background:#ff3b30;color:#fff;width:22px;height:22px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex:0 0 22px}
+.wu_center .wu_txt{font-size:13px;font-weight:700}
+.wu_center .wu_desc{font-size:11px;color:#ff3b30;flex:1}
+.wu_center a{background:#ff3b30;color:#fff;text-decoration:none;font-size:11px;font-weight:700;border-radius:14px;padding:5px 10px}
+.wu_tabs{display:flex;gap:24px;padding:12px 12px 8px;background:#f4f4f4;font-size:15px;color:#999}
+.wu_tabs .wu_on{color:#1a1a1a;font-weight:700;position:relative}
+.wu_tabs .wu_on::after{content:"";position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);width:20px;height:3px;background:#ff7a00;border-radius:2px}
+.wu_goods{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 10px}
+.wu_goods img{width:100%;display:block;border-radius:6px}
+.wu_goods .wu_card{padding:6px;font-size:12px;background:#fff}
+.wu_goods .wu_price{color:#ff3b30;font-weight:700;font-size:14px}
+/* 底部导航 */
+.wu_tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:414px;height:58px;background:#fff;border-top:1px solid #eee;display:flex;z-index:20;box-shadow:0 -2px 8px rgba(0,0,0,.04)}
+.wu_tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;color:#666;font-size:10px;position:relative}
+.wu_tabbar a.wu_on{color:#ff6a00}
+.wu_tabbar svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wu_tabbar .wu_dot{position:absolute;top:6px;left:58%;background:#ff3b30;color:#fff;font-size:9px;min-width:14px;height:14px;line-height:14px;border-radius:7px;text-align:center;padding:0 3px}
+.wu_homebar{position:fixed;bottom:5px;left:50%;transform:translateX(-50%);width:120px;height:4px;border-radius:2px;background:#111;z-index:30;opacity:.25}
+@keyframes wu_fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.wu_goods .wu_card{transition:transform .3s ease,box-shadow .3s ease}
+.wu_goods .wu_card:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.1)}
+</style>
+</head>
+<body>
+<main class="wu_stage" aria-label="我的淘宝页面">
+  <div class="wu_status"><span>20:51</span><span class="wu_island"><i></i> 1台</span><span class="wu_right">5G ▮▮▮ 5G ▮▮ 55% <span class="wu_batt"></span><span class="wu_dot"></span></span></div>
+  <header class="wu_user">
+    <div class="wu_avatar"><img src="images/profile_clean/avatar.jpg" alt="用户头像"></div>
+    <div class="wu_info">
+      <div class="wu_name">爱喝奶茶的剑仙 <span class="wu_medal">铂金会员</span></div>
+      <div class="wu_badges"><span>关注店铺</span><a href="settings.html">设置</a></div>
+    </div>
+    <div class="wu_tools">
+      <a class="wu_tool" href="#" aria-label="地址"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.3 7-11a7 7 0 10-14 0c0 4.7 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>地址</a>
+      <a class="wu_tool" href="#" aria-label="官方客服"><svg viewBox="0 0 24 24"><path d="M4 13v-1a8 8 0 0116 0v1M4 13h3v6H5a1 1 0 01-1-1v-5zm16 0h-3v6h2a1 1 0 001-1v-5zM17 19a2 2 0 01-2 2h-2"/></svg>官方客服</a>
+      <a class="wu_tool" href="settings.html" aria-label="设置"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 00-.1-1l2-1.5-2-3.4-2.3 1a7 7 0 00-1.7-1L14.6 3H9.4L9 6.1a7 7 0 00-1.7 1l-2.3-1-2 3.4 2 1.5a7 7 0 000 2l-2 1.5 2 3.4 2.3-1a7 7 0 001.7 1l.4 3.1h5.2l.4-3.1a7 7 0 001.7-1l2.3 1 2-3.4-2-1.5c.07-.33.1-.66.1-1z"/></svg>设置</a>
+    </div>
+  </header>
+  <section class="wu_card wu_savings">
+    <div class="wu_top"><span class="wu_l">本月已省33.0元 〉</span><span class="wu_c">会员中心</span><span class="wu_v">88VIP</span><a href="#">领券券 〉</a></div>
+    <div class="wu_grid">
+      <div>红包<b>¥82.41</b></div><div>优惠券<b>7张</b></div><div>淘金币抵<b>¥273</b></div><div>省钱卡<b class="wu_orange">领¥120</b></div><div>天猫积分<b>1501</b></div>
+    </div>
+    <span class="wu_rightedge">全部权益</span>
+  </section>
+  <div class="wu_coupon"><span class="wu_y">¥</span> 10元优惠券待使用，限指定商品可用 <button class="wu_go" type="button" onclick="wu_toast('正在前往使用')">去使用</button></div>
+  <section class="wu_card wu_quick">
+    <a class="wu_i" href="#"><span class="wu_badge">2</span><svg viewBox="0 0 24 24"><path d="M5 8h11v10H5zM8 8V5h8v3M16 12h4v6h-4"/><circle cx="8" cy="18" r="1.5"/><circle cx="17" cy="18" r="1.5"/></svg>快递</a>
+    <a class="wu_i" href="#"><span class="wu_badge">10件降价</span><svg viewBox="0 0 24 24"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.2-.9z"/></svg>收藏</a>
+    <a class="wu_i" href="#"><svg viewBox="0 0 24 24"><path d="M4 7h16v14H4zM4 7l2-3h12l2 3M9 11h6"/></svg>关注店铺</a>
+    <a class="wu_i" href="#"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>足迹</a>
+    <a class="wu_i" href="#"><svg viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M8 12l3 3 5-5"/></svg>我拥有的</a>
+  </section>
+  <section class="wu_card wu_orders">
+    <div class="wu_h"><span>我的订单</span><a href="#">全部 〉</a></div>
+    <div class="wu_icons">
+      <div><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h5"/></svg>待付款</div>
+      <div><svg viewBox="0 0 24 24"><path d="M5 7h14v14H5z"/><path d="M9 7V4h6v3"/></svg>待发货</div>
+      <div><svg viewBox="0 0 24 24"><path d="M3 7h11v10H3zM14 10h4l3 3v4h-7z"/><circle cx="7" cy="18" r="1.5"/><circle cx="17" cy="18" r="1.5"/></svg>待收货</div>
+      <div><svg viewBox="0 0 24 24"><path d="M20 15a2 2 0 01-2 2H8l-4 3V6a2 2 0 012-2h12a2 2 0 012 2z"/></svg>待评价</div>
+      <div><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>退款/售后</div>
+    </div>
+  </section>
+  <div class="wu_pick"><img src="images/profile_clean/goods_left.jpg" alt="待取件商品"> 待取件 已到站<span class="wu_orange">2天</span><a href="#">去领取 〉</a></div>
+  <div class="wu_center"><span class="wu_icon">券</span><span class="wu_txt">领券中心</span><span class="wu_desc">535元88VIP消费券待领取</span><a href="#">去领取</a></div>
+  <div class="wu_tabs"><span class="wu_on">猜你喜欢</span><span>我的评价</span></div>
+  <div class="wu_goods">
+    <div class="wu_card"><img src="images/profile_clean/goods_left.jpg" alt="vivo X500 手机"><div class="wu_price">¥3699</div><div>vivo X500 百亿补贴官方</div></div>
+    <div class="wu_card"><img src="images/profile_clean/goods_right.jpg" alt="OOTD 女装套装"><div class="wu_price">¥159</div><div>OOTD 女装穿搭套装</div></div>
+  </div>
+</main>
+<nav class="wu_tabbar" aria-label="底部导航">
+  <a href="index.html"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/></svg>首页</a>
+  <a href="category.html"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg>视频</a>
+  <a href="about.html"><svg viewBox="0 0 24 24"><path d="M20 15a2 2 0 01-2 2H8l-4 3V6a2 2 0 012-2h12a2 2 0 012 2z"/></svg>消息<span class="wu_dot">1</span></a>
+  <a href="cart.html"><svg viewBox="0 0 24 24"><path d="M3 5h2l2 11h11l2-8H6"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg>购物车</a>
+  <a class="wu_on" href="profile.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg>我的淘宝</a>
+</nav>
+<div class="wu_homebar"></div>
+<script>
+function wu_toast(msg){var t=document.createElement('div');t.textContent=msg;t.style.cssText='position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:rgba(0,0,0,.78);color:#fff;font-size:12px;padding:8px 14px;border-radius:16px;z-index:99';document.body.appendChild(t);setTimeout(function(){t.remove()},1800)}
+</script>
+    <footer class="wu_footer" style="text-align:center;padding:10px;font-size:11px;color:#999;">学号：24001011028　姓名：wuhuan</footer>
+</body>
+</html>

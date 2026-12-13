@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<!-- 学号：24001011028 姓名：wuhuan 时间：2026-12-06 -->
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>注册 - 淘宝</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        html, body { margin: 0; padding: 0; }
+        body {
+            background: #fff;
+            font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+            display: flex; justify-content: center; align-items: flex-start;
+            min-height: 100vh;
+        }
+
+        .wu_app {
+            width: 100%; max-width: 414px; min-height: 100vh;
+            background: #fff; position: relative; padding-bottom: 40px;
+        }
+
+        /* 顶部导航 */
+        .wu_topbar {
+            height: 44px; display: flex; align-items: center; justify-content: space-between;
+            padding: 0 16px; font-size: 14px; color: #333;
+        }
+        .wu_topbar .wu_back {
+            width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; margin-left: -6px;
+        }
+        .wu_topbar .wu_back svg { width: 20px; height: 20px; stroke: #333; fill: none; stroke-width: 2; }
+        .wu_topbar .wu_more { font-size: 14px; color: #333; cursor: pointer; }
+
+        /* 吉祥物 */
+        .wu_mascot { text-align: center; margin: 4px 0 22px; }
+        .wu_mascot img { width: 210px; max-width: 60%; display: inline-block; }
+
+        /* 表单区 */
+        .wu_form { padding: 0 20px; }
+
+        /* 输入框：红色描边（账号）/ 灰底（密码） */
+        .wu_field {
+            display: flex; align-items: center; height: 50px; border-radius: 6px;
+            padding: 0 14px; margin-bottom: 14px;
+        }
+        .wu_field-account { border: 1.5px solid #ff5000; background: #fff; }
+        .wu_field input {
+            flex: 1; border: none; outline: none; font-size: 15px; color: #333;
+            background: transparent; min-width: 0;
+        }
+        .wu_field input::placeholder { color: #bbb; }
+        .wu_field-gray { background: #f5f5f5; }
+        .wu_field-gray input::placeholder { color: #aaa; }
+        .wu_eye {
+            width: 26px; height: 26px; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; flex-shrink: 0;
+        }
+        .wu_eye svg { width: 20px; height: 20px; stroke: #999; fill: none; stroke-width: 1.8; }
+        .wu_clear {
+            width: 20px; height: 20px; border-radius: 50%; background: #c8c8c8; color: #fff;
+            display: none; align-items: center; justify-content: center; cursor: pointer;
+            font-size: 13px; line-height: 1; flex-shrink: 0;
+        }
+        .wu_clear.show { display: flex; }
+
+        /* 验证码行 */
+        .wu_field-captcha { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+        .wu_field-captcha .wu_cap-input {
+            flex: 1; height: 50px; background: #f5f5f5; border-radius: 6px;
+            border: none; outline: none; padding: 0 14px; font-size: 15px; min-width: 0; color: #333;
+        }
+        .wu_field-captcha .wu_cap-input::placeholder { color: #aaa; }
+        .wu_captcha-img {
+            width: 118px; height: 50px; border-radius: 6px; border: 1px solid #eee;
+            background: #faf8f5; cursor: pointer; display: flex; align-items: center;
+            justify-content: center; overflow: hidden; flex-shrink: 0;
+        }
+        .wu_captcha-img svg { width: 100%; height: 100%; display: block; }
+        .wu_captcha-hint { font-size: 11px; color: #999; margin: 0 0 14px; cursor: pointer; text-align: right; }
+        .wu_captcha-hint:hover { color: #ff5000; }
+
+        /* 错误提示 */
+        #wu_error-msg { color: #ff4d4f; font-size: 12px; margin: -4px 0 10px; display: none; }
+        .wu_error-input { background: #fff1f0 !important; }
+        .wu_field-account.wu_error-input { border-color: #ff4d4f !important; }
+
+        /* 注册按钮 */
+        .wu_btn-register {
+            width: 100%; height: 48px; background: #ff5000; color: #fff;
+            border: none; border-radius: 24px; font-size: 16px; font-weight: bold;
+            letter-spacing: 2px; cursor: pointer; margin-top: 2px;
+        }
+        .wu_btn-register:active { background: #e04600; }
+        .wu_btn-register:disabled { background: #ffab80; cursor: not-allowed; }
+
+        /* 底部链接 */
+        .wu_links {
+            display: flex; align-items: center; justify-content: center;
+            flex-wrap: wrap; gap: 0 10px; margin: 18px 0 20px;
+            font-size: 13px; color: #444;
+        }
+        .wu_links a { color: #444; text-decoration: none; }
+        .wu_links .wu_sep { color: #ddd; }
+        .wu_links a:active { color: #ff5000; }
+
+        /* 协议勾选 */
+        .wu_agreement {
+            display: flex; align-items: flex-start; gap: 8px; padding: 0 2px;
+            font-size: 12px; color: #666; line-height: 1.7;
+        }
+        .wu_check {
+            width: 18px; height: 18px; border-radius: 50%; background: #ff5000;
+            color: #fff; display: flex; align-items: center; justify-content: center;
+            font-size: 12px; flex-shrink: 0; margin-top: 2px; cursor: pointer;
+        }
+        .wu_check.off { background: #ccc; }
+        .wu_agreement a { color: #333; text-decoration: none; }
+        .wu_agreement p { margin: 0; flex: 1; }
+    </style>
+</head>
+<body>
+<div class="wu_app">
+
+    <div class="wu_topbar">
+        <div class="wu_back" onclick="location.href='login.html'">
+            <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+        </div>
+        <span class="wu_more" onclick="location.href='index.html'">更多</span>
+    </div>
+
+    <div class="wu_mascot">
+        <img src="images/pages/login_mascot.png" alt="淘宝">
+    </div>
+
+    <form class="wu_form" id="wu_register-form">
+        <div class="wu_field wu_field-account">
+            <input type="text" id="wu_username" placeholder="请输入用户名（3~20个字符）" autocomplete="username">
+        </div>
+
+        <div class="wu_field wu_field-gray">
+            <input type="password" id="wu_password" placeholder="请输入密码（6~20个字符）" autocomplete="new-password">
+            <span class="wu_eye" id="wu_eye" title="显示/隐藏密码">
+                <svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.5"/></svg>
+            </span>
+        </div>
+
+        <div class="wu_field wu_field-gray">
+            <input type="password" id="wu_password2" placeholder="请再次输入密码" autocomplete="new-password">
+        </div>
+
+        <div class="wu_field-captcha">
+            <input type="text" class="wu_cap-input" id="wu_captcha" placeholder="请输入图形验证码" maxlength="4">
+            <div class="wu_captcha-img" id="wu_captcha-img" title="点击刷新验证码"></div>
+        </div>
+        <div class="wu_captcha-hint" id="wu_captcha-refresh">看不清？点击图片换一张</div>
+
+        <div id="wu_error-msg"></div>
+
+        <button type="submit" class="wu_btn-register" id="wu_submit-btn">注 册</button>
+    </form>
+
+    <div class="wu_links">
+        <a href="login.html">密码登录</a><span class="wu_sep">|</span>
+        <a href="#" onclick="alert('演示功能：短信登录')">短信登录</a><span class="wu_sep">|</span>
+        <a href="#" onclick="alert('演示功能：数字身份登录')">数字身份登录</a>
+    </div>
+
+    <div class="wu_agreement">
+        <span class="wu_check" id="wu_check">✓</span>
+        <p>已阅读并同意<a href="#">《淘宝平台服务协议》</a><a href="#">《淘宝平台隐私政策》</a><a href="#">《支付宝注册相关协议》</a>，未注册的手机号将自动完成淘宝账号注册。</p>
+    </div>
+
+</div>
+
+<script>
+    // 图形验证码：加载 / 点击刷新
+    let wuCaptchaId = '';
+    function wu_loadCaptcha() {
+        fetch('/api/user/captcha')
+            .then(res => res.json())
+            .then(json => {
+                if (json.code === 0 && json.data) {
+                    wuCaptchaId = json.data.captchaId;
+                    document.getElementById('wu_captcha-img').innerHTML = json.data.svg;
+                    document.getElementById('wu_captcha').value = '';
+                }
+            })
+            .catch(() => {
+                document.getElementById('wu_captcha-img').textContent = '验证码加载失败，请刷新页面';
+            });
+    }
+    document.getElementById('wu_captcha-img').addEventListener('click', wu_loadCaptcha);
+    document.getElementById('wu_captcha-refresh').addEventListener('click', wu_loadCaptcha);
+    wu_loadCaptcha();
+
+    // 密码显示/隐藏
+    let pwdVisible = false;
+    document.getElementById('wu_eye').addEventListener('click', function() {
+        const p = document.getElementById('wu_password');
+        pwdVisible = !pwdVisible;
+        p.type = pwdVisible ? 'text' : 'password';
+        this.style.opacity = pwdVisible ? '0.5' : '1';
+    });
+
+    // 协议勾选
+    let agreed = true;
+    document.getElementById('wu_check').addEventListener('click', function() {
+        agreed = !agreed;
+        this.classList.toggle('off', !agreed);
+    });
+
+    // 注册提交 + 前端校验
+    const wuForm = document.getElementById('wu_register-form');
+    const wuError = document.getElementById('wu_error-msg');
+    const wuSubmitBtn = document.getElementById('wu_submit-btn');
+    const userInput = document.getElementById('wu_username');
+    const passInput = document.getElementById('wu_password');
+    const pass2Input = document.getElementById('wu_password2');
+    const captchaInput = document.getElementById('wu_captcha');
+
+    function wu_showError(msg) { wuError.textContent = msg; wuError.style.display = 'block'; }
+
+    wuForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const username = userInput.value.trim();
+        const password = passInput.value.trim();
+        const password2 = pass2Input.value.trim();
+        const captcha = captchaInput.value.trim();
+
+        [userInput, passInput, pass2Input, captchaInput].forEach(el => el.classList.remove('wu_error-input'));
+        wuError.style.display = 'none';
+
+        if (username.length < 3 || username.length > 20) {
+            userInput.classList.add('wu_error-input');
+            return wu_showError('用户名长度需为 3~20 个字符');
+        }
+        if (password.length < 6 || password.length > 20) {
+            passInput.classList.add('wu_error-input');
+            return wu_showError('密码长度需为 6~20 个字符');
+        }
+        if (password !== password2) {
+            pass2Input.classList.add('wu_error-input');
+            return wu_showError('两次输入的密码不一致');
+        }
+        if (!captcha) {
+            captchaInput.classList.add('wu_error-input');
+            return wu_showError('请输入图形验证码');
+        }
+        if (!agreed) return wu_showError('请先阅读并同意相关协议');
+
+        wuSubmitBtn.disabled = true;
+        wuSubmitBtn.textContent = '注册中...';
+
+        fetch('/api/user/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username: username, password: password, captchaId: wuCaptchaId, captcha: captcha })
+        })
+        .then(res => res.json())
+        .then(json => {
+            if (json.code === 0) {
+                alert('注册成功，请使用新账号登录');
+                window.location.href = 'login.html';
+            } else {
+                wu_showError(json.msg || '注册失败');
+                wu_loadCaptcha();
+            }
+        })
+        .catch(() => wu_showError('网络异常，请稍后重试'))
+        .finally(() => {
+            wuSubmitBtn.disabled = false;
+            wuSubmitBtn.textContent = '注 册';
+        });
+    });
+</script>
+</body>
+</html>

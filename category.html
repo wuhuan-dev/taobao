@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<!-- 学号：24001011028 姓名：wuhuan 时间：2026-12-06 -->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>学号:24001011028 姓名:wuhuan - 逛逛视频</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;min-height:100%;background:#f4f4f4}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;overflow-x:hidden;color:#fff}
+.wu_stage{width:100%;max-width:414px;min-height:100vh;margin:0 auto;background:#1b1a1f;position:relative;overflow:hidden}
+/* ---- 状态栏 ---- */
+.wu_status{height:26px;background:#c8b9a6;display:flex;align-items:center;justify-content:space-between;padding:0 14px;color:#111;font-size:13px;font-weight:600;position:relative}
+.wu_status .wu_island{position:absolute;left:50%;top:3px;transform:translateX(-50%);width:120px;height:20px;background:#000;border-radius:12px;color:#fff;display:flex;align-items:center;justify-content:center;gap:6px;font-size:11px;font-weight:600}
+.wu_status .wu_island i{width:9px;height:9px;border:1.5px solid #4dd0e1;border-radius:50%;display:inline-block}
+.wu_status .wu_right{display:flex;align-items:center;gap:3px;font-size:10px}
+.wu_status .wu_batt{width:20px;height:10px;border:1px solid #111;border-radius:2px;position:relative;padding:1px}
+.wu_status .wu_batt::before{content:"";display:block;width:70%;height:100%;background:#111}
+.wu_status .wu_batt::after{content:"";position:absolute;right:-3px;top:2px;width:2px;height:5px;background:#111;border-radius:0 2px 2px 0}
+.wu_status .wu_dot{width:6px;height:6px;border-radius:50%;background:#4caf50}
+/* ---- 顶部导航 ---- */
+.wu_nav{height:44px;background:#c4b5a2;display:flex;align-items:center;gap:0;padding:0 10px;color:#fff}
+.wu_nav .wu_back,.wu_nav .wu_menu,.wu_nav .wu_search{width:26px;height:26px;flex:0 0 26px;display:flex;align-items:center;justify-content:center}
+.wu_nav .wu_back svg,.wu_nav .wu_menu svg,.wu_nav .wu_search svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.wu_nav .wu_tabs{flex:1;display:flex;justify-content:space-around;align-items:center;height:100%}
+.wu_nav .wu_tab{font-size:14px;color:#f0e9df;position:relative;padding:14px 0;line-height:16px}
+.wu_nav .wu_tab.wu_on{color:#fff;font-weight:700}
+.wu_nav .wu_tab.wu_on::after{content:"";position:absolute;left:50%;bottom:2px;transform:translateX(-50%);width:16px;height:2px;background:#fff;border-radius:2px}
+/* ---- HOT PRODUCTS ---- */
+.wu_hot{height:34px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 12px;color:#000}
+.wu_hot h2{font-size:19px;font-weight:800;letter-spacing:.5px}
+.wu_hot svg{width:18px;height:18px;stroke:#333;fill:none;stroke-width:2}
+/* ---- 主图 ---- */
+.wu_main{position:relative;width:100%;line-height:0}
+.wu_main>img{width:100%;display:block}
+.wu_rightbar{position:absolute;right:10px;top:36%;display:flex;flex-direction:column;align-items:center;gap:14px;line-height:1}
+.wu_rbtn{display:flex;flex-direction:column;align-items:center;gap:2px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5);font-size:11px}
+.wu_rbtn svg{width:30px;height:30px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
+.wu_rbtn .wu_av{width:34px;height:34px;border-radius:50%;border:2px solid #fff;background:linear-gradient(135deg,#ffb347,#ff5f6d);display:flex;align-items:center;justify-content:center;font-size:16px;position:relative}
+.wu_rbtn .wu_av::after{content:"+";position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);width:15px;height:15px;border-radius:50%;background:#2563eb;color:#fff;font-size:12px;line-height:15px;text-align:center}
+.wu_tag{position:absolute;left:12px;bottom:10px;display:flex;gap:6px;line-height:1}
+.wu_tag span{background:rgba(0,0,0,.35);color:#fff;font-size:11px;padding:3px 8px;border-radius:4px;backdrop-filter:blur(2px)}
+/* ---- TREND 条 ---- */
+.wu_trend{height:52px;background:linear-gradient(180deg,#d8d3cd,#a8a29b);display:flex;align-items:center;justify-content:space-between;padding:0 12px;position:relative}
+.wu_trend h3{font-size:17px;font-weight:800;font-style:italic;color:#3a3632;letter-spacing:.5px}
+.wu_trend .wu_sub{position:absolute;left:12px;bottom:5px;font-size:11px;color:#f2ece4}
+.wu_trend svg{width:20px;height:20px;stroke:#5a544e;fill:none;stroke-width:1.8}
+/* ---- 商品信息面板 ---- */
+.wu_info{background:#2a282d;padding:10px 12px 12px}
+.wu_info .wu_row1{display:flex;justify-content:space-between;align-items:center}
+.wu_info .wu_shop{font-size:13px;color:#c9c4cb}
+.wu_info .wu_thumb{width:56px;height:56px;border-radius:4px;border:2px solid #ff7a00;overflow:hidden;margin-top:-30px}
+.wu_info .wu_thumb img{width:100%;height:100%;object-fit:cover}
+.wu_ai{margin-top:10px;background:linear-gradient(100deg,#3a2f47,#2b2a30);border-radius:8px;padding:10px 10px 8px}
+.wu_ai .wu_head{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.wu_ai .wu_badge{background:linear-gradient(90deg,#7b5cff,#ff5fa2);color:#fff;font-size:11px;font-weight:700;padding:2px 6px;border-radius:3px}
+.wu_ai .wu_head span{font-size:12px;color:#fff;font-weight:700}
+.wu_ai p{font-size:12px;line-height:1.5;color:#f0ecf2}
+.wu_ai .wu_ret{font-size:11px;color:#c9c4cb;margin-top:6px;display:flex;align-items:center;gap:4px}
+.wu_ai .wu_ret b{color:#7fd0a0;font-weight:400}
+.wu_price{display:flex;align-items:baseline;gap:6px;margin-top:10px}
+.wu_price .wu_yen{color:#ff6a3d;font-size:13px}
+.wu_price .wu_num{color:#ff6a3d;font-size:20px;font-weight:800}
+.wu_price .wu_off{color:#9a949d;font-size:11px}
+.wu_buy{display:flex;gap:8px;margin-top:8px}
+.wu_buy button{flex:1;height:30px;border:0;border-radius:15px;font-size:12px;font-weight:700;color:#fff}
+.wu_buy .wu_add{background:linear-gradient(90deg,#ffb400,#ff8a00)}
+.wu_buy .wu_go{background:linear-gradient(90deg,#ff6a00,#ff3d00)}
+/* ---- 查看详情 ---- */
+.wu_detail{margin:10px;height:44px;background:#eeecea;border-radius:8px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;color:#222;text-decoration:none;font-weight:500}
+.wu_home{margin:0 auto;width:120px;height:4px;background:#fff;border-radius:2px;margin-top:6px;margin-bottom:6px}
+/* ---- 左上角三杠菜单：分类抽屉 ---- */
+.wu_nav .wu_menu{border:0;background:none;padding:0;cursor:pointer}
+.wu_mask{position:fixed;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .25s;z-index:200}
+.wu_mask.wu_show{opacity:1;pointer-events:auto}
+.wu_drawer{position:fixed;top:0;bottom:0;left:max(0px,calc(50% - 207px));width:240px;max-width:72%;background:#fff;color:#333;z-index:201;transform:translateX(-105%);transition:transform .28s ease;padding-top:46px;box-shadow:2px 0 12px rgba(0,0,0,.15)}
+.wu_drawer.wu_show{transform:translateX(0)}
+.wu_drawer h3{font-size:13px;color:#999;font-weight:400;padding:0 18px 12px}
+.wu_drawer a{display:flex;align-items:center;gap:10px;padding:14px 18px;font-size:15px;color:#333;text-decoration:none;border-bottom:1px solid #f2f2f2}
+.wu_drawer a:active{background:#fafafa}
+.wu_drawer .wu_d-icon{width:22px;height:22px;border-radius:50%;background:#ff5000;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;flex:0 0 22px}
+/* toast */.wu_toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%) translateY(10px);background:rgba(0,0,0,.78);color:#fff;font-size:12px;padding:8px 14px;border-radius:16px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:99}
+.wu_toast.wu_show{opacity:1;transform:translateX(-50%) translateY(0)}
+@keyframes wu_breathe{0%,100%{opacity:1}50%{opacity:.45}}
+.wu_rbtn.wu_anim{animation:wu_breathe 1.5s infinite}
+</style>
+</head>
+<body>
+<header class="wu_page-header" style="height:44px;display:flex;align-items:center;justify-content:center;background:#fff;font-weight:bold;">逛逛</header>
+<main class="wu_stage" aria-label="逛逛视频页面">
+  <div class="wu_status">
+    <span>20:52</span>
+    <span class="wu_island"><i></i> 1台</span>
+    <span class="wu_right">5G ▮▮▮ 5G ▮▮ 55% <span class="wu_batt"></span><span class="wu_dot"></span></span>
+  </div>
+  <nav class="wu_nav">
+    <a class="wu_back" href="index.html" aria-label="返回首页"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <button class="wu_menu" type="button" onclick="wu_openMenu()" aria-label="打开分类菜单"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <div class="wu_tabs"><span class="wu_tab">直播</span><span class="wu_tab">短剧</span><span class="wu_tab">FM</span><span class="wu_tab">关注</span><span class="wu_tab wu_on">推荐</span></div>
+    <span class="wu_search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg></span>
+  </nav>
+  <div class="wu_hot"><h2>HOT PRODUCTS</h2><svg viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg></div>
+  <div class="wu_main">
+    <img src="images/video_clean/main.jpg" alt="灵扣条纹毛衣套装商品展示图">
+    <div class="wu_rightbar">
+      <div class="wu_rbtn"><span class="wu_av">潮</span></div>
+      <div class="wu_rbtn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></div>
+      <div class="wu_rbtn wu_anim"><svg viewBox="0 0 24 24"><path d="M7 11V6a1.5 1.5 0 013 0v4M10 10V5a1.5 1.5 0 013 0v5M13 10V6a1.5 1.5 0 013 0v6M16 9a1.5 1.5 0 013 0v5c0 4-3 6-7 6-3 0-5-2-6-4l-2-4a1.5 1.5 0 012.6-1.5L7 13V11"/></svg><span>6</span></div>
+      <div class="wu_rbtn"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 01-8 8H7l-4 3 1-5a8 8 0 1117-6z"/></svg><span>讨论</span></div>
+      <div class="wu_rbtn"><svg viewBox="0 0 24 24"><path d="M4 12v7h16v-7M12 16V3M7 8l5-5 5 5"/></svg></div>
+    </div>
+    <div class="wu_tag"><span>视频</span><span>规格</span></div>
+  </div>
+  <div class="wu_trend">
+    <h3>TREND NEW POWER</h3><span class="wu_sub">灵扣条纹毛衣套装</span>
+    <svg viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+  </div>
+  <div class="wu_info">
+    <div class="wu_row1"><span class="wu_shop">灵扣天猫官方</span><span class="wu_thumb"><img src="images/video_clean/thumb.jpg" alt="商品缩略图"></span></div>
+    <div class="wu_ai">
+      <div class="wu_head"><span class="wu_badge">双12</span><span>AI划重点</span></div>
+      <p>降温天不知道穿啥时，这一套穿上很踏实，不用单独找裤子配</p>
+      <div class="wu_ret"><b>✦</b> 7天无理由退换</div>
+    </div>
+    <div class="wu_price"><span class="wu_yen">¥</span><span class="wu_num">71.9</span><span class="wu_off">已减8元</span></div>
+    <div class="wu_buy"><button class="wu_add" type="button" onclick="wu_toast('已加入购物车')">加购</button><button class="wu_go" type="button" onclick="wu_toast('正在前往购买')">去购买</button></div>
+  </div>
+  <a class="wu_detail" href="detail.html?id=1">查看详情 <span>›</span></a>
+  <div class="wu_home"></div>
+</main>
+<div class="wu_mask" id="wu_menu-mask" onclick="wu_closeMenu()"></div>
+<aside class="wu_drawer" id="wu_menu-drawer" aria-label="商品分类菜单">
+  <h3>商品分类</h3>
+  <a href="list.html?type=women"><span class="wu_d-icon">女</span>女装精选</a>
+  <a href="list.html?type=men"><span class="wu_d-icon">男</span>男装精选</a>
+</aside>
+<div class="wu_toast" id="wu_toast" role="status" aria-live="polite"></div>
+<script>
+function wu_toast(msg){var t=document.getElementById('wu_toast');t.textContent=msg;t.classList.add('wu_show');clearTimeout(window.wu_toastTimer);window.wu_toastTimer=setTimeout(function(){t.classList.remove('wu_show')},1800)}
+function wu_openMenu(){document.getElementById('wu_menu-mask').classList.add('wu_show');document.getElementById('wu_menu-drawer').classList.add('wu_show')}
+function wu_closeMenu(){document.getElementById('wu_menu-mask').classList.remove('wu_show');document.getElementById('wu_menu-drawer').classList.remove('wu_show')}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')wu_closeMenu()});
+</script>
+    <footer class="wu_footer" style="text-align:center;padding:10px;font-size:11px;color:#999;">学号：24001011028　姓名：wuhuan</footer>
+</body>
+</html>

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<!-- 学号：24001011028 姓名：wuhuan 时间：2026-12-06 -->
+<html lang="zh-CN">
+<head>
+<script src="js/main.js" defer></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>学号:24001011028 姓名:wuhuan - 商品详情</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+body { background:#f4f4f4; display:flex; justify-content:center; font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; color:#222; overflow-x:hidden; }
+.wu_app { width:100%; max-width:414px; min-height:100vh; background:#f4f4f4; position:relative; padding-bottom:70px; box-shadow:0 0 20px rgba(0,0,0,.05); }
+
+/* 商品主图（含原图状态栏与悬浮UI） */
+.wu_hero { width:100%; display:block; }
+/* 可点击返回键（叠加在原图返回箭头位置） */
+.wu_back-float { position:absolute; top:54px; left:9px; width:32px; height:32px; background:rgba(0,0,0,.38); border-radius:9px; display:flex; align-items:center; justify-content:center; z-index:30; cursor:pointer; }
+.wu_back-float svg { width:20px; height:20px; stroke:#fff; fill:none; stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; pointer-events:none; }
+
+/* 价格横幅 - 红色款 */
+.wu_promo { padding:10px 12px 12px; color:#fff; position:relative; }
+.wu_promo.wu_red { background:linear-gradient(100deg,#ff2d55 0%,#f0234a 55%,#e01b3c 100%); }
+.wu_promo.wu_orange { background:linear-gradient(100deg,#ff6a1a 0%,#ff5000 55%,#f04000 100%); }
+.wu_promo-top { display:flex; align-items:center; justify-content:space-between; }
+.wu_promo-tag { font-size:15px; font-weight:800; }
+.wu_promo-right { font-size:11px; opacity:.95; }
+.wu_promo-main { display:flex; align-items:baseline; margin-top:6px; }
+.wu_promo-label { font-size:15px; font-weight:600; }
+.wu_promo-now { font-size:15px; color:#fff; font-weight:800; }
+.wu_promo-now b { font-size:30px; }
+.wu_promo-origin { font-size:14px; opacity:.9; margin-left:6px; }
+.wu_promo-sold { margin-left:auto; font-size:12px; opacity:.95; }
+.wu_promo-sub { display:flex; align-items:center; margin-top:8px; }
+.wu_pchip { display:inline-flex; align-items:center; gap:3px; background:rgba(255,255,255,.2); border:1px solid rgba(255,255,255,.5); border-radius:3px; font-size:11px; padding:2px 6px; margin-right:6px; }
+.wu_promo-arrow { margin-left:auto; font-size:18px; opacity:.9; }
+
+/* 券行 */
+.wu_coupon-row { background:#fff; display:flex; align-items:center; gap:6px; padding:9px 12px; font-size:12px; color:#666; }
+.wu_coupon-row .wu_reuse { color:#e11d48; }
+.wu_coupon-row .wu_ctag { background:#fff0f3; color:#ff2d55; font-size:11px; padding:1px 4px; border-radius:2px; }
+.wu_coupon-row .wu_arrow { margin-left:auto; font-size:16px; color:#aaa; }
+
+/* 标题区 */
+.wu_titlebox { background:#fff; padding:11px 12px; display:flex; gap:10px; align-items:flex-start; }
+.wu_titlebox .wu_t { flex:1; font-size:16px; line-height:1.45; font-weight:600; color:#111; }
+.wu_titlebox .wu_title-inner { flex:1; }
+.wu_ship { display:flex; align-items:center; gap:3px; font-size:11px; color:#888; margin-top:6px; }
+.wu_hots { display:flex; flex-wrap:wrap; gap:6px; padding:0 12px 11px; background:#fff; }
+.wu_hot { font-size:11px; color:#a3163c; background:#fff5f8; border:1px solid #ffd9e4; border-radius:3px; padding:2px 7px; }
+.wu_hot.wu_gray { color:#777; background:#fafafa; border-color:#eee; }
+.wu_gift { width:44px; text-align:center; font-size:10px; color:#ff5000; flex-shrink:0; border:1px solid #ffd0b0; border-radius:3px; padding:3px 0; height:fit-content; }
+
+/* 服务行 */
+.wu_service { background:#fff; margin-top:8px; padding:10px 12px; border-top:1px solid #f2f2f2; }
+.wu_service-line { display:flex; align-items:center; gap:6px; font-size:12px; color:#555; margin-bottom:8px; }
+.wu_service-line .wu_deliver { color:#16a34a; font-weight:600; }
+.wu_service-line .wu_arrow { margin-left:auto; color:#aaa; }
+.wu_service-tags { display:flex; gap:10px; font-size:11px; color:#666; flex-wrap:wrap; }
+.wu_service-tags span { display:flex; align-items:center; gap:3px; }
+
+/* 粉色券横幅 */
+.wu_pinkcoupon { background:#fff0f3; margin:8px 0 0; padding:9px 12px; display:flex; align-items:center; font-size:12px; color:#e11d48; }
+.wu_pinkcoupon .wu_pc-x { margin-left:auto; font-size:15px; color:#e11d48; }
+
+/* 通用详情（其他商品） */
+.wu_generic-hero { width:100%; height:340px; object-fit:cover; display:block; background:#fff; }
+.wu_generic-info { background:#fff; padding:16px 14px; }
+.wu_generic-price { font-size:30px; color:#ff5000; font-weight:800; }
+.wu_generic-price small { font-size:16px; }
+.wu_generic-name { font-size:17px; line-height:1.5; margin-top:8px; color:#222; }
+
+/* 底部操作栏 */
+.wu_actionbar { position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:414px; height:62px; background:#fff; display:flex; align-items:center; padding:6px 10px; gap:4px; box-shadow:0 -2px 10px rgba(0,0,0,.06); z-index:100; }
+.wu_act-btn { width:48px; text-align:center; font-size:10px; color:#666; display:flex; flex-direction:column; align-items:center; gap:2px; }
+.wu_act-btn .wu_ic { font-size:20px; line-height:1; }
+.wu_act-btn.wu_fav .wu_ic { color:#e11d48; }
+.wu_buy-cart { flex:1; background:linear-gradient(90deg,#ffb400,#ff9000); color:#fff; border:none; height:44px; border-radius:6px 0 0 6px; font-size:15px; font-weight:800; }
+.wu_buy-now { flex:1; background:linear-gradient(90deg,#ff6a1a,#ff3b30); color:#fff; border:none; height:44px; border-radius:0 6px 6px 0; font-size:15px; font-weight:800; }
+</style>
+</head>
+<body>
+<div class="wu_app">
+<div class="wu_back-float" onclick="wu_goBack()" title="返回"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></div>
+<div id="wu_root"><p style="text-align:center;padding:40px;color:#999;">正在加载商品信息...</p></div>
+<footer class="wu_footer" style="text-align:center;padding:14px;font-size:11px;color:#bbb;">学号：24001011028　姓名：wuhuan</footer>
+</div>
+
+<script>
+(function(){
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const params = new URLSearchParams(location.search);
+const id = params.get('id') || 'cart_p1';
+
+// 这三个商品对应所给三张详情页原图，精确还原
+const detailMap = {
+  cart_p1: {
+    hero:'images/pages/detail_p1.jpg', theme:'red', topTag:'双12·首单礼金', topRight:'新客专享 即时直降',
+    label:'平台加补后', price:'95.18', origin:'113', sold:'已售 800+',
+    chips:[['⚡ 官方立减12%省14元',''],['⚡ 店铺新客减3元','']],
+    reuse:true, couponTag:'满100减12', couponText:'凑单',
+    title:'300斤特大码女装美式豹纹拼接刺绣牛仔裤女新款胖mm显瘦阔腿裤子',
+    hots:[['首单礼金直降3元',''],['复古豹纹风 热度+26%',''],['店铺一年[', 'gray']],
+    pinkCoupon:'您有3张共67元消费券待使用，仅剩1天5小时'
+  },
+  cart_p2: {
+    hero:'images/pages/detail_p2.jpg', theme:'orange', topTag:'双12狂欢节', topRight:'最后2天',
+    label:'店铺优惠后', price:'78.1', origin:'88.8', sold:'已售 100+',
+    chips:[['⚡ 官方立减12%省10.7元','']],
+    reuse:false,
+    title:'复古撞色阔腿牛仔裤女春季新款大码胖mm宽松垂感百搭原牛色直筒裤',
+    hots:[['柔系职场 热度+21%',''],['店铺一年回头客1万','gray'],['100+人感兴趣','gray']],
+    service:true
+  },
+  cart_p3: {
+    hero:'images/pages/detail_p3.jpg', theme:'orange', topTag:'双12狂欢节', topRight:'最后2天',
+    label:'店铺优惠后', price:'104.9', origin:'119.9', sold:'已售 500+',
+    chips:[['⚡ 官方立减12%省15元','']],
+    reuse:false,
+    title:'美式复古深蓝色低腰阔腿牛仔裤女2025新款秋冬宽松显瘦百搭直筒裤',
+    hots:[['桶形裤美学 热度+31%',''],['店铺一年回头客9万','gray'],['近30天2','gray']],
+    service:true
+  }
+};
+
+const cartKey='wu_cart';
+function readCart(){ try{const r=localStorage.getItem(cartKey);return r?JSON.parse(r):[];}catch(e){return [];} }
+
+function actionBar(fav){
+  return `<div class="wu_actionbar">
+    <div class="wu_act-btn"><span class="wu_ic">🏪</span>店铺</div>
+    <div class="wu_act-btn"><span class="wu_ic">💬</span>客服</div>
+    <div class="wu_act-btn wu_fav"><span class="wu_ic">${fav?'❤️':'☆'}</span>${fav?'已收藏':'收藏'}</div>
+    <button class="wu_buy-cart" onclick="wu_addCart()">加入购物车</button>
+    <button class="wu_buy-now" onclick="wu_buy()">领券购买</button>
+  </div>`;
+}
+
+function renderDetail(d){
+  const chips=d.chips.map(c=>`<span class="wu_pchip">${esc(c[0])}</span>`).join('');
+  const reuseRow = d.reuse ? `<div class="wu_coupon-row"><span class="wu_reuse">可再享：</span><span class="wu_ctag">${esc(d.couponTag)}</span><span>${esc(d.couponText)}</span><span class="wu_arrow">›</span></div>` : '';
+  const hots=d.hots.map(h=>`<span class="wu_hot ${h[1]==='gray'?'wu_gray':''}">${esc(h[0])}</span>`).join('');
+  const service = d.service ? `<div class="wu_service">
+      <div class="wu_service-line"><span>🚚</span><span class="wu_deliver">预计12月16日送达</span><span>广东 广州 | 快递: 免运费</span><span class="wu_arrow">›</span></div>
+      <div class="wu_service-tags"><span>☑ 退货宝</span><span>大促价保</span><span>7天无理由退货</span><span>极速退款</span></div>
+    </div>` : '';
+  const pink = d.pinkCoupon ? `<div class="wu_pinkcoupon">🎁 您有3张共67元消费券待使用，仅剩1天5小时<span class="wu_pc-x">✕</span></div>` : '';
+  return `<img class="wu_hero" src="${esc(d.hero)}" alt="">
+    <div class="wu_promo wu_${d.theme}">
+      <div class="wu_promo-top"><span class="wu_promo-tag">${esc(d.topTag)}</span><span class="wu_promo-right">${esc(d.topRight)}</span></div>
+      <div class="wu_promo-main"><span class="wu_promo-label">${esc(d.label)}</span><span class="wu_promo-now">¥<b>${esc(d.price)}</b></span><span class="wu_promo-origin">优惠前¥${esc(d.origin)}</span><span class="wu_promo-sold">${esc(d.sold)}</span></div>
+      <div class="wu_promo-sub">${chips}<span class="wu_promo-arrow">›</span></div>
+    </div>
+    ${reuseRow}
+    <div class="wu_titlebox"><span class="wu_gift">送礼</span><div class="wu_title-inner"><div class="wu_t">${esc(d.title)}</div></div></div>
+    <div class="wu_hots">${hots}</div>
+    ${service}
+    ${pink}
+    ${actionBar(false)}`;
+}
+
+function renderGeneric(p){
+  return `<img class="wu_generic-hero" src="${esc(p.img)}" alt="">
+    <div class="wu_generic-info">
+      <div class="wu_generic-price"><small>¥</small>${Number(p.price).toFixed(2)}</div>
+      <div class="wu_generic-name">双12 狂欢价 · ${esc(p.name)}</div>
+    </div>
+    ${actionBar(false)}`;
+}
+
+function getName(d){ return d.title; }
+function getImg(d){ return d.hero; }
+function getPrice(d){ return Number(d.price)||0; }
+
+// 本地商品兜底表：男装/女装列表页商品（含新还原的商品）
+const catalog = {
+  list_m1:['悟空有货美式复古解构拼接夹克男',119.33,'images/pages/list_m1.jpg'],
+  list_m2:['拉夏贝尔假两件长袖卫衣秋季男士',96.18,'images/pages/list_m2.jpg'],
+  list_m3:['真维斯美式条纹POLO领套头毛衣男',77.6,'images/pages/list_m3.jpg'],
+  list_m4:['美式风半拉链立领卫衣男 宽松百搭',60.3,'images/pages/list_m4.jpg'],
+  list_w1:['美式座山雕大毛领条纹羽绒服女',148.89,'images/pages/list_w1.jpg'],
+  list_w2:['显瘦慵懒风条纹毛衣阔腿裤套装女',106.75,'images/pages/list_w2.jpg'],
+  list_w3:['JEEP粉色座山雕棉服外套女冬季',168,'images/pages/list_w3.jpg'],
+  list_w4:['韩系毛呢棉服女 2026冬季新款',123,'images/pages/list_w4.jpg'],
+  101:["d'zzit地素长袖针织衫冬新款",723,'images/women1.png'],
+  102:['大码胖mm假两件拼接T恤美式复古',39.68,'images/women2.png'],
+  103:['精梳纯棉长袖T恤2XL建议135-155斤',30.95,'images/women3.png'],
+  104:['300斤大码正肩亨利领长袖T恤',35.9,'images/women4.png'],
+  201:['FILA斐乐官方针织休闲运动裤男',393.69,'images/men1.png'],
+  202:['英伦雅痞假两件格纹衬衫男秋季',120.5,'images/men2.png'],
+  203:['WASSUP VALS宽松夹克套装',189.16,'images/men3.png'],
+  204:['美式复古解构拼接夹克3XL',155,'images/men4.png']
+};
+
+const root=document.getElementById('wu_root');
+const d=detailMap[id];
+let current=null;
+if(d){
+  root.innerHTML=renderDetail(d);
+  current={id:id,name:getName(d),price:getPrice(d),img:getImg(d)};
+}else{
+  // 优先购物车数据，其次本地商品表
+  let item=readCart().find(x=>String(x.id)===String(id));
+  if(!item && catalog[id]){ const c=catalog[id]; item={id:id,name:c[0],price:c[1],img:c[2]}; }
+  if(item){ root.innerHTML=renderGeneric(item); current={id:item.id,name:item.name,price:Number(item.price)||0,img:item.img}; }
+  else { root.innerHTML='<p style="text-align:center;padding:40px;color:#999;">商品不存在，请从购物车或首页进入</p>'; }
+}
+window.wu_current=current;
+
+window.wu_goBack=function(){
+  if(document.referrer && document.referrer.indexOf(location.origin)>-1){ history.back(); }
+  else { location.href='cart.html'; }
+};
+window.wu_addCart=function(){
+  if(!current) return;
+  const cart=readCart();
+  const ex=cart.find(x=>String(x.id)===String(current.id));
+  if(ex){ ex.qty=(parseInt(ex.qty,10)||1)+1; }
+  else{ cart.push({id:current.id,name:current.name,price:current.price,img:current.img,qty:1}); }
+  localStorage.setItem(cartKey,JSON.stringify(cart));
+  alert('已成功加入购物车！');
+};
+window.wu_buy=function(){ alert('正在跳转支付页面...（演示功能）'); };
+})();
+</script>
+</body>
+</html>

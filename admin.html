@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<!-- 学号：24001011028 姓名：wuhuan 时间：2026-12-06 -->
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>后台管理</title>
+    <script>
+        // 未登录立即跳回登录页
+        if (!localStorage.getItem('wu_token')) {
+            location.replace('login.html');
+        }
+    </script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background-color: #f0f2f5;
+            font-family: -apple-system, "PingFang SC", "Microsoft Yahei", sans-serif;
+            color: #333;
+        }
+        .wu_admin-container {
+            width: 100%;
+            max-width: 1280px;
+            margin: 0 auto;
+            min-height: 100vh;
+            background-color: #f0f2f5;
+            padding-bottom: 30px;
+        }
+
+        /* ================= 顶部 ================= */
+        .wu_admin-header {
+            background: #fff;
+            padding: 16px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #eee;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .wu_admin-title { font-size: 20px; font-weight: bold; color: #333; }
+        .wu_admin-user { font-size: 13px; color: #999; margin-top: 4px; }
+        .wu_logout-btn {
+            background: #fff;
+            color: #ff5000;
+            border: 1px solid #ff5000;
+            border-radius: 15px;
+            padding: 7px 18px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .wu_logout-btn:hover { background: #fff5f0; }
+
+        /* ================= 标签栏 ================= */
+        .wu_admin-tabs {
+            display: flex;
+            background: #fff;
+            border-bottom: 1px solid #eee;
+            position: sticky;
+            top: 66px;
+            z-index: 99;
+            padding: 0 16px;
+        }
+        .wu_tab-btn {
+            flex: none;
+            background: none;
+            border: none;
+            border-bottom: 2px solid transparent;
+            padding: 13px 28px;
+            font-size: 14px;
+            color: #666;
+            cursor: pointer;
+        }
+        .wu_tab-btn.wu_active {
+            color: #ff5000;
+            font-weight: bold;
+            border-bottom-color: #ff5000;
+        }
+
+        /* ================= 面板 ================= */
+        .wu_panel { padding: 18px 24px; }
+        .wu_panel[hidden] { display: none; }
+
+        /* ================= 仪表盘 ================= */
+        .wu_dash-hero {
+            background: linear-gradient(135deg, #ff7a18 0%, #ff5000 55%, #e53935 100%);
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 10px;
+            color: #fff;
+            box-shadow: 0 6px 18px rgba(255, 80, 0, .25);
+            position: relative;
+            overflow: hidden;
+        }
+        .wu_dash-hero::after {
+            content: '';
+            position: absolute;
+            right: -26px;
+            top: -40px;
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, .09);
+        }
+        .wu_dash-hero-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            position: relative;
+            z-index: 1;
+        }
+        .wu_dash-hello { font-size: 12px; opacity: .85; }
+        .wu_dash-title { font-size: 20px; font-weight: 700; margin-top: 2px; }
+        .wu_live-badge {
+            background: rgba(255, 255, 255, .2);
+            border: 1px solid rgba(255, 255, 255, .45);
+            border-radius: 20px;
+            padding: 4px 9px;
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .wu_live-dot {
+            width: 6px; height: 6px; border-radius: 50%;
+            background: #fff; animation: wu_blink 1.6s ease-in-out infinite;
+        }
+        @keyframes wu_blink { 0%, 100% { opacity: 1 } 50% { opacity: .3 } }
+        .wu_dash-meta { font-size: 11px; opacity: .85; margin-top: 12px; position: relative; z-index: 1; }
+
+        .wu_kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 14px; }
+        .wu_kpi-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, .04);
+            position: relative;
+            overflow: hidden;
+        }
+        .wu_kpi-card::before {
+            content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+            width: 3px; background: var(--kc);
+        }
+        .wu_kpi-icon {
+            width: 38px; height: 38px; border-radius: 10px;
+            background: var(--kb); display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+        }
+        .wu_kpi-icon svg { width: 20px; height: 20px; fill: var(--kc); }
+        .wu_kpi-value { font-size: 24px; font-weight: 700; color: #222; line-height: 1.1; }
+        .wu_kpi-label { font-size: 12px; color: #999; margin-top: 4px; }
+
+        .wu_card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 18px 20px;
+            margin-bottom: 14px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, .04);
+        }
+        .wu_card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+        .wu_card-title { font-size: 15px; font-weight: 700; color: #333; }
+        .wu_card-sub { font-size: 12px; color: #aaa; }
+        .wu_card-sub b { color: #ff5000; }
+
+        .wu_dash-charts { display: grid; grid-template-columns: 340px 1fr 1fr; gap: 14px; align-items: start; }
+        .wu_dash-charts .wu_card { margin-bottom: 14px; }
+
+        .wu_biz-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+        .wu_biz-item { background: #fafafa; border-radius: 8px; padding: 10px 11px; }
+        .wu_biz-item span { font-size: 11px; color: #999; }
+        .wu_biz-item strong { display: block; font-size: 17px; color: #333; margin-top: 3px; }
+        .wu_biz-item.wu_danger strong { color: #ff4d4f; }
+
+        .wu_donut-wrap { position: relative; width: 168px; height: 168px; margin: 0 auto; }
+        .wu_donut-wrap canvas { width: 100%; height: 100%; display: block; }
+        .wu_donut-center {
+            position: absolute; inset: 0; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; pointer-events: none;
+        }
+        .wu_donut-center strong { font-size: 26px; color: #333; line-height: 1; }
+        .wu_donut-center span { font-size: 11px; color: #999; margin-top: 4px; }
+        .wu_legend { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 12px; justify-content: center; }
+        .wu_legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: #666; }
+        .wu_legend-dot { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+
+        .wu_chart-canvas { width: 100%; height: 230px; display: block; }
+
+        .wu_alert-item { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid #f5f5f5; }
+        .wu_alert-item:last-child { border-bottom: none; }
+        .wu_alert-thumb { width: 36px; height: 36px; border-radius: 6px; object-fit: cover; background: #f5f5f5; flex-shrink: 0; }
+        .wu_alert-info { flex: 1; min-width: 0; }
+        .wu_alert-name { font-size: 12px; color: #333; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .wu_alert-bar { height: 4px; background: #f0f0f0; border-radius: 2px; margin-top: 6px; overflow: hidden; }
+        .wu_alert-bar i { display: block; height: 100%; background: linear-gradient(90deg, #ff9f0a, #ff4d4f); border-radius: 2px; }
+        .wu_alert-stock { font-size: 12px; color: #ff4d4f; font-weight: 700; flex-shrink: 0; }
+        .wu_card .wu_empty { text-align: center; color: #999; font-size: 12px; padding: 16px 0; }
+
+        .wu_quick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 4px; max-width: 720px; }
+        .wu_quick-btn {
+            background: #fff; border: none; border-radius: 10px; padding: 12px 2px;
+            text-align: center; box-shadow: 0 2px 8px rgba(0, 0, 0, .04); cursor: pointer;
+        }
+        .wu_quick-btn svg { width: 22px; height: 22px; }
+        .wu_quick-btn span { display: block; font-size: 11px; color: #666; margin-top: 5px; }
+
+        /* 工具栏 */
+        .wu_toolbar {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+        .wu_search {
+            flex: 1;
+            min-width: 0;
+            padding: 8px 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 13px;
+            outline: none;
+        }
+        .wu_search:focus { border-color: #ff5000; }
+        .wu_btn {
+            border: none;
+            border-radius: 6px;
+            padding: 8px 11px;
+            font-size: 12px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .wu_btn-search { background: #ff9000; color: #fff; }
+        .wu_btn-add { background: #ff5000; color: #fff; }
+        .wu_btn-cancel { background: #f0f0f0; color: #666; }
+        .wu_btn-save { background: #ff5000; color: #fff; }
+
+        /* 表格 */
+        .wu_table-wrap {
+            background: #fff;
+            border-radius: 8px;
+            overflow-x: auto;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+        }
+        .wu_table {
+            width: 100%;
+            min-width: 760px;
+            border-collapse: collapse;
+        }
+        .wu_table th, .wu_table td {
+            padding: 12px 14px;
+            font-size: 13px;
+            text-align: left;
+            border-bottom: 1px solid #f2f2f2;
+            vertical-align: middle;
+        }
+        .wu_table th { background: #fafafa; color: #666; font-weight: normal; }
+        .wu_table td.wu_cell-name {
+            max-width: 340px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .wu_table .wu_empty { text-align: center; color: #999; padding: 20px 0; }
+        .wu_mini {
+            border: 1px solid #ff5000;
+            color: #ff5000;
+            background: #fff;
+            border-radius: 3px;
+            padding: 3px 7px;
+            font-size: 11px;
+            cursor: pointer;
+            margin-right: 4px;
+        }
+        .wu_mini-danger { border-color: #ff4d4f; color: #ff4d4f; }
+
+        /* 分页 */
+        .wu_pager {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 2px;
+            font-size: 12px;
+            color: #666;
+        }
+        .wu_page-btn {
+            border: 1px solid #ddd;
+            background: #fff;
+            color: #666;
+            border-radius: 4px;
+            padding: 5px 10px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .wu_page-btn:disabled { color: #ccc; border-color: #eee; cursor: not-allowed; }
+
+        /* ================= 模态层 ================= */
+        .wu_modal-mask {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.45);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+            padding: 20px;
+        }
+        .wu_modal-mask[hidden] { display: none; }
+        @keyframes wu_maskIn { from { opacity: 0 } to { opacity: 1 } }
+        @keyframes wu_modalIn { from { opacity: 0; transform: translateY(14px) scale(.96) } to { opacity: 1; transform: none } }
+        .wu_modal-mask:not([hidden]) { animation: wu_maskIn .22s ease both; }
+        .wu_modal {
+            width: 100%;
+            max-width: 480px;
+            max-height: 84vh;
+            overflow-y: auto;
+            background: #fff;
+            border-radius: 10px;
+            animation: wu_modalIn .28s ease both;
+        }
+        .wu_modal-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 16px;
+            border-bottom: 1px solid #f2f2f2;
+            font-size: 15px;
+            font-weight: bold;
+        }
+        .wu_modal-close {
+            border: none;
+            background: none;
+            font-size: 22px;
+            line-height: 1;
+            color: #999;
+            cursor: pointer;
+        }
+        .wu_modal-body { padding: 14px 16px; }
+        .wu_field { margin-bottom: 12px; }
+        .wu_field label { display: block; font-size: 12px; color: #666; margin-bottom: 5px; }
+        .wu_field input, .wu_field select, .wu_field textarea {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 13px;
+            outline: none;
+            font-family: inherit;
+        }
+        .wu_field input:focus, .wu_field select:focus, .wu_field textarea:focus { border-color: #ff5000; }
+        .wu_field textarea { min-height: 66px; resize: vertical; }
+        .wu_modal-foot {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            padding: 12px 16px;
+            border-top: 1px solid #f2f2f2;
+        }
+        .wu_modal-foot .wu_btn { padding: 8px 18px; font-size: 13px; }
+
+        /* ================= 窄屏适配 ================= */
+        @media (max-width: 900px) {
+            .wu_admin-header { padding: 14px 16px; }
+            .wu_tab-btn { padding: 12px 14px; font-size: 13px; }
+            .wu_panel { padding: 12px; }
+            .wu_kpi-grid { grid-template-columns: 1fr 1fr; }
+            .wu_biz-grid { grid-template-columns: 1fr 1fr; }
+            .wu_dash-charts { grid-template-columns: 1fr; }
+            .wu_quick-grid { max-width: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="wu_admin-container">
+        <header class="wu_admin-header">
+            <div>
+                <div class="wu_admin-title">后台管理</div>
+                <div class="wu_admin-user">当前用户：<span id="wu_admin-user">-</span></div>
+            </div>
+            <button class="wu_logout-btn" onclick="wu_logout()">退出</button>
+        </header>
+
+        <nav class="wu_admin-tabs">
+            <button class="wu_tab-btn wu_active" data-tab="dashboard">仪表盘</button>
+            <button class="wu_tab-btn" data-tab="products">商品管理</button>
+            <button class="wu_tab-btn" data-tab="categories">分类管理</button>
+            <button class="wu_tab-btn" data-tab="users">用户管理</button>
+        </nav>
+
+        <!-- 仪表盘 -->
+        <section class="wu_panel" id="wu_panel-dashboard">
+            <!-- 概览横幅 -->
+            <div class="wu_dash-hero">
+                <div class="wu_dash-hero-top">
+                    <div>
+                        <div class="wu_dash-hello">数据总览 / Dashboard</div>
+                        <div class="wu_dash-title">运营概览</div>
+                    </div>
+                    <div class="wu_live-badge"><i class="wu_live-dot"></i>实时数据</div>
+                </div>
+                <div class="wu_dash-meta">
+                    <span id="wu_dash-date">-</span> ｜ 管理员 <span id="wu_dash-user">-</span>
+                </div>
+            </div>
+
+            <!-- 核心指标 -->
+            <div class="wu_kpi-grid">
+                <div class="wu_kpi-card" style="--kc:#ff5000;--kb:#fff1eb">
+                    <div class="wu_kpi-icon">
+                        <svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4-9-4zm0 0v10l9 4 9-4V7l-9 4-9-4z"/></svg>
+                    </div>
+                    <div><div class="wu_kpi-value" id="wu_stat-products">-</div><div class="wu_kpi-label">商品总数</div></div>
+                </div>
+                <div class="wu_kpi-card" style="--kc:#ff9f0a;--kb:#fff6e5">
+                    <div class="wu_kpi-icon">
+                        <svg viewBox="0 0 24 24"><path d="M10 3H3v7l11 11 7-7L10 3zM7.5 7.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>
+                    </div>
+                    <div><div class="wu_kpi-value" id="wu_stat-categories">-</div><div class="wu_kpi-label">分类总数</div></div>
+                </div>
+                <div class="wu_kpi-card" style="--kc:#2e7d32;--kb:#eaf5ea">
+                    <div class="wu_kpi-icon">
+                        <svg viewBox="0 0 24 24"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4.4 0-8 2.2-8 5v3h16v-3c0-2.8-3.6-5-8-5z"/></svg>
+                    </div>
+                    <div><div class="wu_kpi-value" id="wu_stat-users">-</div><div class="wu_kpi-label">用户总数</div></div>
+                </div>
+                <div class="wu_kpi-card" style="--kc:#1565c0;--kb:#e8f1fb">
+                    <div class="wu_kpi-icon">
+                        <svg viewBox="0 0 24 24"><path d="M4 4h16v12H7l-3 3V4zm2 3v6h12V7H6z"/></svg>
+                    </div>
+                    <div><div class="wu_kpi-value" id="wu_stat-conversations">-</div><div class="wu_kpi-label">会话总数</div></div>
+                </div>
+            </div>
+
+            <!-- 经营指标 -->
+            <div class="wu_card">
+                <div class="wu_card-head">
+                    <span class="wu_card-title">经营指标</span>
+                    <span class="wu_card-sub">由商品数据实时汇总</span>
+                </div>
+                <div class="wu_biz-grid">
+                    <div class="wu_biz-item"><span>库存总量</span><strong id="wu_biz-stock">-</strong></div>
+                    <div class="wu_biz-item wu_danger"><span>低库存商品</span><strong id="wu_biz-low">-</strong></div>
+                    <div class="wu_biz-item"><span>商品总货值</span><strong id="wu_biz-value">-</strong></div>
+                    <div class="wu_biz-item"><span>平均价格</span><strong id="wu_biz-avg">-</strong></div>
+                </div>
+            </div>
+
+            <div class="wu_dash-charts">
+            <!-- 分类占比 -->
+            <div class="wu_card">
+                <div class="wu_card-head">
+                    <span class="wu_card-title">分类商品占比</span>
+                    <span class="wu_card-sub">按商品数量</span>
+                </div>
+                <div class="wu_donut-wrap">
+                    <canvas id="wu_chart-donut"></canvas>
+                    <div class="wu_donut-center">
+                        <strong id="wu_donut-total">0</strong>
+                        <span>件商品</span>
+                    </div>
+                </div>
+                <div class="wu_legend" id="wu_legend"></div>
+            </div>
+
+            <!-- 对话趋势 -->
+            <div class="wu_card">
+                <div class="wu_card-head">
+                    <span class="wu_card-title">近 7 天对话趋势</span>
+                    <span class="wu_card-sub">新增 <b id="wu_trend-total">0</b> 次</span>
+                </div>
+                <canvas id="wu_chart-trend" class="wu_chart-canvas"></canvas>
+            </div>
+
+            <!-- 用户增长 -->
+            <div class="wu_card">
+                <div class="wu_card-head">
+                    <span class="wu_card-title">近 7 天用户增长</span>
+                    <span class="wu_card-sub">注册人数</span>
+                </div>
+                <canvas id="wu_chart-register" class="wu_chart-canvas"></canvas>
+            </div>
+            </div>
+
+            <!-- 库存预警 -->
+            <div class="wu_card">
+                <div class="wu_card-head">
+                    <span class="wu_card-title">库存预警</span>
+                    <span class="wu_card-sub">库存 &lt; 50 件</span>
+                </div>
+                <div id="wu_alert-list"></div>
+            </div>
+
+            <!-- 快捷入口 -->
+            <div class="wu_quick-grid">
+                <button class="wu_quick-btn" onclick="wu_switchTab('products')">
+                    <svg viewBox="0 0 24 24" style="fill:#ff5000"><path d="M3 7l9-4 9 4-9 4-9-4zm0 0v10l9 4 9-4V7l-9 4-9-4z"/></svg>
+                    <span>商品管理</span>
+                </button>
+                <button class="wu_quick-btn" onclick="wu_switchTab('categories')">
+                    <svg viewBox="0 0 24 24" style="fill:#ff9f0a"><path d="M10 3H3v7l11 11 7-7L10 3zM7.5 7.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>
+                    <span>分类管理</span>
+                </button>
+                <button class="wu_quick-btn" onclick="wu_switchTab('users')">
+                    <svg viewBox="0 0 24 24" style="fill:#2e7d32"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4.4 0-8 2.2-8 5v3h16v-3c0-2.8-3.6-5-8-5z"/></svg>
+                    <span>用户管理</span>
+                </button>
+                <button class="wu_quick-btn" onclick="wu_switchTab('dashboard')">
+                    <svg viewBox="0 0 24 24" style="fill:#1565c0"><path d="M4 13h6V3H4v10zm0 8h6v-6H4v6zm10 0h6V11h-6v10zm0-18v6h6V3h-6z"/></svg>
+                    <span>刷新概览</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- 商品管理 -->
+        <section class="wu_panel" id="wu_panel-products" hidden>
+            <div class="wu_toolbar">
+                <input class="wu_search" id="wu_kw-products" data-type="products" placeholder="搜索商品名称/描述">
+                <button class="wu_btn wu_btn-search" onclick="wu_search('products')">搜索</button>
+                <button class="wu_btn wu_btn-add" onclick="wu_openModal('products')">新增</button>
+            </div>
+            <div class="wu_table-wrap"><table class="wu_table" id="wu_table-products"></table></div>
+            <div class="wu_pager" id="wu_pager-products"></div>
+        </section>
+
+        <!-- 分类管理 -->
+        <section class="wu_panel" id="wu_panel-categories" hidden>
+            <div class="wu_toolbar">
+                <input class="wu_search" id="wu_kw-categories" data-type="categories" placeholder="搜索分类名称/标识">
+                <button class="wu_btn wu_btn-search" onclick="wu_search('categories')">搜索</button>
+                <button class="wu_btn wu_btn-add" onclick="wu_openModal('categories')">新增</button>
+            </div>
+            <div class="wu_table-wrap"><table class="wu_table" id="wu_table-categories"></table></div>
+            <div class="wu_pager" id="wu_pager-categories"></div>
+        </section>
+
+        <!-- 用户管理 -->
+        <section class="wu_panel" id="wu_panel-users" hidden>
+            <div class="wu_toolbar">
+                <input class="wu_search" id="wu_kw-users" data-type="users" placeholder="搜索用户名/角色">
+                <button class="wu_btn wu_btn-search" onclick="wu_search('users')">搜索</button>
+                <button class="wu_btn wu_btn-add" onclick="wu_openModal('users')">新增</button>
+            </div>
+            <div class="wu_table-wrap"><table class="wu_table" id="wu_table-users"></table></div>
+            <div class="wu_pager" id="wu_pager-users"></div>
+        </section>
+    </div>
+
+    <!-- 新增 / 编辑模态层 -->
+    <div class="wu_modal-mask" id="wu_modal-mask" hidden>
+        <div class="wu_modal">
+            <div class="wu_modal-head">
+                <span id="wu_modal-title">新增</span>
+                <button class="wu_modal-close" onclick="wu_closeModal()">×</button>
+            </div>
+            <div class="wu_modal-body" id="wu_modal-body"></div>
+            <div class="wu_modal-foot">
+                <button class="wu_btn wu_btn-cancel" onclick="wu_closeModal()">取消</button>
+                <button class="wu_btn wu_btn-save" id="wu_modal-save">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const wu_token = localStorage.getItem('wu_token');
+
+        const wu_state = {
+            tab: 'dashboard',
+            pages: { products: 1, categories: 1, users: 1 },
+            kw: { products: '', categories: '', users: '' },
+            rows: { products: [], categories: [], users: [] },
+            totalPages: { products: 1, categories: 1, users: 1 },
+            modal: null
+        };
+
+        function wu_escape(text) {
+            return String(text === undefined || text === null ? '' : text).replace(/[&<>"']/g, ch => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[ch]));
+        }
+
+        function wu_logout() {
+            localStorage.removeItem('wu_token');
+            localStorage.removeItem('wu_username');
+            location.href = 'login.html';
+        }
+
+        // 统一请求：自动携带 token，401 清空登录态
+        async function wu_api(path, options) {
+            const opts = Object.assign({ method: 'GET' }, options || {});
+            opts.headers = Object.assign({ 'Authorization': 'Bearer ' + wu_token }, opts.headers || {});
+            if (opts.body) opts.headers['Content-Type'] = 'application/json';
+
+            const res = await fetch(path, opts);
+            if (res.status === 401) {
+                wu_logout();
+                throw new Error('登录已过期');
+            }
+            const json = await res.json();
+            if (json.code === 401) {
+                wu_logout();
+                throw new Error(json.msg);
+            }
+            if (res.status === 403 || json.code === 403) {
+                alert(json.msg || '无管理员权限');
+                throw new Error(json.msg || '无管理员权限');
+            }
+            return json;
+        }
+
+        // ================= 标签切换 =================
+        function wu_switchTab(tab) {
+            wu_state.tab = tab;
+            document.querySelectorAll('.wu_tab-btn').forEach(btn => {
+                btn.classList.toggle('wu_active', btn.dataset.tab === tab);
+            });
+            ['dashboard', 'products', 'categories', 'users'].forEach(name => {
+                document.getElementById('wu_panel-' + name).hidden = name !== tab;
+            });
+            if (tab === 'dashboard') {
+                wu_loadOverview();
+            } else {
+                wu_loadList(tab);
+            }
+        }
+
+        // ================= 仪表盘 =================
+        const WU_CHART_COLORS = ['#ff5000', '#ff9f0a', '#2e7d32', '#1565c0', '#6a1b9a', '#00838f'];
+
+        // 统一初始化 canvas（含高清屏适配），返回 { ctx, w, h }
+        function wu_canvasCtx(canvas, cssHeight) {
+            const cssWidth = canvas.clientWidth || 360;
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = Math.round(cssWidth * dpr);
+            canvas.height = Math.round(cssHeight * dpr);
+            canvas.style.height = cssHeight + 'px';
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.clearRect(0, 0, cssWidth, cssHeight);
+            return { ctx: ctx, w: cssWidth, h: cssHeight };
+        }
+
+        function wu_updateDashMeta() {
+            const now = new Date();
+            const week = ['日', '一', '二', '三', '四', '五', '六'][now.getDay()];
+            const date = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0')
+                + '-' + String(now.getDate()).padStart(2, '0') + ' 周' + week;
+            const dateEl = document.getElementById('wu_dash-date');
+            if (dateEl) dateEl.textContent = date;
+            const userEl = document.getElementById('wu_dash-user');
+            if (userEl) userEl.textContent = localStorage.getItem('wu_username') || '管理员';
+        }
+
+        async function wu_loadOverview() {
+            wu_updateDashMeta();
+            let overviewJson, productJson;
+            try {
+                overviewJson = await wu_api('/api/admin/stat/overview');
+                productJson = await wu_api('/api/admin/products?page=1&size=200');
+            } catch (e) {
+                return;
+            }
+            if (overviewJson.code !== 0) return;
+
+            const data = overviewJson.data;
+            const products = (productJson && productJson.code === 0 && productJson.data && productJson.data.list) || [];
+
+            // 四个核心指标
+            document.getElementById('wu_stat-products').textContent = data.productCount;
+            document.getElementById('wu_stat-categories').textContent = data.categoryCount;
+            document.getElementById('wu_stat-users').textContent = data.userCount;
+            document.getElementById('wu_stat-conversations').textContent = data.conversationCount;
+
+            // 经营指标：由真实商品数据汇总
+            const totalStock = products.reduce((s, p) => s + (Number(p.stock) || 0), 0);
+            const totalValue = products.reduce((s, p) => s + (Number(p.price) || 0) * (Number(p.stock) || 0), 0);
+            const avgPrice = products.length
+                ? products.reduce((s, p) => s + (Number(p.price) || 0), 0) / products.length : 0;
+            const lowStock = products.filter(p => (Number(p.stock) || 0) < 50).length;
+            document.getElementById('wu_biz-stock').textContent = totalStock.toLocaleString('zh-CN');
+            document.getElementById('wu_biz-low').textContent = lowStock;
+            document.getElementById('wu_biz-value').textContent = '¥' + Math.round(totalValue).toLocaleString('zh-CN');
+            document.getElementById('wu_biz-avg').textContent = '¥' + avgPrice.toFixed(2);
+
+            const trend = data.conversationTrend || [];
+            document.getElementById('wu_trend-total').textContent = trend.reduce((s, i) => s + (Number(i.count) || 0), 0);
+
+            wu_drawDonut(data.productsByCategory || []);
+            wu_drawAreaTrend(trend);
+            wu_drawRegisterBars(data.recent7Days || []);
+            wu_renderAlerts(products);
+        }
+
+        // 分类商品占比：环形图 + 图例
+        function wu_drawDonut(items) {
+            const canvas = document.getElementById('wu_chart-donut');
+            if (!canvas) return;
+            const c = wu_canvasCtx(canvas, 168);
+            const ctx = c.ctx, cx = c.w / 2, cy = c.h / 2;
+            const outer = Math.min(c.w, c.h) / 2 - 6;
+            const inner = outer * 0.62;
+            const total = items.reduce((s, i) => s + (Number(i.value) || 0), 0);
+            document.getElementById('wu_donut-total').textContent = total;
+
+            if (!total) {
+                ctx.strokeStyle = '#f0f0f0'; ctx.lineWidth = outer - inner;
+                ctx.beginPath(); ctx.arc(cx, cy, (outer + inner) / 2, 0, Math.PI * 2); ctx.stroke();
+            } else {
+                let start = -Math.PI / 2;
+                items.forEach((item, i) => {
+                    const angle = ((Number(item.value) || 0) / total) * Math.PI * 2;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, outer, start, start + angle);
+                    ctx.arc(cx, cy, inner, start + angle, start, true);
+                    ctx.closePath();
+                    ctx.fillStyle = WU_CHART_COLORS[i % WU_CHART_COLORS.length];
+                    ctx.fill();
+                    start += angle;
+                });
+            }
+
+            document.getElementById('wu_legend').innerHTML = items.map((it, i) => {
+                const color = WU_CHART_COLORS[i % WU_CHART_COLORS.length];
+                const pct = total ? Math.round((Number(it.value) || 0) / total * 100) : 0;
+                return '<span class="wu_legend-item"><i class="wu_legend-dot" style="background:' + color + '"></i>'
+                    + wu_escape(it.name) + ' ' + pct + '%</span>';
+            }).join('');
+        }
+
+        // 近 7 天对话趋势：面积折线图
+        function wu_drawAreaTrend(items) {
+            const canvas = document.getElementById('wu_chart-trend');
+            if (!canvas || !items.length) return;
+            const c = wu_canvasCtx(canvas, 190);
+            const ctx = c.ctx;
+            const pad = { top: 20, right: 14, bottom: 28, left: 26 };
+            const cw = c.w - pad.left - pad.right, ch = c.h - pad.top - pad.bottom;
+            const baseY = pad.top + ch;
+            const max = Math.max(1, ...items.map(i => Number(i.count) || 0));
+
+            ctx.strokeStyle = '#f2f2f2'; ctx.lineWidth = 1;
+            for (let i = 0; i <= 3; i++) {
+                const y = pad.top + ch * i / 3;
+                ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(pad.left + cw, y); ctx.stroke();
+            }
+
+            const slot = cw / items.length;
+            const pts = items.map((it, i) => ({
+                x: pad.left + slot * i + slot / 2,
+                y: baseY - ((Number(it.count) || 0) / max) * ch,
+                v: Number(it.count) || 0,
+                label: String(it.date || '').slice(5)
+            }));
+
+            // 渐变面积
+            const grad = ctx.createLinearGradient(0, pad.top, 0, baseY);
+            grad.addColorStop(0, 'rgba(255,80,0,.30)');
+            grad.addColorStop(1, 'rgba(255,80,0,0)');
+            ctx.beginPath();
+            ctx.moveTo(pts[0].x, baseY);
+            pts.forEach(p => ctx.lineTo(p.x, p.y));
+            ctx.lineTo(pts[pts.length - 1].x, baseY);
+            ctx.closePath();
+            ctx.fillStyle = grad; ctx.fill();
+
+            // 折线
+            ctx.beginPath();
+            pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
+            ctx.strokeStyle = '#ff5000'; ctx.lineWidth = 2.5; ctx.lineJoin = 'round'; ctx.stroke();
+
+            // 数据点、数值与日期
+            pts.forEach(p => {
+                ctx.beginPath(); ctx.arc(p.x, p.y, 3.5, 0, Math.PI * 2);
+                ctx.fillStyle = '#fff'; ctx.fill();
+                ctx.strokeStyle = '#ff5000'; ctx.lineWidth = 2; ctx.stroke();
+                ctx.fillStyle = '#333'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(String(p.v), p.x, p.y - 9);
+                ctx.fillStyle = '#999'; ctx.fillText(p.label, p.x, baseY + 17);
+            });
+        }
+
+        // 近 7 天用户增长：圆角渐变柱状图 + 生长动画
+        function wu_drawRegisterBars(items) {
+            const canvas = document.getElementById('wu_chart-register');
+            if (!canvas || !items.length) return;
+            const c = wu_canvasCtx(canvas, 190);
+            const ctx = c.ctx;
+            const pad = { top: 20, right: 14, bottom: 28, left: 26 };
+            const cw = c.w - pad.left - pad.right, ch = c.h - pad.top - pad.bottom;
+            const baseY = pad.top + ch;
+            const max = Math.max(1, ...items.map(i => Number(i.count) || 0));
+            const slot = cw / items.length;
+            const barW = Math.min(26, slot * 0.5);
+
+            let progress = 0, startTime = null;
+            function frame(timestamp) {
+                if (startTime === null) startTime = timestamp;
+                progress = Math.min(1, (timestamp - startTime) / 520);
+                ctx.clearRect(0, 0, c.w, c.h);
+
+                ctx.strokeStyle = '#f2f2f2'; ctx.lineWidth = 1;
+                ctx.beginPath(); ctx.moveTo(pad.left, baseY); ctx.lineTo(pad.left + cw, baseY); ctx.stroke();
+
+                items.forEach((it, i) => {
+                    const value = Number(it.count) || 0;
+                    const h = (value / max) * ch * progress;
+                    const x = pad.left + slot * i + (slot - barW) / 2;
+                    const y = baseY - h;
+                    const r = Math.min(4, barW / 2, h);
+                    const grad = ctx.createLinearGradient(0, y, 0, baseY);
+                    grad.addColorStop(0, '#ff9f0a');
+                    grad.addColorStop(1, '#ff5000');
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.moveTo(x, baseY);
+                    ctx.lineTo(x, y + r);
+                    ctx.quadraticCurveTo(x, y, x + r, y);
+                    ctx.lineTo(x + barW - r, y);
+                    ctx.quadraticCurveTo(x + barW, y, x + barW, y + r);
+                    ctx.lineTo(x + barW, baseY);
+                    ctx.closePath(); ctx.fill();
+
+                    if (h > 2) {
+                        ctx.fillStyle = '#333'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+                        ctx.fillText(String(value), x + barW / 2, y - 6);
+                    }
+                    ctx.fillStyle = '#999'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+                    ctx.fillText(String(it.date || '').slice(5), x + barW / 2, baseY + 17);
+                });
+                if (progress < 1) requestAnimationFrame(frame);
+            }
+            requestAnimationFrame(frame);
+        }
+
+        // 库存预警明细（真实商品数据，按库存升序取前 5）
+        function wu_renderAlerts(products) {
+            const box = document.getElementById('wu_alert-list');
+            if (!box) return;
+            const list = products.filter(p => (Number(p.stock) || 0) < 50)
+                .sort((a, b) => (Number(a.stock) || 0) - (Number(b.stock) || 0)).slice(0, 5);
+            if (!list.length) {
+                box.innerHTML = '<div class="wu_empty">库存充足，暂无预警商品</div>';
+                return;
+            }
+            box.innerHTML = list.map(p => {
+                const stock = Number(p.stock) || 0;
+                const pct = Math.min(100, Math.round(stock / 50 * 100));
+                return '<div class="wu_alert-item">'
+                    + '<img class="wu_alert-thumb" src="' + wu_escape(p.img || '') + '" alt="" onerror="this.style.visibility=\'hidden\'">'
+                    + '<div class="wu_alert-info"><div class="wu_alert-name">' + wu_escape(p.name) + '</div>'
+                    + '<div class="wu_alert-bar"><i style="width:' + pct + '%"></i></div></div>'
+                    + '<span class="wu_alert-stock">' + stock + ' 件</span></div>';
+            }).join('');
+        }
+
+        // ================= 列表数据 =================
+        async function wu_loadList(type) {
+            const page = wu_state.pages[type];
+            const keyword = wu_state.kw[type];
+            const url = '/api/admin/' + type + '?kw=' + encodeURIComponent(keyword) + '&page=' + page + '&size=5';
+
+            let json;
+            try {
+                json = await wu_api(url);
+            } catch (e) {
+                return;
+            }
+            if (json.code !== 0) {
+                alert(json.msg || '加载失败');
+                return;
+            }
+
+            const data = json.data;
+            wu_state.rows[type] = data.list || [];
+
+            if (type === 'products') wu_renderProducts(wu_state.rows[type]);
+            if (type === 'categories') wu_renderCategories(wu_state.rows[type]);
+            if (type === 'users') wu_renderUsers(wu_state.rows[type]);
+            wu_renderPager(type, data);
+        }
+
+        function wu_renderProducts(list) {
+            const table = document.getElementById('wu_table-products');
+            let html = '<thead><tr><th>商品名</th><th>价格</th><th>分类</th><th>库存</th><th>操作</th></tr></thead><tbody>';
+            if (!list.length) {
+                html += '<tr><td colspan="5" class="wu_empty">暂无数据</td></tr>';
+            }
+            list.forEach(item => {
+                html += `<tr>
+                    <td class="wu_cell-name" title="${wu_escape(item.name)}">${wu_escape(item.name)}</td>
+                    <td>¥${(Number(item.price) || 0).toFixed(2)}</td>
+                    <td>${wu_escape(item.category)}</td>
+                    <td>${wu_escape(item.stock)}</td>
+                    <td>
+                        <button class="wu_mini" onclick="wu_openModal('products', ${JSON.stringify(item.id)})">编辑</button>
+                        <button class="wu_mini wu_mini-danger" onclick="wu_deleteOne('products', ${JSON.stringify(item.id)})">删除</button>
+                    </td>
+                </tr>`;
+            });
+            table.innerHTML = html + '</tbody>';
+        }
+
+        function wu_renderCategories(list) {
+            const table = document.getElementById('wu_table-categories');
+            let html = '<thead><tr><th>分类名称</th><th>分类标识</th><th>操作</th></tr></thead><tbody>';
+            if (!list.length) {
+                html += '<tr><td colspan="3" class="wu_empty">暂无数据</td></tr>';
+            }
+            list.forEach(item => {
+                html += `<tr>
+                    <td>${wu_escape(item.name)}</td>
+                    <td>${wu_escape(item.code)}</td>
+                    <td>
+                        <button class="wu_mini" onclick="wu_openModal('categories', ${JSON.stringify(item.id)})">编辑</button>
+                        <button class="wu_mini wu_mini-danger" onclick="wu_deleteOne('categories', ${JSON.stringify(item.id)})">删除</button>
+                    </td>
+                </tr>`;
+            });
+            table.innerHTML = html + '</tbody>';
+        }
+
+        function wu_renderUsers(list) {
+            const table = document.getElementById('wu_table-users');
+            let html = '<thead><tr><th>用户名</th><th>角色</th><th>注册时间</th><th>操作</th></tr></thead><tbody>';
+            if (!list.length) {
+                html += '<tr><td colspan="4" class="wu_empty">暂无数据</td></tr>';
+            }
+            list.forEach(item => {
+                const created = item.createdAt ? String(item.createdAt).slice(0, 10) : '-';
+                html += `<tr>
+                    <td>${wu_escape(item.username)}</td>
+                    <td>${item.role === 'admin' ? '管理员' : '普通用户'}</td>
+                    <td>${wu_escape(created)}</td>
+                    <td>
+                        <button class="wu_mini" onclick="wu_openModal('users', ${JSON.stringify(item.id)})">编辑</button>
+                        <button class="wu_mini wu_mini-danger" onclick="wu_deleteOne('users', ${JSON.stringify(item.id)})">删除</button>
+                    </td>
+                </tr>`;
+            });
+            table.innerHTML = html + '</tbody>';
+        }
+
+        function wu_renderPager(type, data) {
+            const totalPages = Math.max(1, Math.ceil(data.total / data.size));
+            wu_state.totalPages[type] = totalPages;
+            const pager = document.getElementById('wu_pager-' + type);
+            pager.innerHTML = `
+                <button class="wu_page-btn" ${data.page <= 1 ? 'disabled' : ''} onclick="wu_changePage('${type}', -1)">上一页</button>
+                <span>第 ${data.page} 页 / 共 ${totalPages} 页（共 ${data.total} 条）</span>
+                <button class="wu_page-btn" ${data.page >= totalPages ? 'disabled' : ''} onclick="wu_changePage('${type}', 1)">下一页</button>
+            `;
+        }
+
+        function wu_changePage(type, delta) {
+            const next = wu_state.pages[type] + delta;
+            if (next < 1 || next > wu_state.totalPages[type]) return;
+            wu_state.pages[type] = next;
+            wu_loadList(type);
+        }
+
+        function wu_search(type) {
+            const input = document.getElementById('wu_kw-' + type);
+            wu_state.kw[type] = input.value.trim();
+            wu_state.pages[type] = 1;
+            wu_loadList(type);
+        }
+
+        // ================= 新增 / 编辑 =================
+        const wu_typeLabel = { products: '商品', categories: '分类', users: '用户' };
+
+        function wu_openModal(type, id) {
+            const row = id === undefined ? null : (wu_state.rows[type] || []).find(item => String(item.id) === String(id));
+            wu_state.modal = { type: type, id: id === undefined ? null : id };
+
+            document.getElementById('wu_modal-title').textContent = (row ? '编辑' : '新增') + wu_typeLabel[type];
+            const body = document.getElementById('wu_modal-body');
+
+            if (type === 'products') {
+                body.innerHTML = `
+                    <div class="wu_field"><label>商品名称</label><input id="wu_f_name" value="${wu_escape(row ? row.name : '')}"></div>
+                    <div class="wu_field"><label>价格</label><input id="wu_f_price" type="number" step="0.01" min="0" value="${row ? row.price : ''}"></div>
+                    <div class="wu_field"><label>分类</label><input id="wu_f_category" placeholder="如：女装" value="${wu_escape(row ? row.category : '')}"></div>
+                    <div class="wu_field"><label>库存</label><input id="wu_f_stock" type="number" min="0" value="${row ? row.stock : 0}"></div>
+                    <div class="wu_field"><label>图片路径</label><input id="wu_f_img" placeholder="images/goods1.png" value="${wu_escape(row ? row.img : 'images/goods1.png')}"></div>
+                    <div class="wu_field"><label>描述</label><textarea id="wu_f_desc">${wu_escape(row ? row.desc : '')}</textarea></div>
+                `;
+            } else if (type === 'categories') {
+                body.innerHTML = `
+                    <div class="wu_field"><label>分类名称</label><input id="wu_f_name" value="${wu_escape(row ? row.name : '')}"></div>
+                    <div class="wu_field"><label>分类标识</label><input id="wu_f_code" placeholder="如：women" value="${wu_escape(row ? row.code : '')}"></div>
+                `;
+            } else {
+                body.innerHTML = `
+                    <div class="wu_field"><label>用户名</label><input id="wu_f_username" value="${wu_escape(row ? row.username : '')}"></div>
+                    <div class="wu_field"><label>密码</label><input id="wu_f_password" type="password" placeholder="${row ? '留空则不修改密码' : '6~20 个字符'}"></div>
+                    <div class="wu_field"><label>角色</label>
+                        <select id="wu_f_role">
+                            <option value="user" ${row && row.role === 'user' ? 'selected' : ''}>普通用户</option>
+                            <option value="admin" ${row && row.role === 'admin' ? 'selected' : ''}>管理员</option>
+                        </select>
+                    </div>
+                `;
+            }
+
+            document.getElementById('wu_modal-mask').hidden = false;
+            document.getElementById('wu_modal-save').onclick = wu_saveModal;
+        }
+
+        function wu_closeModal() {
+            document.getElementById('wu_modal-mask').hidden = true;
+            wu_state.modal = null;
+        }
+
+        function wu_fieldValue(id) {
+            const el = document.getElementById(id);
+            return el ? el.value : '';
+        }
+
+        async function wu_saveModal() {
+            const modal = wu_state.modal;
+            if (!modal) return;
+
+            const editing = modal.id !== null && modal.id !== undefined;
+            const url = '/api/admin/' + modal.type + (editing ? '/' + encodeURIComponent(modal.id) : '');
+            let body;
+
+            if (modal.type === 'products') {
+                const name = wu_fieldValue('wu_f_name').trim();
+                const price = Number(wu_fieldValue('wu_f_price'));
+                if (!name) return alert('请填写商品名称');
+                if (!Number.isFinite(price) || price < 0) return alert('请填写正确的价格');
+                body = {
+                    name: name,
+                    price: price,
+                    category: wu_fieldValue('wu_f_category').trim(),
+                    stock: Number(wu_fieldValue('wu_f_stock')) || 0,
+                    img: wu_fieldValue('wu_f_img').trim(),
+                    desc: wu_fieldValue('wu_f_desc').trim()
+                };
+            } else if (modal.type === 'categories') {
+                const name = wu_fieldValue('wu_f_name').trim();
+                const code = wu_fieldValue('wu_f_code').trim();
+                if (!name) return alert('请填写分类名称');
+                if (!code) return alert('请填写分类标识');
+                body = { name: name, code: code };
+            } else {
+                const username = wu_fieldValue('wu_f_username').trim();
+                const password = wu_fieldValue('wu_f_password');
+                if (username.length < 3 || username.length > 20) return alert('用户名长度需为 3~20 个字符');
+                if (!editing && (password.length < 6 || password.length > 20)) return alert('密码长度需为 6~20 个字符');
+                if (password && (password.length < 6 || password.length > 20)) return alert('密码长度需为 6~20 个字符');
+                body = { username: username, role: wu_fieldValue('wu_f_role') };
+                if (password) body.password = password;
+            }
+
+            const saveBtn = document.getElementById('wu_modal-save');
+            saveBtn.disabled = true;
+            try {
+                const json = await wu_api(url, {
+                    method: editing ? 'PUT' : 'POST',
+                    body: JSON.stringify(body)
+                });
+                if (json.code !== 0) {
+                    alert(json.msg || '保存失败');
+                    return;
+                }
+                wu_closeModal();
+                wu_loadList(modal.type);
+            } catch (e) {
+                // 401 已在 wu_api 内跳转登录页
+            } finally {
+                saveBtn.disabled = false;
+            }
+        }
+
+        // ================= 删除 =================
+        async function wu_deleteOne(type, id) {
+            if (!confirm('确定删除该条记录吗？')) return;
+            try {
+                const json = await wu_api('/api/admin/' + type + '/' + encodeURIComponent(id), { method: 'DELETE' });
+                if (json.code !== 0) {
+                    alert(json.msg || '删除失败');
+                    return;
+                }
+                // 当前页删空则回退一页
+                if (wu_state.rows[type].length === 1 && wu_state.pages[type] > 1) {
+                    wu_state.pages[type] -= 1;
+                }
+                wu_loadList(type);
+            } catch (e) {
+                // 401 已在 wu_api 内跳转登录页
+            }
+        }
+
+        // ================= 初始化 =================
+        function wu_init() {
+            document.getElementById('wu_admin-user').textContent = localStorage.getItem('wu_username') || '管理员';
+
+            document.querySelectorAll('.wu_tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => wu_switchTab(btn.dataset.tab));
+            });
+
+            document.querySelectorAll('.wu_search').forEach(input => {
+                input.addEventListener('keydown', e => {
+                    if (e.key === 'Enter') wu_search(input.dataset.type);
+                });
+            });
+
+            wu_switchTab('dashboard');
+        }
+
+        if (wu_token) {
+            wu_init();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<!-- 学号：24001011028 姓名：wuhuan 时间：2026-12-06 -->
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学号:24001011028 姓名:wuhuan - 淘宝智能导购客服</title>
+    <link rel="stylesheet" href="css/ai.css">
+</head>
+<body>
+    <div class="wu_ai-app">
+        <!-- 顶部栏 -->
+        <header class="wu_ai-header">
+            <button class="wu_ai-menu-btn" id="wu_menu" title="会话列表">☰</button>
+            <a class="wu_ai-back" href="index.html">← 返回首页</a>
+            <div class="wu_ai-title">
+                小淘 · 智能导购客服
+                <small>LLM 驱动的淘宝店铺 AI 助手</small>
+            </div>
+            <span class="wu_ai-status" id="wu_status">连接中…</span>
+        </header>
+
+        <div class="wu_ai-body">
+            <!-- 会话列表 -->
+            <aside class="wu_ai-sidebar" id="wu_sidebar">
+                <button class="wu_ai-new" id="wu_new">＋ 新建会话</button>
+                <div class="wu_ai-conv-list" id="wu_conv_list"></div>
+            </aside>
+
+            <!-- 聊天区 -->
+            <main class="wu_ai-main">
+                <div class="wu_ai-messages" id="wu_messages"></div>
+
+                <div class="wu_ai-quick" id="wu_quick">
+                    <span class="wu_ai-chip">推荐一条百元以内的连衣裙</span>
+                    <span class="wu_ai-chip">满300减30的券怎么领？</span>
+                    <span class="wu_ai-chip">支持7天无理由退换吗？</span>
+                </div>
+
+                <div class="wu_ai-composer">
+                    <textarea id="wu_input" rows="1" placeholder="问问小淘：商品推荐、尺码、物流、售后…"></textarea>
+                    <button class="wu_ai-stop" id="wu_stop">停止</button>
+                    <button class="wu_ai-send" id="wu_send">发送</button>
+                </div>
+                <div class="wu_ai-tip">Enter 发送 · Shift + Enter 换行 · 请求与响应已输出到浏览器控制台</div>
+            </main>
+        </div>
+    </div>
+
+    <script src="js/ai.js"></script>
+</body>
+</html>

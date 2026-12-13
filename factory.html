@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>淘工厂</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;background:#f4f4f4;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:#222;overflow-x:hidden}
+.wu_stage{width:100%;max-width:414px;min-height:100vh;margin:0 auto;background:#f6f6f6;position:relative;padding-bottom:64px}
+.wu_status{height:26px;background:linear-gradient(90deg,#ff2d55,#ff5a2d);display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-size:13px;font-weight:700;color:#fff}
+.wu_status .wu_right{display:flex;align-items:center;gap:4px;font-size:10px}
+.wu_status .wu_batt{width:20px;height:10px;border:1px solid #fff;border-radius:2px;padding:1px}
+.wu_status .wu_batt::before{content:"";display:block;width:76%;height:100%;background:#fff}
+.wu_head{background:linear-gradient(180deg,#ff2d55 0%,#ff1f47 60%,#ff3b5c 100%);padding:6px 10px 10px;position:relative}
+.wu_nav{display:flex;align-items:center;gap:8px;height:44px;color:#fff}
+.wu_back{width:30px;height:30px;background:rgba(0,0,0,.15);border-radius:8px;display:flex;align-items:center;justify-content:center}
+.wu_back svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.wu_nav h1{font-size:19px;font-weight:900}
+.wu_nav .wu_yan{font-size:16px;opacity:.95}
+.wu_nav .wu_sp{flex:1}
+.wu_caps{display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.3);border-radius:15px;padding:4px 9px;height:28px}
+.wu_caps b{font-size:15px}
+.wu_caps i{width:14px;height:14px;border:2px solid #fff;border-radius:50%}
+.wu_search{display:flex;align-items:center;background:#fff;border-radius:8px;padding:3px 3px 3px 12px;margin-top:4px}
+.wu_search input{flex:1;border:none;outline:none;font-size:14px;color:#222}
+.wu_search .wu_cam{font-size:18px;color:#888;margin-right:8px}
+.wu_search button{border:none;background:linear-gradient(90deg,#ff7a2d,#ff3b30);color:#fff;border-radius:6px;padding:8px 16px;font-size:14px;font-weight:800}
+/* banner */
+.wu_banner{margin:10px;height:56px;border-radius:8px;background:linear-gradient(90deg,#ff5a2d,#ff1744);display:flex;align-items:center;justify-content:space-between;padding:0 10px;color:#fff;position:relative;overflow:hidden}
+.wu_banner::before{content:"🎁";position:absolute;left:-6px;font-size:44px;opacity:.85}
+.wu_banner h2{font-size:26px;font-weight:900;color:#ffe000;text-shadow:1px 1px 0 #c00;margin-left:30px;letter-spacing:1px}
+.wu_banner .wu_qiang{background:#ffe000;color:#e11d48;font-size:15px;font-weight:900;width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center}
+/* 分类图标行 */
+.wu_cats{display:flex;justify-content:space-around;padding:6px 6px 12px;background:#fff;margin:0 10px;border-radius:10px}
+.wu_cat{text-align:center;font-size:13px;color:#333;display:flex;align-items:center;gap:4px}
+.wu_cat .wu_em{font-size:18px}
+.wu_cat.wu_hot{color:#e11d48}
+.wu_cat.wu_hot span{background:#ff2d55;color:#fff;font-size:9px;border-radius:8px;padding:0 4px}
+/* 商品横排 */
+.wu_row{display:flex;gap:6px;padding:0 10px;margin-top:10px}
+.wu_rp{flex:1;background:#fff;border-radius:8px;padding:6px;min-width:0;position:relative;overflow:hidden}
+.wu_rp img{width:100%;height:62px;object-fit:contain;display:block}
+.wu_rp .wu_name{font-size:11px;color:#333;line-height:1.25;height:28px;overflow:hidden;margin-top:4px}
+.wu_rp .wu_p{font-size:16px;color:#e11d48;font-weight:900;margin-top:2px}
+.wu_rp .wu_p small{font-size:10px}
+.wu_rp .wu_off{position:absolute;right:4px;bottom:4px;background:#ff2d55;color:#fff;font-size:9px;border-radius:3px;padding:1px 3px}
+/* 双卡 */
+.wu_duo{display:flex;gap:8px;padding:10px}
+.wu_duo-card{flex:1;background:#fff;border-radius:10px;padding:10px;min-width:0}
+.wu_duo-card h3{font-size:15px;font-weight:900;color:#222;display:flex;align-items:center}
+.wu_duo-card h3 .wu_rule{margin-left:auto;font-size:10px;color:#999;font-weight:400}
+.wu_new-grid{display:flex;gap:6px;margin-top:8px}
+.wu_new-grid img{width:50%;aspect-ratio:1/1;object-fit:contain;border:1px solid #ff6a2b;border-radius:6px;background:#fafafa}
+.wu_rp-grid{display:flex;gap:5px;margin-top:8px}
+.wu_rc{flex:1;border-radius:6px;padding:6px 4px;text-align:center;min-width:0}
+.wu_rc.wu_y{background:linear-gradient(135deg,#ffe9b8,#ffd28a)}
+.wu_rc.wu_r{background:linear-gradient(135deg,#ff6a7a,#ff2d55);color:#fff}
+.wu_rc .wu_v{font-size:20px;font-weight:900;color:#8a4b00;line-height:1}
+.wu_rc.wu_r .wu_v{color:#fff}
+.wu_rc .wu_v small{font-size:11px}
+.wu_rc .wu_c{font-size:9px;margin:2px 0 4px}
+.wu_rc .wu_b{background:#fff;color:#a16207;border-radius:10px;font-size:10px;padding:2px 4px}
+.wu_rc.wu_r .wu_b{background:#fff;color:#e11d48}
+/* tab */
+.wu_tabs{display:flex;gap:18px;padding:6px 10px 10px;background:#fff;overflow-x:auto;scrollbar-width:none}
+.wu_tabs::-webkit-scrollbar{display:none}
+.wu_tabs span{flex:0 0 auto;font-size:15px;color:#555;position:relative;padding-bottom:5px}
+.wu_tabs span.wu_on{color:#e11d48;font-weight:900}
+.wu_tabs span.wu_on::after{content:"";position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:16px;height:3px;border-radius:2px;background:#e11d48}
+/* 列表 */
+.wu_goods{padding:8px 10px;display:flex;flex-direction:column;gap:8px}
+.wu_g{background:#fff;border-radius:10px;padding:10px;display:flex;gap:10px}
+.wu_g>img{width:104px;height:104px;object-fit:contain;border-radius:6px;background:#fafafa;flex:0 0 104px}
+.wu_g .wu_i{flex:1;min-width:0;display:flex;flex-direction:column}
+.wu_g .wu_title{font-size:14px;font-weight:700;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#222}
+.wu_g .wu_title .wu_tag{color:#fff;background:#ff2d55;font-size:10px;border-radius:3px;padding:1px 4px;margin-right:3px;font-weight:400}
+.wu_g .wu_prom{font-size:11px;color:#e11d48;margin-top:4px}
+.wu_g .wu_prom.g{color:#16a34a}
+.wu_g .wu_rev{font-size:11px;color:#888;margin-top:3px}
+.wu_g .wu_row2{margin-top:auto;display:flex;align-items:center;gap:6px}
+.wu_g .wu_coupon{font-size:10px;color:#e11d48;background:#fff0f3;border-radius:3px;padding:1px 4px}
+.wu_g .wu_price{color:#e11d48;font-weight:900;font-size:19px}
+.wu_g .wu_price small{font-size:11px}
+.wu_g .wu_sold{font-size:10px;color:#888;margin-left:auto}
+.wu_g .wu_buy{border:none;background:linear-gradient(90deg,#ff3b5c,#e11d48);color:#fff;border-radius:6px;padding:6px 12px;font-size:14px;font-weight:800}
+/* 底部导航 */
+.wu_tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:414px;height:58px;background:#fff;border-top:1px solid #f0f0f0;display:flex;z-index:20;padding-bottom:6px}
+.wu_tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-decoration:none;color:#666;font-size:10px}
+.wu_tabbar a.wu_on{color:#ff2d55}
+.wu_tabbar .wu_em{font-size:20px;line-height:1}
+</style>
+</head>
+<body>
+<div class="wu_stage">
+  <div class="wu_status"><span>16:37</span><div class="wu_right"><span>5G</span><span>▮▮▮</span><span>84</span><span class="wu_batt"></span></div></div>
+
+  <div class="wu_head">
+    <div class="wu_nav">
+      <div class="wu_back" style="cursor:pointer" onclick="location.href='index.html'"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></div>
+      <h1>淘工厂</h1><span class="wu_yan">严选</span>
+      <span class="wu_sp"></span>
+      <div class="wu_caps"><b>···</b><i></i></div>
+    </div>
+    <div class="wu_search"><input placeholder="自由点" readonly><span class="wu_cam">📷</span><button>搜索</button></div>
+  </div>
+
+  <div class="wu_banner"><h2>双12狂欢!!</h2><span class="wu_qiang">抢</span></div>
+
+  <div class="wu_cats">
+    <div class="wu_cat"><span class="wu_em">🐾</span>猫用品</div>
+    <div class="wu_cat wu_hot"><span class="wu_em">💰</span>十元特卖 <span>109</span></div>
+    <div class="wu_cat"><span class="wu_em">🏷️</span>国货严选</div>
+    <div class="wu_cat"><span class="wu_em">🔥</span>万人团</div>
+  </div>
+
+  <div class="wu_row">
+    <div class="wu_rp"><img src="images/pages/fc_towel.jpg" alt=""><div class="wu_name">纯棉舒适卫生巾</div><div class="wu_p"><small>¥</small>54.61</div></div>
+    <div class="wu_rp"><img src="images/pages/fc_wash.jpg" alt=""><div class="wu_name">洗衣液组合装</div><div class="wu_p"><small>¥</small>95.23</div><span class="wu_off">折后</span></div>
+    <div class="wu_rp"><img src="images/pages/fc_oil.jpg" alt=""><div class="wu_name">薰衣草洗衣液</div><div class="wu_p"><small>¥</small>38.85</div><span class="wu_off">折后</span></div>
+    <div class="wu_rp"><img src="images/pages/fc_mask.jpg" alt=""><div class="wu_name">益生元西梅汁饮品</div><div class="wu_p"><small>¥</small>7.93</div><span class="wu_off">折后</span></div>
+  </div>
+
+  <div class="wu_duo">
+    <div class="wu_duo-card">
+      <h3>新人补贴</h3>
+      <div class="wu_new-grid">
+        <img src="images/pages/fc_new1.jpg" alt="">
+        <img src="images/pages/fc_new2.jpg" alt="">
+      </div>
+    </div>
+    <div class="wu_duo-card">
+      <h3>天天领红包 <span class="wu_rule">规则 〉</span></h3>
+      <div class="wu_rp-grid">
+        <div class="wu_rc wu_y"><div class="wu_v"><small>¥</small>10</div><div class="wu_c">00:00:00</div><div class="wu_b">去使用</div></div>
+        <div class="wu_rc wu_r"><div class="wu_v"><small>¥</small>4.5</div><div class="wu_c">满30可用</div><div class="wu_b">领红包</div></div>
+        <div class="wu_rc wu_r"><div class="wu_v"><small>¥</small>15</div><div class="wu_c">满100可用</div><div class="wu_b">领红包</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wu_tabs"><span class="wu_on">精选推荐</span><span>10元特卖</span><span>家居百货</span><span>食品生鲜</span><span>3C数码</span></div>
+
+  <div class="wu_goods">
+    <div class="wu_g">
+      <img src="images/pages/fc_pepper.jpg" alt="">
+      <div class="wu_i">
+        <div class="wu_title"><span class="wu_tag">秒杀</span>食用无籽花椒粒</div>
+        <div class="wu_prom g">✓ 官方补贴0.55元　退货宝</div>
+        <div class="wu_rev">“周加购数飙升2倍”</div>
+        <div class="wu_row2"><span class="wu_coupon">红包已抵0.92元</span></div>
+        <div class="wu_row2"><span class="wu_price"><small>¥</small>3.44</span><span class="wu_sold">已售7万+件</span><button class="wu_buy">抢 ›</button></div>
+      </div>
+    </div>
+    <div class="wu_g">
+      <img src="images/pages/fc_wetwipe.jpg" alt="">
+      <div class="wu_i">
+        <div class="wu_title"><span class="wu_tag">万人团</span>贝因美原生木浆湿厕纸</div>
+        <div class="wu_prom g">✓ 官方补贴0.47元　退货宝</div>
+        <div class="wu_rev">“100+人评价 体验感满分”</div>
+        <div class="wu_row2"><span class="wu_coupon">红包已抵0.92元</span></div>
+        <div class="wu_row2"><span class="wu_price"><small>¥</small>3.3</span><span class="wu_sold">已售2万+件</span><button class="wu_buy">抢 ›</button></div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="wu_tabbar">
+    <a class="wu_on" href="factory.html"><span class="wu_em">🏠</span>首页</a>
+    <a href="index.html"><span class="wu_em">🧧</span>红包满减</a>
+    <a href="index.html"><span class="wu_em">💰</span>10元特卖</a>
+    <a href="cart.html"><span class="wu_em">🛒</span>购物车</a>
+    <a href="profile.html"><span class="wu_em">😊</span>我的</a>
+  </nav>
+</div>
+</body>
+</html>
