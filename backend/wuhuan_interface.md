@@ -262,7 +262,7 @@ data: {"type":"error","code":5002,"msg":"未配置 LLM_API_KEY，请在 backend/
   "msg": "ok",
   "data": {
     "list": [
-      { "id": 1, "name": "2024新款时尚连衣裙女装夏季", "price": 99, "img": "img/goods1.png", "category": "女装", "stock": 120, "desc": "修身显瘦，通勤约会皆宜，面料舒适透气。" }
+      { "id": 1, "name": "2024新款时尚连衣裙女装夏季", "price": 99, "img": "images/goods1.png", "category": "女装", "stock": 120, "desc": "修身显瘦，通勤约会皆宜，面料舒适透气。" }
     ],
     "total": 4,
     "page": 1,
@@ -281,7 +281,7 @@ data: {"type":"error","code":5002,"msg":"未配置 LLM_API_KEY，请在 backend/
 {
   "code": 0,
   "msg": "ok",
-  "data": { "id": 1, "name": "2024新款时尚连衣裙女装夏季", "price": 99, "img": "img/goods1.png", "category": "女装", "stock": 120, "desc": "修身显瘦，通勤约会皆宜，面料舒适透气。" }
+  "data": { "id": 1, "name": "2024新款时尚连衣裙女装夏季", "price": 99, "img": "images/goods1.png", "category": "女装", "stock": 120, "desc": "修身显瘦，通勤约会皆宜，面料舒适透气。" }
 }
 ```
 
@@ -303,7 +303,7 @@ data: {"type":"error","code":5002,"msg":"未配置 LLM_API_KEY，请在 backend/
   "msg": "ok",
   "data": {
     "list": [
-      { "id": 2, "name": "无线蓝牙耳机入耳式降噪", "price": 199, "img": "img/goods2.png", "category": "数码", "stock": 80, "desc": "主动降噪，续航24小时，佩戴舒适。" }
+      { "id": 2, "name": "无线蓝牙耳机入耳式降噪", "price": 199, "img": "images/goods2.png", "category": "数码", "stock": 80, "desc": "主动降噪，续航24小时，佩戴舒适。" }
     ],
     "total": 1,
     "page": 1,
@@ -344,7 +344,7 @@ Authorization: Bearer <token>
   "msg": "ok",
   "data": {
     "list": [
-      { "id": 1, "name": "2024新款时尚连衣裙女装夏季", "price": 99, "img": "img/goods1.png", "category": "女装", "stock": 120, "desc": "修身显瘦，通勤约会皆宜，面料舒适透气。" }
+      { "id": 1, "name": "2024新款时尚连衣裙女装夏季", "price": 99, "img": "images/goods1.png", "category": "女装", "stock": 120, "desc": "修身显瘦，通勤约会皆宜，面料舒适透气。" }
     ],
     "total": 4,
     "page": 1,
@@ -360,7 +360,7 @@ Authorization: Bearer <token>
 请求体：
 
 ```json
-{ "name": "春季薄款风衣", "price": 299, "img": "img/goods1.png", "category": "女装", "stock": 50, "desc": "轻薄防风，百搭通勤。" }
+{ "name": "春季薄款风衣", "price": 299, "img": "images/goods1.png", "category": "女装", "stock": 50, "desc": "轻薄防风，百搭通勤。" }
 ```
 
 成功响应返回新增后的商品对象（含自增 `id` 与 `createdAt`）。

@@ -1,6 +1,6 @@
 [
-    { "id": 1, "name": "2024新款时尚连衣裙女装夏季", "price": 99.00, "img": "img/goods1.png" },
-    { "id": 2, "name": "无线蓝牙耳机入耳式降噪", "price": 199.00, "img": "img/goods2.png" },
-    { "id": 3, "name": "北欧简约实木书桌电脑桌", "price": 399.00, "img": "img/goods3.png" },
-    { "id": 4, "name": "保湿补水面膜男女通用10片装", "price": 59.90, "img": "img/goods4.png" }
+    { "id": 1, "name": "2024新款时尚连衣裙女装夏季", "price": 99.00, "img": "images/goods1.png" },
+    { "id": 2, "name": "无线蓝牙耳机入耳式降噪", "price": 199.00, "img": "images/goods2.png" },
+    { "id": 3, "name": "北欧简约实木书桌电脑桌", "price": 399.00, "img": "images/goods3.png" },
+    { "id": 4, "name": "保湿补水面膜男女通用10片装", "price": 59.90, "img": "images/goods4.png" }
 ]

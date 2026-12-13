@@ -98,7 +98,7 @@ GROUP BY model;
 | id | INT UNSIGNED | 主键，自增 |
 | name | VARCHAR(100) | 商品名称 |
 | price | DECIMAL(10,2) | 价格（元） |
-| img | VARCHAR(200) | 图片相对路径（如 `img/goods1.png`） |
+| img | VARCHAR(200) | 图片相对路径（如 `images/goods1.png`） |
 | category | VARCHAR(50) | 分类名称（如 `女装`） |
 | stock | INT | 库存数量 |
 | description | VARCHAR(500) | 商品描述 |

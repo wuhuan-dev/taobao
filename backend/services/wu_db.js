@@ -180,10 +180,10 @@ function wu_doSearchPage(listFn, options) {
 
 // ================= 初始数据 =================
 const WU_PRODUCT_SEED = [
-  { id: 1, name: '2024新款时尚连衣裙女装夏季', price: 99.00, img: 'img/goods1.png', category: '女装', stock: 120, desc: '修身显瘦，通勤约会皆宜，面料舒适透气。' },
-  { id: 2, name: '无线蓝牙耳机入耳式降噪', price: 199.00, img: 'img/goods2.png', category: '数码', stock: 80, desc: '主动降噪，续航24小时，佩戴舒适。' },
-  { id: 3, name: '北欧简约实木书桌电脑桌', price: 399.00, img: 'img/goods3.png', category: '家居', stock: 35, desc: '实木材质，稳固耐用，简约北欧风。' },
-  { id: 4, name: '保湿补水面膜男女通用10片装', price: 59.90, img: 'img/goods4.png', category: '美妆', stock: 200, desc: '深层补水，温和不刺激，10片装。' }
+  { id: 1, name: '2024新款时尚连衣裙女装夏季', price: 99.00, img: 'images/goods1.png', category: '女装', stock: 120, desc: '修身显瘦，通勤约会皆宜，面料舒适透气。' },
+  { id: 2, name: '无线蓝牙耳机入耳式降噪', price: 199.00, img: 'images/goods2.png', category: '数码', stock: 80, desc: '主动降噪，续航24小时，佩戴舒适。' },
+  { id: 3, name: '北欧简约实木书桌电脑桌', price: 399.00, img: 'images/goods3.png', category: '家居', stock: 35, desc: '实木材质，稳固耐用，简约北欧风。' },
+  { id: 4, name: '保湿补水面膜男女通用10片装', price: 59.90, img: 'images/goods4.png', category: '美妆', stock: 200, desc: '深层补水，温和不刺激，10片装。' }
 ];
 
 const WU_CATEGORY_SEED = [

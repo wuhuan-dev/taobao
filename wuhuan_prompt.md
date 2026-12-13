@@ -39,6 +39,13 @@
 | 2026-12-07 15:00 | 报告里面的 AI 工具使用截图，我在哪里看——说明 2.2.7 两张图为 report_assets/terminal-prompt.png（后端打印的发送给大模型的提示词）与 console-chat.png（浏览器 Console 请求响应日志），并给出重新截取方法；同时指出系统提示词中商品清单与数据库不同步的问题。 | DeepSeek-V4.1-Flash |
 | 2026-12-07 16:00 | 帮我把这个项目提交到 git 上——按用户明确要求执行提交与推送：新增 list.html、Postman 集合、仪表盘图表，修复各页页脚错位，提交号 91ed54c 推送到 Gitee main。 | DeepSeek-V4.1-Flash |
 | 2026-12-07 16:40 | 报告里面的 2.1 页面截图与说明，实现截图要有实现说明，帮我补充——在 2.1.1~2.1.5 每张实现图下方插入"实现说明"段落，内容对照实际代码，字符格式复制模板原有说明段，不改字体与已有信息，28 张图保持完整并另存回桌面 .doc。 | DeepSeek-V4.1-Flash |
+| 2026-12-10 16:48 | 在当前项目根目录的 AGENTS.md，修改以下规则：项目结构与技术栈（前端 frontend 原生三件套、css/js/fonts/images 子目录；后端 Node.js + Express、RESTful+MVC、/api/ 前缀、端口固定 8028；express.static 托管；cors 开放跨域；npm 镜像与安装；MySQL 凭据只写 backend/.env 并加入 .gitignore；每表至少 8 条测试数据）、命名与注释（wu_ 前缀；文件头注释块）、记录文件（wuhuan_prompt.md、backend/wu_interface.md、backend/wu_database.md 追加写入；统一 JSON 响应）、前端约定（日志输出到控制台；新页面在 index.html 加入口，detail 页除外）。 | DeepSeek-V4.1-Flash |
+| 2026-12-10 16:57 | 在当前项目根目录创建 AGENTS.md，写入规则：项目结构与技术栈（frontend 原生 HTML/CSS/JS、禁止第三方库与 CDN、建 css/js/fonts/images 子目录；backend Node.js + Express、RESTful+MVC、/api/ 前缀、端口固定 8028；express.static 托管；cors 开放跨域；npm 国内镜像与安装；MySQL 凭据只写 backend/.env 并加入 .gitignore；每表至少 8 条测试数据）。 | DeepSeek-V4.1-Flash |
+| 2026-12-10 17:04 | 这个项目的根目录你都帮我整理好了吗——盘点根目录后按 AGENTS.md 完整重构 frontend：新建 css/js/fonts/images 子目录，迁移 style.css/ai.css 到 css、main.js/ai.js/wu_auth_ui.js 到 js、img 重命名为 images、删除与 images 重复的 icon_znzmsy6nnk9；同步修改 11 个 HTML、data.json、backend 种子数据/admin 默认值/SQL 导出/SQLite 现有 8 条商品记录及 README 的路径引用；.gitignore 增加 .idea/；关闭后端状态下验证 8028 页面与静态资源 200、接口 502。 | DeepSeek-V4.1-Flash |
+| 2026-12-10 17:13 | 开启服务器——确认 8028 静态代理在运行后，以 PORT=8029、PUBLIC_URL=http://localhost:8028 启动后端接口服务，验证 /api/health 返回 code=0、女装列表 total=5、首页/AI/列表/后台页面均 200。 | DeepSeek-V4.1-Flash |
+| 2026-12-10 17:16 | 为什么这个左上角是 8029，我要 8028——把后端窗口标题由 backend-8029 改为 backend-8028，重启后端窗口并验证 8028 接口正常。 | DeepSeek-V4.1-Flash |
+| 2026-12-13 16:43 | 为什么我打开还是没有内容，我要的是正常看到内容啊——浏览器报 ERR_CONNECTION_REFUSED，定位为电脑重启后 8028 静态服务与 8029 后端进程均已退出；重新启动两个服务并验证首页 200、女装接口 total=5、CSS/JS/图片与 AI 页均正常。 | DeepSeek-V4.1-Flash |
+| 2026-12-13 16:49 | 我现在要的是停止后端服务，一点开地址就要看到页面，要正常看到，别人点击我的地址链接也可以看到——停止 8029 后端，确认 8028 页面仍可访问；将 frontend 静态页面部署为公网站点 https://37ph2il3pwoxmpm3aig.traesite.cn（所有人可见），验证首页、CSS、图片、列表页均 200。 | DeepSeek-V4.1-Flash |
 
 ## 关键提示词优化记录
 

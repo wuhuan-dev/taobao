@@ -62,9 +62,11 @@ app.use((err, req, res, next) => {
 });
 
 app.listen(PORT, () => {
+  // PUBLIC_URL 用于分离部署时对外展示的访问地址（如静态服务器 8028 + 接口 8029）
+  const PUBLIC_URL = process.env.PUBLIC_URL || `http://localhost:${PORT}`;
   console.log('==============================================');
-  console.log(`淘宝智能导购客服已启动： http://localhost:${PORT}/`);
-  console.log(`AI 聊天页面：        http://localhost:${PORT}/ai.html`);
+  console.log(`淘宝智能导购客服已启动： ${PUBLIC_URL}/`);
+  console.log(`AI 聊天页面：        ${PUBLIC_URL}/ai.html`);
   console.log(`大模型：${process.env.LLM_MODEL || '(未配置)'}`);
   console.log(`API Key：${process.env.LLM_API_KEY ? '已配置' : '未配置（请在 backend/.env 中填写 LLM_API_KEY）'}`);
   console.log('==============================================');

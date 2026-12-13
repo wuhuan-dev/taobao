@@ -12,5 +12,6 @@ Thumbs.db
 .trae-html-share-packages/
 .screenshots/
 .codebuddy/
+.idea/
 report_assets/
 *.docx

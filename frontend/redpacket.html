@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>红包签到·领现金</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;background:#f4f4f4;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:#222;overflow-x:hidden}
+.wu_stage{width:100%;max-width:414px;min-height:100vh;margin:0 auto;background:#f6f6f6;position:relative;padding-bottom:20px}
+.wu_status{height:26px;background:#ff5a2d;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-size:13px;font-weight:700;color:#fff}
+.wu_status .wu_right{display:flex;align-items:center;gap:4px;font-size:10px}
+.wu_status .wu_batt{width:20px;height:10px;border:1px solid #fff;border-radius:2px;padding:1px}
+.wu_status .wu_batt::before{content:"";display:block;width:76%;height:100%;background:#fff}
+/* 头部 */
+.wu_head{background:linear-gradient(180deg,#ff6a2b 0%,#ff4d1c 60%,#ff6a2b 100%);padding:6px 12px 30px;color:#fff;position:relative}
+.wu_nav{display:flex;align-items:center;gap:10px;height:44px}
+.wu_back{width:30px;height:30px;background:rgba(0,0,0,.15);border-radius:8px;display:flex;align-items:center;justify-content:center}
+.wu_back svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.wu_nav .wu_title{font-size:18px;font-weight:800;color:#fff}
+.wu_nav .wu_sp{flex:1}
+.wu_rule{background:rgba(0,0,0,.15);border-radius:12px;font-size:12px;padding:4px 10px;color:#fff}
+.wu_caps{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.35);border-radius:16px;padding:4px 10px;height:30px}
+.wu_caps b{font-size:16px}
+.wu_caps i{width:16px;height:16px;border:2px solid #fff;border-radius:50%}
+/* 金额区 */
+.wu_amount{display:flex;gap:10px;margin-top:12px;align-items:stretch}
+.wu_amt-left{flex:1;min-width:0}
+.wu_amt-left .wu_tip{font-size:12px;opacity:.95}
+.wu_amt-left .wu_tip b{font-weight:700}
+.wu_amt-left .wu_num{font-size:52px;font-weight:900;line-height:1.1;margin-top:2px}
+.wu_amt-left .wu_num small{font-size:18px;font-weight:700}
+.wu_progress{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:11px}
+.wu_progress .wu_bar{width:150px;height:12px;background:rgba(0,0,0,.22);border-radius:6px;overflow:hidden;position:relative}
+.wu_progress .wu_bar i{display:block;height:100%;width:30.4%;background:linear-gradient(90deg,#ffd400,#ffb200);border-radius:6px}
+.wu_progress b{color:#ffe000;font-size:12px}
+.wu_amt-right{width:150px;flex:0 0 150px;background:#fff;border-radius:10px 10px 0 0;position:relative;padding:10px 6px 6px;text-align:center;color:#16a34a;box-shadow:0 -2px 10px rgba(0,0,0,.08);align-self:flex-end;height:104px}
+.wu_amt-right .wu_big{font-size:34px;font-weight:900;line-height:1}
+.wu_amt-right .wu_big small{font-size:14px}
+.wu_amt-right .wu_sub{font-size:11px;margin-top:2px}
+.wu_amt-right .wu_go{font-size:11px;color:#888;margin-top:6px}
+.wu_amt-right .wu_alipay{position:absolute;bottom:-1px;left:50%;transform:translateX(-50%);width:24px;height:24px;background:#1677ff;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900}
+/* 白色卡片通用 */
+.wu_card{background:#fff;border-radius:12px;margin:10px 10px 0;padding:12px;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.wu_card-head{display:flex;align-items:center;gap:6px}
+.wu_card-head h3{font-size:15px;font-weight:800;color:#222}
+.wu_card-head .wu_small{font-size:10px;color:#999}
+.wu_card-head .wu_remind{margin-left:auto;font-size:11px;color:#666;display:flex;align-items:center;gap:3px}
+.wu_card-head .wu_remind::before{content:"🔔";font-size:12px}
+/* 签到日历 */
+.wu_sign-grid{display:flex;gap:5px;margin-top:10px}
+.wu_sign-cell{flex:1;background:#f7f7f7;border-radius:8px;padding:8px 2px;text-align:center;min-width:0}
+.wu_sign-cell.wu_today{background:#fff7e6}
+.wu_sign-cell.wu_extra{background:#eefaf0;border:1px solid #22c55e}
+.wu_gold{width:32px;height:22px;margin:0 auto 4px;position:relative}
+.wu_gold::before{content:"";position:absolute;left:50%;top:2px;transform:translateX(-50%);width:26px;height:15px;background:linear-gradient(180deg,#ffe27a,#f5b400);border-radius:50% 50% 45% 45%;box-shadow:0 2px 0 #d99a00}
+.wu_gold::after{content:"";position:absolute;left:50%;top:-1px;transform:translateX(-50%);width:16px;height:10px;background:#ffd257;border-radius:50%}
+.wu_sign-cell .wu_l1{font-size:12px;font-weight:800;color:#e11d48}
+.wu_sign-cell .wu_l2{font-size:10px;color:#888;white-space:nowrap}
+.wu_sign-cell.wu_extra .wu_l1{color:#16a34a}
+.wu_sign-cell.wu_extra .wu_l2{color:#16a34a}
+.wu_sign-actions{display:flex;gap:6px;margin-top:10px;align-items:center}
+.wu_earn{position:relative;width:78px;flex:0 0 78px;background:linear-gradient(135deg,#ffd257,#f5a400);border-radius:8px;padding:8px 2px;text-align:center;color:#8a4b00;font-size:12px;font-weight:800}
+.wu_earn .wu_gold{margin-bottom:2px}
+.wu_earn .wu_plus{position:absolute;top:-10px;right:-6px;background:#ff2d2d;color:#fff;font-size:10px;padding:1px 5px;border-radius:8px}
+.wu_sign-btn{flex:1;background:linear-gradient(90deg,#ff2d2d,#e60012);color:#fff;border:none;border-radius:8px;padding:14px 0;font-size:19px;font-weight:900;letter-spacing:2px}
+.wu_click{position:relative;width:78px;flex:0 0 78px;background:linear-gradient(135deg,#ffe9a8,#ffcf5a);border-radius:8px;padding:8px 2px;text-align:center;color:#8a4b00;font-size:12px;font-weight:800}
+.wu_click .wu_plus{position:absolute;top:-10px;right:-6px;background:#ff2d2d;color:#fff;font-size:10px;padding:1px 5px;border-radius:8px}
+/* 连续打卡 */
+.wu_streak{display:flex;align-items:center;gap:10px}
+.wu_streak .wu_badge{width:54px;height:44px;background:linear-gradient(135deg,#22c55e,#16a34a);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;flex:0 0 54px}
+.wu_streak .wu_badge b{font-size:20px;line-height:1}
+.wu_streak .wu_badge small{font-size:9px}
+.wu_streak .wu_txt{flex:1;min-width:0}
+.wu_streak .wu_txt h4{font-size:14px;font-weight:800;color:#222}
+.wu_streak .wu_txt p{font-size:11px;color:#e11d48;margin-top:3px}
+.wu_streak .wu_go{background:#ff2d2d;color:#fff;border:none;border-radius:16px;padding:8px 12px;font-size:13px;font-weight:700}
+/* 功能图标行 */
+.wu_funcs{display:flex;gap:4px;padding:14px 8px 10px;overflow-x:auto;scrollbar-width:none;background:#fff;margin-top:10px;border-radius:12px}
+.wu_funcs::-webkit-scrollbar{display:none}
+.wu_func{flex:0 0 62px;text-align:center;position:relative}
+.wu_func .wu_ic{width:40px;height:40px;border-radius:10px;margin:0 auto 4px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;color:#fff}
+.wu_func .wu_lb{font-size:11px;color:#333}
+.wu_func .wu_tag{position:absolute;top:-4px;right:2px;background:#ff2d2d;color:#fff;font-size:9px;padding:0 4px;border-radius:6px}
+/* 搜索 */
+.wu_search{display:flex;align-items:center;gap:6px;background:#fff;border:2px solid #ff5a2d;border-radius:20px;padding:3px 3px 3px 12px;margin:10px}
+.wu_search .wu_svg{width:18px;height:18px;border:2px solid #ff5a2d;border-radius:50%;position:relative}
+.wu_search .wu_svg::after{content:"";position:absolute;right:-5px;bottom:-3px;width:8px;height:2px;background:#ff5a2d;transform:rotate(45deg)}
+.wu_search input{flex:1;border:none;outline:none;font-size:13px;color:#333;background:transparent}
+.wu_search .wu_tag{font-size:10px;color:#e11d48;background:#fff0f3;border-radius:3px;padding:1px 4px}
+.wu_search button{border:none;background:linear-gradient(90deg,#ff7a2d,#ff4d1c);color:#fff;border-radius:16px;padding:8px 18px;font-size:14px;font-weight:800}
+/* 商品 */
+.wu_products{display:flex;gap:8px;padding:0 10px}
+.wu_prod{flex:1;background:#fff;border-radius:10px;overflow:hidden;min-width:0;position:relative}
+.wu_prod>img{width:100%;display:block;aspect-ratio:1/1;object-fit:cover}
+.wu_prod .wu_badge{position:absolute;top:6px;left:6px;background:#ff2d2d;color:#fff;font-size:10px;font-weight:800;padding:1px 5px;border-radius:3px}
+.wu_prod .wu_title{font-size:13px;line-height:1.3;padding:6px 8px 2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#222}
+.wu_prod .wu_p{color:#e11d48;font-weight:900;font-size:16px;padding:2px 8px}
+.wu_prod .wu_p small{font-size:11px}
+.wu_prod .wu_extra{font-size:10px;color:#888;padding:0 8px 8px}
+</style>
+</head>
+<body>
+<div class="wu_stage">
+  <div class="wu_status"><span>16:36</span><div class="wu_right"><span>5G</span><span>▮▮▮</span><span>84</span><span class="wu_batt"></span></div></div>
+
+  <div class="wu_head">
+    <div class="wu_nav">
+      <div class="wu_back" style="cursor:pointer" onclick="location.href='index.html'"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></div>
+      <span class="wu_title">红包签到·领现金</span>
+      <span class="wu_sp"></span>
+      <span class="wu_rule">规则</span>
+      <div class="wu_caps"><b>···</b><i></i></div>
+    </div>
+    <div class="wu_amount">
+      <div class="wu_amt-left">
+        <div class="wu_tip">再攒 <b>🟡69546</b> 提现</div>
+        <div class="wu_num"><small>¥</small>3.04</div>
+        <div class="wu_progress"><div class="wu_bar"><i></i></div><b>30.4%</b></div>
+      </div>
+      <div class="wu_amt-right">
+        <div class="wu_big"><small>¥</small>10</div>
+        <div class="wu_sub">攒满提现 ›</div>
+        <div class="wu_go">支</div>
+        <div class="wu_alipay">支</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wu_card">
+    <div class="wu_card-head">
+      <h3>累计签到奖励</h3><span class="wu_small">(1/28)</span>
+      <span class="wu_small">1*红提现30元，推荐您参与</span>
+      <span class="wu_remind">开启提醒</span>
+    </div>
+    <div class="wu_sign-grid">
+      <div class="wu_sign-cell wu_today"><div class="wu_gold"></div><div class="wu_l1">115</div><div class="wu_l2">今日奖励</div></div>
+      <div class="wu_sign-cell"><div class="wu_gold"></div><div class="wu_l1">领现金</div><div class="wu_l2">明日奖励</div></div>
+      <div class="wu_sign-cell"><div class="wu_gold"></div><div class="wu_l1">领现金</div><div class="wu_l2">第3天</div></div>
+      <div class="wu_sign-cell"><div class="wu_gold"></div><div class="wu_l1">领现金</div><div class="wu_l2">第4天</div></div>
+      <div class="wu_sign-cell wu_extra"><div class="wu_l1" style="margin-top:5px">额外提现</div><div class="wu_l2">累签28日可得</div></div>
+    </div>
+    <div class="wu_sign-actions">
+      <div class="wu_earn"><span class="wu_plus">+23654</span><div class="wu_gold"></div>赚元宝</div>
+      <button class="wu_sign-btn">立即签到</button>
+      <div class="wu_click"><span class="wu_plus">+115</span><div class="wu_gold"></div>点击领取</div>
+    </div>
+  </div>
+
+  <div class="wu_card">
+    <div class="wu_streak">
+      <div class="wu_badge"><b>66</b><small>元</small></div>
+      <div class="wu_txt"><h4>连续打卡免费领奖</h4><p>🔥 3497056 人已领到</p></div>
+      <button class="wu_go">去参与</button>
+    </div>
+  </div>
+
+  <div class="wu_funcs">
+    <div class="wu_func"><div class="wu_ic" style="background:#ff3b30">¥</div><div class="wu_lb">天天提现</div></div>
+    <div class="wu_func"><div class="wu_ic" style="background:#ff2d55">¥</div><div class="wu_lb">养红包</div></div>
+    <div class="wu_func"><div class="wu_ic" style="background:#e11d48">50</div><div class="wu_lb">返现金</div></div>
+    <div class="wu_func"><div class="wu_ic" style="background:#f43f5e">40</div><div class="wu_lb">折扣红包</div></div>
+    <div class="wu_func"><span class="wu_tag">+38</span><div class="wu_ic" style="background:#a855f7">🎮</div><div class="wu_lb">点击领取</div></div>
+    <div class="wu_func"><div class="wu_ic" style="background:#f59e0b">📖</div><div class="wu_lb">看书</div></div>
+  </div>
+
+  <div class="wu_search">
+    <span class="wu_svg"></span>
+    <input placeholder="女士上衣" readonly>
+    <span class="wu_tag">红包可用</span>
+    <button>搜索</button>
+  </div>
+
+  <div class="wu_products">
+    <div class="wu_prod">
+      <img src="images/pages/rp_pepper2.jpg" alt="">
+      <div class="wu_badge">双12</div>
+      <div class="wu_title">江津青花椒特麻青麻 满90减5.2元</div>
+      <div class="wu_p"><small>¥</small>6.8</div>
+      <div class="wu_extra">热卖2000+件</div>
+    </div>
+    <div class="wu_prod">
+      <img src="images/pages/rp_cream2.jpg" alt="">
+      <div class="wu_badge">双12</div>
+      <div class="wu_title">roopy润培护手霜 8H长效保湿</div>
+      <div class="wu_p"><small>¥</small>14.4</div>
+      <div class="wu_extra">红包省0.82元 包邮</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -68,7 +68,7 @@ router.post('/products', (req, res) => {
   const product = wu_productStore.create({
     name: name,
     price: Math.round(price * 100) / 100,
-    img: String(body.img || 'img/goods1.png').trim(),
+    img: String(body.img || 'images/goods1.png').trim(),
     category: String(body.category || '未分类').trim(),
     stock: Math.max(0, wu_toInt(body.stock, 0)),
     desc: String(body.desc || '').trim()

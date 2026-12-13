@@ -9,7 +9,7 @@
 
 本项目在原有淘宝仿制静态页面的基础上，增加了基于大语言模型的**智能导购客服“小淘”**。系统采用前后端分离架构：
 
-- 前端：原生 HTML/CSS/JavaScript，共 10 个前台页面（首页、分类、详情、购物车、登录、注册、个人中心、设置、消息、AI 导购）和 1 个后台管理页；
+- 前端：原生 HTML/CSS/JavaScript，共 11 个前台页面（首页、分类、女装/男装列表、详情、购物车、登录、注册、个人中心、设置、消息、AI 导购）和 1 个后台管理页；
 - 中间层：Node.js + Express，负责保管 API Key、转发大模型请求、跨域处理、统一响应与日志；
 - 模型服务：硅基流动 SiliconFlow，默认模型 `deepseek-ai/DeepSeek-V4-Flash`；
 - 数据层：路径 A 真实数据库，使用 Node.js 内置 `node:sqlite` 存储商品 / 分类 / 用户（`wu_product` / `wu_category` / `wu_user`），AI 会话仍使用 JSON 文件持久化；首次运行自动从 JSON 迁移历史数据，并生成 `backend/database_export.sql` 数据库导出文件。另提供 MySQL 8.0 建表脚本 `backend/schema.sql` 供迁移参考。
@@ -19,11 +19,13 @@
 ```
 ├─ frontend/                 前端页面（Express 静态托管）
 │  ├─ index.html             淘宝首页（底部导航含 AI 导购入口）
-│  ├─ ai.html / ai.js / ai.css   AI 智能导购客服
-│  ├─ category.html / detail.html / cart.html
+│  ├─ ai.html / category.html / list.html / detail.html / cart.html
 │  ├─ login.html / register.html / profile.html / settings.html
-│  ├─ about.html / admin.html
-│  ├─ main.js / wu_auth_ui.js / data.json / style.css / img/
+│  ├─ about.html / admin.html / data.json
+│  ├─ css/                   style.css / ai.css
+│  ├─ js/                    main.js / ai.js / wu_auth_ui.js
+│  ├─ fonts/                 iconfont 图标（预留）
+│  └─ images/                图片与 SVG 图标
 ├─ backend/                  后端中间层
 │  ├─ server.js              入口（跨域、日志、静态托管、路由）
 │  ├─ routes/                ai.js / user.js / products.js / admin.js
