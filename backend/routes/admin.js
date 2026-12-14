@@ -106,6 +106,51 @@ router.delete('/products/:id', (req, res) => {
   ok(res, { id: req.params.id }, '删除成功');
 });
 
+// ================= 商品预设（名称/价格等一键选择） =================
+
+// 读取 backend/data/wu_product_seed.json，作为后台新增商品的候选清单
+router.get('/product-presets', (req, res) => {
+  const seedFile = path.join(__dirname, '..', 'data', 'wu_product_seed.json');
+  let list = [];
+  try {
+    const parsed = JSON.parse(fs.readFileSync(seedFile, 'utf8'));
+    if (Array.isArray(parsed)) {
+      list = parsed.map(p => ({
+        name: p.name,
+        price: p.price,
+        originPrice: p.originPrice || '',
+        category: p.category || '',
+        stock: p.stock || 0,
+        img: p.img || '',
+        desc: p.desc || ''
+      }));
+    }
+  } catch (e) {
+    console.warn('[admin] 商品预设读取失败：' + e.message);
+  }
+  ok(res, { total: list.length, list: list });
+});
+
+// ================= 图片素材 =================
+
+// 扫描 frontend/images，返回全部可选图片路径（供后台新增/编辑商品时下拉选择）
+router.get('/images', (req, res) => {
+  const root = path.join(__dirname, '..', '..', 'frontend', 'images');
+  const list = [];
+  (function walk(dir) {
+    let entries = [];
+    try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { return; }
+    entries.sort((a, b) => a.name.localeCompare(b.name)).forEach(ent => {
+      const full = path.join(dir, ent.name);
+      if (ent.isDirectory()) return walk(full);
+      if (/\.(png|jpe?g|gif|webp|svg)$/i.test(ent.name)) {
+        list.push('images/' + path.relative(root, full).split(path.sep).join('/'));
+      }
+    });
+  })(root);
+  ok(res, { total: list.length, list: list });
+});
+
 // ================= 分类管理 =================
 
 router.get('/categories', (req, res) => {

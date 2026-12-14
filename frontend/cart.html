@@ -5,6 +5,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>学号:24001011028 姓名:wuhuan - 购物车</title>
+<script>
+    // 购物车属于个人信息数据，未登录先跳登录页
+    if (!localStorage.getItem('wu_token')) {
+        location.replace('login.html?from=cart.html');
+    }
+</script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         body { background:#f4f4f4; display:flex; justify-content:center; font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; color:#222; overflow-x:hidden; }

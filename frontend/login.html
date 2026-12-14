@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>登录 - 淘宝</title>
+    <script src="js/wu_config.js"></script>
     <link rel="stylesheet" href="css/style.css">
     <style>
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -187,7 +188,7 @@
     // 图形验证码：加载 / 点击刷新
     let wuCaptchaId = '';
     function wu_loadCaptcha() {
-        fetch('/api/user/captcha')
+        fetch((window.WU_API_BASE || '') + '/api/user/captcha')
             .then(res => res.json())
             .then(json => {
                 if (json.code === 0 && json.data) {
@@ -257,7 +258,7 @@
         }
         errorMsg.style.display = 'none';
 
-        fetch('/api/user/login', {
+        fetch((window.WU_API_BASE || '') + '/api/user/login', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ username: user, password: pass, captchaId: wuCaptchaId, captcha: captcha })
@@ -268,7 +269,10 @@
                 localStorage.setItem('wu_token', json.data.token);
                 localStorage.setItem('wu_username', json.data.user.username);
                 alert('登录成功！');
-                window.location.href = user === 'admin' ? 'admin.html' : 'index.html';
+                // 若从购物车/个人中心跳来，登录后回到原页面
+                const from = new URLSearchParams(location.search).get('from');
+                const safeFrom = from && /^[a-zA-Z0-9_\-]+\.html$/.test(from) ? from : '';
+                window.location.href = safeFrom || (user === 'admin' ? 'admin.html' : 'index.html');
             } else {
                 errorMsg.textContent = json.msg || '登录失败';
                 errorMsg.style.display = 'block';

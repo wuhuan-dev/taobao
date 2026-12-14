@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>注册 - 淘宝</title>
+    <script src="js/wu_config.js"></script>
     <link rel="stylesheet" href="css/style.css">
     <style>
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -178,7 +179,7 @@
     // 图形验证码：加载 / 点击刷新
     let wuCaptchaId = '';
     function wu_loadCaptcha() {
-        fetch('/api/user/captcha')
+        fetch((window.WU_API_BASE || '') + '/api/user/captcha')
             .then(res => res.json())
             .then(json => {
                 if (json.code === 0 && json.data) {
@@ -253,7 +254,7 @@
         wuSubmitBtn.disabled = true;
         wuSubmitBtn.textContent = '注册中...';
 
-        fetch('/api/user/register', {
+        fetch((window.WU_API_BASE || '') + '/api/user/register', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ username: username, password: password, captchaId: wuCaptchaId, captcha: captcha })

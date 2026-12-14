@@ -142,7 +142,21 @@ mysql -u root -p < backend/schema.sql
 | 用途 | 地址 | 说明 |
 | --- | --- | --- |
 | GitHub Pages | <https://wuhuan-dev.github.io/taobao/> | 由 `gh-pages` 分支发布，公网可直接访问，纯静态 |
+| 云端后端（Node.js） | <https://37pj3al4sgkwhk21cvh.traesite.cn> | FunctionWeb 部署，提供 `/api` 接口，同时托管同一套前端页面 |
+| API 健康检查 | <https://37pj3al4sgkwhk21cvh.traesite.cn/api/health> | 返回 `{ "code": 0 }` 说明后端在线 |
 | 静态预览（备用） | <https://37ph2il3pwoxmpm3aig.traesite.cn> | 托管于公网 CDN，内容与 `gh-pages` 一致 |
+
+**接口地址配置**：统一在 `frontend/js/wu_config.js` 中维护。
+
+- 本地访问（`localhost` / `127.0.0.1`）：自动使用同源接口，即 `http://localhost:8028/api/...`
+- 线上访问（GitHub Pages 等）：自动使用 `WU_CLOUD_API_BASE` 配置的云端后端地址
+
+```js
+// frontend/js/wu_config.js
+var WU_CLOUD_API_BASE = 'https://37pj3al4sgkwhk21cvh.traesite.cn';
+```
+
+> 云端后端使用 Node.js 20 运行，`node:sqlite` 不可用时自动降级为 JSON 存储；云平台文件系统为临时目录，重启或重新部署后数据会重置为种子数据。AI 对话需要 `LLM_API_KEY`，云端当前未注入密钥，因此在线版 AI 对话不可用，本机 `npm start` 后可用。
 
 本地运行（页面 + 接口 + AI 对话全部可用）：
 

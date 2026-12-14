@@ -498,3 +498,51 @@ Authorization: Bearer <token>
   }
 }
 ```
+
+## 2026-12-13 前端接入说明（商品数据统一走接口）
+
+| 项目 | 内容 |
+| --- | --- |
+| 接口路径 | GET /api/products/list、GET /api/products/detail |
+| HTTP 方法 | GET |
+| 请求参数 | list：category=女装/男装、page=1、size=50；detail：id=301 |
+| 变更说明 | 列表页 list.html、详情页 detail.html、首页瀑布流 index.html 的商品数据改为从接口获取；接口在原有字段基础上返回展示字段：code、originPrice、tags、sold、pt、hot、shop、tm、d12、sort |
+| 接口地址 | 前端统一使用相对路径 /api/...，并支持 window.WU_API_BASE 覆盖，未写死 localhost |
+| 修改时间 | 2026-12-13 |
+
+响应示例（list）：
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "list": [
+      { "id": 301, "code": "list_w1", "name": "美式座山雕大毛领条纹羽绒服女", "price": 148.89, "originPrice": 189, "img": "images/pages/list_w1.jpg", "category": "女装", "stock": 60, "sold": "2000+人付款", "pt": "补贴价", "tm": true, "d12": true, "hot": "暖乎乎穿搭 热度+25%", "shop": "10年老店 咖加旗舰店 进店", "tags": [["限时","red"],["补贴8元","red"]], "sort": 1 }
+    ],
+    "total": 17, "page": 1, "size": 50
+  }
+}
+```
+
+## 2026-12-14 新增接口：后台图片素材列表
+
+| 项目 | 内容 |
+| --- | --- |
+| 接口路径 | `/api/admin/images` |
+| HTTP 方法 | GET |
+| 请求参数 | 无（需请求头 `Authorization: Bearer <token>`，且当前用户 `role=admin`） |
+| 响应格式 | `{ "code": 0, "msg": "ok", "data": { "total": 118, "list": ["images/ai.svg", "images/goods1.png", "..."] } }` |
+| 说明 | 递归扫描 `frontend/images` 目录，返回全部可选图片的相对路径，供后台新增/编辑商品时下拉选择；未登录返回 401，非管理员返回 403 |
+| 修改时间 | 2026-12-14 17:05 |
+
+## 2026-12-14 新增接口：商品预设清单（名称/价格一键选择）
+
+| 项目 | 内容 |
+| --- | --- |
+| 接口路径 | `/api/admin/product-presets` |
+| HTTP 方法 | GET |
+| 请求参数 | 无（需请求头 `Authorization: Bearer <token>`，且 `role=admin`） |
+| 响应格式 | `{ "code": 0, "msg": "ok", "data": { "total": 20, "list": [ { "name": "美式座山雕大毛领条纹羽绒服女", "price": 148.89, "originPrice": 189, "category": "女装", "stock": 60, "img": "images/pages/list_w1.jpg", "desc": "..." } ] } }` |
+| 说明 | 读取 `backend/data/wu_product_seed.json`，供后台新增商品时下拉选择；选中后前端自动填价格、分类、库存、图片、描述 |
+| 修改时间 | 2026-12-14 17:35 |

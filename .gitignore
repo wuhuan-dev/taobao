@@ -15,3 +15,6 @@ Thumbs.db
 .idea/
 report_assets/
 *.docx
+
+# 数据库备份文件
+backend/data/*.bak-*

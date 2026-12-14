@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>后台管理</title>
+    <script src="js/wu_config.js"></script>
     <script>
         // 未登录立即跳回登录页
         if (!localStorage.getItem('wu_token')) {
@@ -140,6 +141,12 @@
             box-shadow: 0 2px 8px rgba(0, 0, 0, .04);
             position: relative;
             overflow: hidden;
+            cursor: pointer;
+            transition: transform .18s ease, box-shadow .18s ease;
+        }
+        .wu_kpi-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, .1);
         }
         .wu_kpi-card::before {
             content: ''; position: absolute; left: 0; top: 0; bottom: 0;
@@ -184,12 +191,14 @@
         .wu_donut-center strong { font-size: 26px; color: #333; line-height: 1; }
         .wu_donut-center span { font-size: 11px; color: #999; margin-top: 4px; }
         .wu_legend { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 12px; justify-content: center; }
-        .wu_legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: #666; }
+        .wu_legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: #666; cursor: pointer; padding: 2px 4px; border-radius: 4px; }
+        .wu_legend-item:hover { background: #fafafa; color: #ff5000; }
         .wu_legend-dot { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
 
         .wu_chart-canvas { width: 100%; height: 230px; display: block; }
 
-        .wu_alert-item { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid #f5f5f5; }
+        .wu_alert-item { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid #f5f5f5; cursor: pointer; }
+        .wu_alert-item:hover { background: #fafafa; }
         .wu_alert-item:last-child { border-bottom: none; }
         .wu_alert-thumb { width: 36px; height: 36px; border-radius: 6px; object-fit: cover; background: #f5f5f5; flex-shrink: 0; }
         .wu_alert-info { flex: 1; min-width: 0; }
@@ -350,6 +359,16 @@
         }
         .wu_field input:focus, .wu_field select:focus, .wu_field textarea:focus { border-color: #ff5000; }
         .wu_field textarea { min-height: 66px; resize: vertical; }
+        .wu_img-preview {
+            margin-top: 8px;
+            width: 96px;
+            height: 96px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1px solid #eee;
+            background: #fafafa;
+            display: none;
+        }
         .wu_modal-foot {
             display: flex;
             justify-content: flex-end;
@@ -407,25 +426,25 @@
 
             <!-- 核心指标 -->
             <div class="wu_kpi-grid">
-                <div class="wu_kpi-card" style="--kc:#ff5000;--kb:#fff1eb">
+                <div class="wu_kpi-card" style="--kc:#ff5000;--kb:#fff1eb" title="查看商品管理" onclick="wu_switchTab('products')">
                     <div class="wu_kpi-icon">
                         <svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4-9-4zm0 0v10l9 4 9-4V7l-9 4-9-4z"/></svg>
                     </div>
                     <div><div class="wu_kpi-value" id="wu_stat-products">-</div><div class="wu_kpi-label">商品总数</div></div>
                 </div>
-                <div class="wu_kpi-card" style="--kc:#ff9f0a;--kb:#fff6e5">
+                <div class="wu_kpi-card" style="--kc:#ff9f0a;--kb:#fff6e5" title="查看分类管理" onclick="wu_switchTab('categories')">
                     <div class="wu_kpi-icon">
                         <svg viewBox="0 0 24 24"><path d="M10 3H3v7l11 11 7-7L10 3zM7.5 7.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>
                     </div>
                     <div><div class="wu_kpi-value" id="wu_stat-categories">-</div><div class="wu_kpi-label">分类总数</div></div>
                 </div>
-                <div class="wu_kpi-card" style="--kc:#2e7d32;--kb:#eaf5ea">
+                <div class="wu_kpi-card" style="--kc:#2e7d32;--kb:#eaf5ea" title="查看用户管理" onclick="wu_switchTab('users')">
                     <div class="wu_kpi-icon">
                         <svg viewBox="0 0 24 24"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4.4 0-8 2.2-8 5v3h16v-3c0-2.8-3.6-5-8-5z"/></svg>
                     </div>
                     <div><div class="wu_kpi-value" id="wu_stat-users">-</div><div class="wu_kpi-label">用户总数</div></div>
                 </div>
-                <div class="wu_kpi-card" style="--kc:#1565c0;--kb:#e8f1fb">
+                <div class="wu_kpi-card" style="--kc:#1565c0;--kb:#e8f1fb" title="打开 AI 导购页" onclick="window.open('ai.html','_blank')">
                     <div class="wu_kpi-icon">
                         <svg viewBox="0 0 24 24"><path d="M4 4h16v12H7l-3 3V4zm2 3v6h12V7H6z"/></svg>
                     </div>
@@ -586,13 +605,14 @@
             location.href = 'login.html';
         }
 
-        // 统一请求：自动携带 token，401 清空登录态
+        // 统一请求：自动拼接接口地址、携带 token，401 清空登录态
         async function wu_api(path, options) {
             const opts = Object.assign({ method: 'GET' }, options || {});
             opts.headers = Object.assign({ 'Authorization': 'Bearer ' + wu_token }, opts.headers || {});
             if (opts.body) opts.headers['Content-Type'] = 'application/json';
 
-            const res = await fetch(path, opts);
+            const fullUrl = (window.WU_API_BASE || '') + path;
+            const res = await fetch(fullUrl, opts);
             if (res.status === 401) {
                 wu_logout();
                 throw new Error('登录已过期');
@@ -623,6 +643,16 @@
             } else {
                 wu_loadList(tab);
             }
+        }
+
+        // 跳到商品管理并按关键字筛选（供仪表盘卡片、图例、库存预警点击使用）
+        function wu_jumpToProducts(keyword) {
+            const kw = keyword || '';
+            wu_state.kw.products = kw;
+            wu_state.pages.products = 1;
+            const input = document.getElementById('wu_kw-products');
+            if (input) input.value = kw;
+            wu_switchTab('products');
         }
 
         // ================= 仪表盘 =================
@@ -723,9 +753,15 @@
             document.getElementById('wu_legend').innerHTML = items.map((it, i) => {
                 const color = WU_CHART_COLORS[i % WU_CHART_COLORS.length];
                 const pct = total ? Math.round((Number(it.value) || 0) / total * 100) : 0;
-                return '<span class="wu_legend-item"><i class="wu_legend-dot" style="background:' + color + '"></i>'
+                return '<span class="wu_legend-item" data-category="' + wu_escape(it.name) + '" title="查看该分类商品">'
+                    + '<i class="wu_legend-dot" style="background:' + color + '"></i>'
                     + wu_escape(it.name) + ' ' + pct + '%</span>';
             }).join('');
+
+            // 点击图例：跳到商品管理并按该分类筛选
+            document.querySelectorAll('#wu_legend .wu_legend-item').forEach(el => {
+                el.onclick = () => wu_jumpToProducts(el.dataset.category);
+            });
         }
 
         // 近 7 天对话趋势：面积折线图
@@ -846,19 +882,24 @@
             box.innerHTML = list.map(p => {
                 const stock = Number(p.stock) || 0;
                 const pct = Math.min(100, Math.round(stock / 50 * 100));
-                return '<div class="wu_alert-item">'
+                return '<div class="wu_alert-item" data-name="' + wu_escape(p.name) + '" title="查看该商品">'
                     + '<img class="wu_alert-thumb" src="' + wu_escape(p.img || '') + '" alt="" onerror="this.style.visibility=\'hidden\'">'
                     + '<div class="wu_alert-info"><div class="wu_alert-name">' + wu_escape(p.name) + '</div>'
                     + '<div class="wu_alert-bar"><i style="width:' + pct + '%"></i></div></div>'
                     + '<span class="wu_alert-stock">' + stock + ' 件</span></div>';
             }).join('');
+
+            // 点击预警行：跳到商品管理并搜索该商品
+            box.querySelectorAll('.wu_alert-item').forEach(el => {
+                el.onclick = () => wu_jumpToProducts(el.dataset.name);
+            });
         }
 
         // ================= 列表数据 =================
         async function wu_loadList(type) {
             const page = wu_state.pages[type];
             const keyword = wu_state.kw[type];
-            const url = '/api/admin/' + type + '?kw=' + encodeURIComponent(keyword) + '&page=' + page + '&size=5';
+            const url = (window.WU_API_BASE || '') + '/api/admin/' + type + '?kw=' + encodeURIComponent(keyword) + '&page=' + page + '&size=5';
 
             let json;
             try {
@@ -978,13 +1019,25 @@
 
             if (type === 'products') {
                 body.innerHTML = `
-                    <div class="wu_field"><label>商品名称</label><input id="wu_f_name" value="${wu_escape(row ? row.name : '')}"></div>
+                    <div class="wu_field"><label>商品名称（可从清单选择，也可直接输入）</label>
+                        <select id="wu_f_name_preset"></select>
+                        <input id="wu_f_name" style="margin-top:6px" placeholder="选择清单后自动填入，也可手动输入" value="${wu_escape(row ? row.name : '')}">
+                    </div>
                     <div class="wu_field"><label>价格</label><input id="wu_f_price" type="number" step="0.01" min="0" value="${row ? row.price : ''}"></div>
-                    <div class="wu_field"><label>分类</label><input id="wu_f_category" placeholder="如：女装" value="${wu_escape(row ? row.category : '')}"></div>
+                    <div class="wu_field"><label>分类</label>
+                        <select id="wu_f_category"></select>
+                    </div>
                     <div class="wu_field"><label>库存</label><input id="wu_f_stock" type="number" min="0" value="${row ? row.stock : 0}"></div>
-                    <div class="wu_field"><label>图片路径</label><input id="wu_f_img" placeholder="images/goods1.png" value="${wu_escape(row ? row.img : 'images/goods1.png')}"></div>
+                    <div class="wu_field"><label>图片路径（可下拉选择）</label>
+                        <select id="wu_f_img"></select>
+                        <img id="wu_f_img-preview" class="wu_img-preview" alt="图片预览">
+                    </div>
                     <div class="wu_field"><label>描述</label><textarea id="wu_f_desc">${wu_escape(row ? row.desc : '')}</textarea></div>
                 `;
+                // 分类、图片都从后端动态拉取，避免手写路径出错
+                wu_fillProductPresets();
+                wu_fillCategoryOptions(row ? row.category : '');
+                wu_fillImageOptions(row ? row.img : 'images/goods1.png');
             } else if (type === 'categories') {
                 body.innerHTML = `
                     <div class="wu_field"><label>分类名称</label><input id="wu_f_name" value="${wu_escape(row ? row.name : '')}"></div>
@@ -1017,12 +1070,117 @@
             return el ? el.value : '';
         }
 
+        // 商品预设清单：选中后自动带出价格、分类、库存、图片、描述
+        let wu_presets = [];
+        async function wu_fillProductPresets() {
+            const sel = document.getElementById('wu_f_name_preset');
+            if (!sel) return;
+            sel.innerHTML = '<option value="">加载中…</option>';
+            try {
+                const json = await wu_api('/api/admin/product-presets');
+                wu_presets = (json.data && json.data.list) || [];
+                sel.innerHTML = '<option value="">— 从商品清单选择（自动填价格等） —</option>' + wu_presets.map((p, i) =>
+                    '<option value="' + i + '">' + wu_escape(p.name) + '（¥' + wu_escape(String(p.price)) + '）</option>').join('');
+                sel.onchange = wu_applyPreset;
+            } catch (e) {
+                console.error('[商品预设] 加载失败', e);
+                sel.innerHTML = '<option value="">清单加载失败，可直接手输名称</option>';
+            }
+        }
+
+        function wu_applyPreset() {
+            const sel = document.getElementById('wu_f_name_preset');
+            if (!sel || sel.value === '') return;
+            const p = wu_presets[Number(sel.value)];
+            if (!p) return;
+            const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+            setVal('wu_f_name', p.name);
+            setVal('wu_f_price', p.price);
+            setVal('wu_f_stock', p.stock || 0);
+            setVal('wu_f_desc', p.desc || '');
+            const cat = document.getElementById('wu_f_category');
+            if (cat && p.category) {
+                if (![...cat.options].some(o => o.value === p.category)) {
+                    cat.insertAdjacentHTML('beforeend', '<option value="' + wu_escape(p.category) + '">' + wu_escape(p.category) + '</option>');
+                }
+                cat.value = p.category;
+            }
+            const img = document.getElementById('wu_f_img');
+            if (img && p.img) {
+                if (![...img.options].some(o => o.value === p.img)) {
+                    img.insertAdjacentHTML('afterbegin', '<option value="' + wu_escape(p.img) + '">' + wu_escape(p.img) + '</option>');
+                }
+                img.value = p.img;
+                wu_updateImgPreview();
+            }
+        }
+
+        // 分类下拉：读取分类表，编辑时保留原值
+        async function wu_fillCategoryOptions(current) {
+            const sel = document.getElementById('wu_f_category');
+            if (!sel) return;
+            sel.innerHTML = '<option value="">加载中…</option>';
+            try {
+                const json = await wu_api('/api/admin/categories?page=1&size=100');
+                const list = (json.data && json.data.list) || [];
+                sel.innerHTML = '<option value="">请选择分类</option>' + list.map(c =>
+                    '<option value="' + wu_escape(c.name) + '">' + wu_escape(c.name) + '</option>').join('');
+                if (current) {
+                    if (!list.some(c => String(c.name) === String(current))) {
+                        sel.insertAdjacentHTML('beforeend',
+                            '<option value="' + wu_escape(current) + '">' + wu_escape(current) + '（不在分类表）</option>');
+                    }
+                    sel.value = current;
+                }
+            } catch (e) {
+                console.error('[分类下拉] 加载失败', e);
+                sel.innerHTML = '<option value="">分类加载失败，请检查后端</option>';
+            }
+        }
+
+        // 图片下拉：读取 frontend/images 下的全部图片，并实时预览
+        async function wu_fillImageOptions(current) {
+            const sel = document.getElementById('wu_f_img');
+            if (!sel) return;
+            sel.innerHTML = '<option value="">加载中…</option>';
+            try {
+                const json = await wu_api('/api/admin/images');
+                const list = (json.data && json.data.list) || [];
+                sel.innerHTML = list.map(p =>
+                    '<option value="' + wu_escape(p) + '">' + wu_escape(p) + '</option>').join('');
+                if (current) {
+                    if (!list.includes(current)) {
+                        sel.insertAdjacentHTML('afterbegin',
+                            '<option value="' + wu_escape(current) + '">' + wu_escape(current) + '</option>');
+                    }
+                    sel.value = current;
+                }
+                sel.onchange = wu_updateImgPreview;
+                wu_updateImgPreview();
+            } catch (e) {
+                console.error('[图片下拉] 加载失败', e);
+                sel.innerHTML = '<option value="">图片加载失败，请检查后端</option>';
+            }
+        }
+
+        function wu_updateImgPreview() {
+            const sel = document.getElementById('wu_f_img');
+            const img = document.getElementById('wu_f_img-preview');
+            if (!sel || !img) return;
+            if (sel.value) {
+                img.src = (window.WU_API_BASE || '') + '/' + sel.value;
+                img.style.display = 'block';
+            } else {
+                img.style.display = 'none';
+            }
+        }
+
         async function wu_saveModal() {
             const modal = wu_state.modal;
             if (!modal) return;
 
             const editing = modal.id !== null && modal.id !== undefined;
-            const url = '/api/admin/' + modal.type + (editing ? '/' + encodeURIComponent(modal.id) : '');
+            const url = (window.WU_API_BASE || '') + '/api/admin/' + modal.type + (editing ? '/' + encodeURIComponent(modal.id) : '');
             let body;
 
             if (modal.type === 'products') {
