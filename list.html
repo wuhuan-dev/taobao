@@ -128,43 +128,12 @@ body { background:#f4f4f4; display:flex; justify-content:center; font-family:-ap
 <script>
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-// 原图商品（放最前）+ 原有商品（保留）
-const newData = {
-  men: [
-    { id:'list_m1', title:'悟空有货美式复古解构拼接夹克男', tm:false, d12:true, sales:'49万+穿搭看过 | 店铺已圈粉622.1万人', price:'119.33', pt:'直降价', sold:'6000+人付款', tags:[['限时','red'],['直降33元','red'],['满100减12','red'],['先用后付','gray']], hot:'', shop:'本月上新1498件 悟空有货原创…', img:'images/pages/list_m1.jpg' },
-    { id:'list_m2', title:'拉夏贝尔假两件长袖卫衣秋季男士', tm:false, d12:false, sales:'', price:'96.18', pt:'直降价', sold:'1000+人付款', tags:[['正在秒杀','red'],['直降11元','red'],['满100减12','red'],['退货宝','g'],['包邮','gray']], hot:'', shop:'月上新1千件 拉夏贝尔品牌官方店', img:'images/pages/list_m2.jpg' },
-    { id:'list_m3', title:'真维斯美式条纹POLO领套头毛衣男', tm:false, d12:true, sales:'', price:'77.6', pt:'直降价', sold:'4000+人付款', tags:[['退货宝','g'],['包邮','gray'],['全网低价','red'],['限时','red'],['直降1.6元','red'],['热销爆款','red']], hot:'柔系职场 热度+22%', shop:'月上新700+件 真维斯品牌男装…', img:'images/pages/list_m3.jpg' },
-    { id:'list_m4', title:'美式风半拉链立领卫衣男 宽松百搭', tm:false, d12:true, sales:'', price:'60.3', pt:'直降价', sold:'3000+人付款', tags:[['退货宝','g'],['24小时内发货','gray'],['包邮','gray']], hot:'入选广州产地男装店铺榜', shop:'', img:'images/pages/list_m4.jpg' }
-  ],
-  women: [
-    { id:'list_w1', title:'美式座山雕大毛领条纹羽绒服女', tm:true, d12:true, sales:'', price:'148.89', pt:'补贴价', sold:'2000+人付款', tags:[['限时','red'],['补贴8元','red'],['官方立减12%','red'],['热销爆款','red']], hot:'暖乎乎穿搭 热度+25%', shop:'10年老店 咖加旗舰店 进店', img:'images/pages/list_w1.jpg' },
-    { id:'list_w2', title:'显瘦慵懒风条纹毛衣阔腿裤套装女', tm:false, d12:false, sales:'5000+人感兴趣', price:'106.75', pt:'补贴价', sold:'1万+人看过', tags:[['退货宝','g'],['包邮','gray'],['满100减12','red'],['超级立减18元','red'],['冬上新','gray']], hot:'', shop:'回头客10万+ 朝九晚五衣研社', img:'images/pages/list_w2.jpg' },
-    { id:'list_w3', title:'JEEP粉色座山雕棉服外套女冬季', tm:false, d12:true, sales:'', price:'168', pt:'优惠后', sold:'1000+人付款', tags:[['官方立减20%','red'],['包邮','gray']], hot:'里外皆暖搭 热度+24%', shop:'月上新200+件 JEEPSPIRIT 品…', img:'images/pages/list_w3.jpg' },
-    { id:'list_w4', title:'韩系毛呢棉服女 2026冬季新款', tm:true, d12:true, sales:'', price:'123', pt:'补贴价', sold:'1万+人付款', tags:[['退货宝','g'],['包邮','gray']], hot:'同款优选·67%用户选购', shop:'', img:'images/pages/list_w4.jpg' }
-  ]
-};
-
-const oldData = {
-  women: [
-    { id:101, title:"d'zzit地素长袖针织衫冬新款", price:"723", sold:"700+人付款", tags:[], img:"images/women1.png" },
-    { id:102, title:"大码胖mm假两件拼接T恤美式复古", price:"39.68", sold:"3000+人付款", tags:[], img:"images/women2.png" },
-    { id:103, title:"精梳纯棉长袖T恤2XL建议135-155斤", price:"30.95", sold:"200+人付款", tags:[], img:"images/women3.png" },
-    { id:104, title:"300斤大码正肩亨利领长袖T恤", price:"35.9", sold:"8000+人付款", tags:[], img:"images/women4.png" }
-  ],
-  men: [
-    { id:201, title:"FILA斐乐官方针织休闲运动裤男", price:"393.69", sold:"7000+人付款", tags:[], img:"images/men1.png" },
-    { id:202, title:"英伦雅痞假两件格纹衬衫男秋季", price:"120.5", sold:"1万+人付款", tags:[], img:"images/men2.png" },
-    { id:203, title:"WASSUP VALS宽松夹克套装", price:"189.16", sold:"2000+人付款", tags:[], img:"images/men3.png" },
-    { id:204, title:"美式复古解构拼接夹克3XL", price:"155", sold:"1000+人付款", tags:[], img:"images/men4.png" }
-  ]
-};
-
 // 接口基础地址：本地同源，线上由 js/wu_config.js 指向云端后端
 function apiUrl(p){
   return window.wuApi ? window.wuApi(p) : p;
 }
 
-// 渲染商品卡片（数据来自接口或兜底数组）
+// 原图商品（放最前）+ 原有商品（保留）
 function renderItems(items){
   let html = '';
   items.forEach(it => {
@@ -185,12 +154,7 @@ function renderItems(items){
   document.getElementById('wu_list').innerHTML = html;
 }
 
-// 兜底数据（接口不可用时使用）
-function fallbackItems(type){
-  return [...newData[type], ...oldData[type]];
-}
-
-// 从商品接口取数渲染，失败时回退本地数据
+// 从商品接口取数渲染（数据全部来自后端数据库，不使用本地写死数据）
 async function render(type){
   const isMen = type === 'men';
   const category = isMen ? '男装' : '女装';
@@ -204,16 +168,22 @@ async function render(type){
     const res = await fetch(apiUrl('/api/products/list?category=' + encodeURIComponent(category) + '&page=1&size=50'));
     const json = await res.json();
     console.log('[商品列表接口]', json);
-    if (json && json.code === 0 && json.data && Array.isArray(json.data.list) && json.data.list.length) {
-      const list = json.data.list.slice().sort((a, b) => (Number(a.sort) || 0) - (Number(b.sort) || 0));
-      renderItems(list);
-      return;
-    }
-    throw new Error((json && json.msg) || '接口返回数据为空');
+    if (!json || json.code !== 0) throw new Error((json && json.msg) || '接口返回异常');
+    const list = (json.data && Array.isArray(json.data.list)) ? json.data.list : [];
+    if (!list.length) { renderEmpty(category + '暂无商品', '在后台新增该分类商品后，这里会实时显示'); return; }
+    renderItems(list.slice().sort((a, b) => (Number(a.sort) || 0) - (Number(b.sort) || 0)));
   } catch (err) {
-    console.error('[商品列表接口] 取数失败，使用兜底数据：', err);
-    renderItems(fallbackItems(type));
+    console.error('[商品列表接口] 取数失败：', err);
+    renderEmpty('商品数据加载失败', '请检查后端服务是否已启动（http://localhost:8028）');
   }
+}
+
+// 空态 / 错误提示
+function renderEmpty(text, tip){
+  document.getElementById('wu_list').innerHTML =
+    '<div style="padding:48px 16px;text-align:center;color:#999;font-size:13px;">'
+    + '<p style="font-size:15px;color:#666;margin-bottom:8px;">' + text + '</p>'
+    + '<p>' + (tip || '') + '</p></div>';
 }
 
 (async function(){
