@@ -1,178 +1,146 @@
-# 淘宝网页仿制 + 智能导购客服（LLM 应用设计）
+# 淘宝 App 移动端还原 + AI 智能导购「小淘」
 
-**学号：** 24001011028  
-**姓名：** wuhuan  
-**课程：** 高级网页设计 I  
-**实验：** LLM 应用设计（综合设计性）
+| 姓名 | 学号 | 班级 | 课程 |
+| --- | --- | --- | --- |
+| 吴欢 | 24001011028 | 计算机 24010 | 高级网页设计 I · 三级项目 |
 
-## 一、项目介绍
+用原生技术复刻淘宝移动端 16 个页面，自建 Express 后端与 SQLite 数据库，商品、用户数据全部来自真实接口，并接入大模型实现导购客服「小淘」（多轮对话、流式输出、会话管理）。课程作业，与淘宝官方无关。
 
-本项目在原有淘宝仿制静态页面的基础上，增加了基于大语言模型的**智能导购客服“小淘”**。系统采用前后端分离架构：
+## 1. 项目概况
 
-- 前端：原生 HTML/CSS/JavaScript，共 11 个前台页面（首页、分类、女装/男装列表、详情、购物车、登录、注册、个人中心、设置、消息、AI 导购）和 1 个后台管理页；
-- 中间层：Node.js + Express，负责保管 API Key、转发大模型请求、跨域处理、统一响应与日志；
-- 模型服务：硅基流动 SiliconFlow，默认模型 `deepseek-ai/DeepSeek-V4-Flash`；
-- 数据层：路径 A 真实数据库，使用 Node.js 内置 `node:sqlite` 存储商品 / 分类 / 用户（`wu_product` / `wu_category` / `wu_user`），AI 会话仍使用 JSON 文件持久化；首次运行自动从 JSON 迁移历史数据，并生成 `backend/database_export.sql` 数据库导出文件。另提供 MySQL 8.0 建表脚本 `backend/schema.sql` 供迁移参考。
+- **前端**：原生 HTML/CSS/ES6，无框架、无 CDN；16 个前台页面（首页、分类、女装/男装列表、详情、购物车、登录、注册、个人中心、设置、关于、逛逛视频、菜鸟、工厂直供、天猫、试用中心、红包活动）+ 1 个后台页，移动端 414px 居中，类名统一 `wu_` 前缀
+- **后端**：Node.js + Express，RESTful 风格，全部接口以 `/api/` 开头，路由（Controller）与业务（Service）分层，统一响应 `{ code, msg, data }`，静态托管 `frontend/`
+- **数据库**：SQLite（`node:sqlite`），3 张业务表 `wu_product` / `wu_category` / `wu_user`，商品表初始为空，数据由后台新增写入；AI 会话单独存 JSON
+- **大模型**：硅基流动 `deepseek-ai/DeepSeek-V4-Flash`，实现导购问答、流式输出、上下文压缩，密钥仅存 `backend/.env`
 
-## 二、目录结构
+## 2. 快速开始
+
+环境：Node.js 22.5+、Chrome/Edge；无需安装数据库；端口固定 **8028**。
+
+```bash
+cd backend
+npm install
+copy .env.example .env    # 填 LLM_API_KEY
+npm start
+```
+
+| 入口 | 地址 |
+| --- | --- |
+| 首页 | <http://localhost:8028/> |
+| AI 导购 | <http://localhost:8028/ai.html> |
+| 后台 | <http://localhost:8028/admin.html>（`admin / 123456`） |
+
+数据库初始为**空库**，首页显示「暂无商品」是正常现象。演示：后台「商品管理 → 新增」（名称可从预设下拉选，价格分类图片自动带出）→ 前台刷新即出现。想预置 20 条演示商品：`$env:WU_SEED_PRODUCTS='1'; npm start`。
+
+## 3. 目录结构
 
 ```
-├─ frontend/                 前端页面（Express 静态托管）
-│  ├─ index.html             淘宝首页（底部导航含 AI 导购入口）
-│  ├─ ai.html / category.html / list.html / detail.html / cart.html
-│  ├─ login.html / register.html / profile.html / settings.html
-│  ├─ about.html / admin.html / data.json
-│  ├─ css/                   style.css / ai.css
-│  ├─ js/                    main.js / ai.js / wu_auth_ui.js
-│  ├─ fonts/                 iconfont 图标（预留）
-│  └─ images/                图片与 SVG 图标
-├─ backend/                  后端中间层
-│  ├─ server.js              入口（跨域、日志、静态托管、路由）
-│  ├─ routes/                ai.js / user.js / products.js / admin.js
-│  ├─ services/wu_auth.js    密码哈希、HMAC Token、后台角色鉴权
-│  ├─ services/llm.js        大模型调用（流式 + 非流式）
-│  ├─ services/context.js    Token 预算与历史压缩
-│  ├─ services/store.js      会话存储
-│  ├─ prompts/system.js      系统提示词
-│  ├─ .env.example           配置模板
-│  ├─ wuhuan_interface.md      接口清单
-│  ├─ wuhuan_database.md       数据表设计
-│  ├─ database_export.sql     SQLite 导出（含测试数据）
-│  └─ schema.sql             MySQL 建表脚本
-├─ AGENTS.md                 开发规约
-├─ wuhuan_prompt.md         AI 开发提示词记录
+24001011028-wuhuan/
+├─ frontend/                      前端页面（Express 静态托管）
+│  ├─ index.html                  首页：商品瀑布流、底部导航
+│  ├─ category.html               分类：左上角三横线抽屉
+│  ├─ list.html                   女装 / 男装列表（?type=women|men）
+│  ├─ detail.html                 商品详情（?id=）
+│  ├─ cart.html                   购物车（未登录跳转登录页）
+│  ├─ login.html / register.html  登录 / 注册（图形验证码）
+│  ├─ profile / settings / about.html
+│  ├─ ai.html                     AI 智能导购
+│  ├─ admin.html                  后台管理（PC 布局）
+│  ├─ cainiao / factory / tmall / utrial / redpacket.html
+│  └─ css/  js/  fonts/  images/
+├─ backend/
+│  ├─ server.js                   入口：跨域、日志、静态托管、路由挂载
+│  ├─ routes/                     products / user / admin / ai（Controller）
+│  ├─ services/                   wu_db / wu_auth / llm / context / store
+│  ├─ prompts/system.js           系统提示词
+│  ├─ data/                       SQLite 数据文件、商品预设清单
+│  ├─ wuhuan_interface.md         接口文档（参数与响应示例）
+│  ├─ wuhuan_database.md          数据库文档（建表 SQL）
+│  └─ wuhuan_postman_collection.json
+├─ AGENTS.md                      开发规约
+├─ wuhuan_prompt.md               提示词记录
 └─ README.md
 ```
 
-## 三、环境要求
+## 4. 功能
 
-- Node.js 22.5 及以上（SQLite 使用 Node 内置 `node:sqlite`；低版本自动降级为 JSON 存储）
-- 硅基流动账号与 API Key（或任意 OpenAI 兼容平台）
-- 浏览器：Chrome / Edge
-- 无需额外安装数据库：SQLite 数据文件自动生成于 `backend/data/taobao_ai.sqlite`
+- **AI 导购**：多轮上下文、SSE 逐字输出与中断、超 Token 自动摘要压缩、会话新建/改名/删除/导出、提示词约束不编造优惠
+- **商品与账号**：首页瀑布流、分类与男女装列表、详情加购，均走接口；登录注册含图形验证码；购物车与个人中心未登录拦截
+- **后台**：PC 布局，4 个 KPI、三张 Canvas 图表、库存预警；指标卡/图例/预警行可点击跳转筛选；商品分类图片名称均为下拉选择
 
-## 四、启动步骤
+## 5. 技术选型
 
-```bash
-# 1. 安装后端依赖
-cd backend
-npm install
-
-# 2. 配置密钥
-copy .env.example .env      # Windows
-# 编辑 .env，填写 LLM_API_KEY=sk-xxxx
-# 如需更换模型，修改 LLM_MODEL
-# 部署前修改 TOKEN_SECRET 为随机字符串（后台 HMAC 令牌签名密钥）
-
-# 3. 启动服务
-npm start
-```
-
-浏览器访问：
-
-- 首页：<http://localhost:8028/>
-- AI 智能导购：<http://localhost:8028/ai.html>
-
-`.env` 已被 `.gitignore` 排除，密钥不会进入代码仓库。
-
-## 五、功能清单
-
-### 1. AI 智能导购客服
-
-- 多轮对话：按会话保存上下文，刷新页面后可从会话列表回放历史。
-- 流式输出：SSE 逐字渲染，支持“停止”中断。
-- 上下文压缩：估算 Token 超过 `CONTEXT_TOKEN_BUDGET`（默认 3000）时，早期消息自动摘要并写入会话摘要，页面顶部展示摘要。
-- 会话管理：新建、切换、重命名、删除、导出 Markdown。
-- 错误处理：未配置密钥、超时、上游异常均以统一格式提示。
-- 提示词约束：角色、任务、约束、输出格式四要素 + 店铺事实清单，避免编造价格与优惠。
-
-### 2. 原有淘宝页面
-
-首页商品瀑布流、分类页、商品详情数量与总价计算、购物车（localStorage 持久化）、图形验证码登录、注册、个人中心、设置、消息中心、后台数据表格等，均保持原有功能与移动端布局。后台接口在 token 鉴权基础上增加管理员角色校验，普通登录用户访问返回 403。
-
-## 六、接口摘要
-
-| 方法 | 路径 | 说明 |
+| 层 | 选型 | 理由 |
 | --- | --- | --- |
-| GET | /api/ai/config | 模型配置（不含密钥） |
-| GET | /api/ai/prompt | 系统提示词全文 |
-| GET | /api/ai/conversations | 会话列表 |
-| POST | /api/ai/conversations | 新建会话 |
-| GET | /api/ai/conversations/:id | 会话详情 |
-| PATCH | /api/ai/conversations/:id | 重命名 |
-| DELETE | /api/ai/conversations/:id | 删除 |
-| GET | /api/ai/conversations/:id/export | 导出 Markdown |
-| POST | /api/ai/chat | 聊天（默认 SSE 流式） |
+| 页面 | 原生 HTML/CSS/ES6 | 课程禁用框架与 CDN，手写 Flex/Grid 可控 |
+| 服务 | Node.js + Express | 轻量，路由/服务分层清晰便于答辩 |
+| 数据 | SQLite（`node:sqlite`） | 零安装单文件，易打包演示 |
+| 鉴权 | scrypt 加盐 + HMAC Token | 不存明文密码，无状态适合前后端分离 |
+| 模型 | 硅基流动 DeepSeek-V4-Flash | 国内直连，OpenAI 兼容，支持流式 |
 
-完整请求/响应示例见 [backend/wuhuan_interface.md](backend/wuhuan_interface.md)。
-
-## 七、数据库
-
-默认使用文件存储，无需 MySQL 即可运行。若需切换 MySQL：
-
-```bash
-mysql -u root -p < backend/schema.sql
+```
+页面 fetch ─▶ routes/（Controller：取参、校验、包响应）
+                 └▶ services/（Service：取数、鉴权、调模型）
+                        ├▶ SQLite 三张表
+                        ├▶ conversations.json（AI 会话）
+                        └▶ 大模型 API（SSE）
 ```
 
-表结构与测试数据说明见 [backend/wuhuan_database.md](backend/wuhuan_database.md)。
+## 6. 请求链路
 
-## 八、测试取证建议
-
-1. 启动后端后，终端会打印每次请求的完整提示词与模型返回内容，可截图作为“发送给 LLM 的提示词”。
-2. 浏览器按 F12 打开控制台，发送消息后可看到 `[发送给后端]` 与 `[收到模型信息]` 日志。
-3. 连续发送 10 轮以上对话，可触发“上下文压缩”，终端会打印 `[上下文压缩] 已将 N 条历史消息压缩为摘要`。
-
-## 九、说明
-
-前端页面未使用 Vue/React/Bootstrap 等第三方框架与 CDN，所有 CSS 类名使用 `wu_` 前缀；AI 相关新增代码同样遵循该约定。
-
-## 十、代码仓库
-
-| 平台 | 仓库地址 | 克隆命令 | 说明 |
+| 动作 | 请求 | 入口 | 表 |
 | --- | --- | --- | --- |
-| GitHub | <https://github.com/wuhuan-dev/taobao> | `git clone git@github.com:wuhuan-dev/taobao.git` | 主仓库，`main` 分支已提交推送 |
-| Gitee | <https://gitee.com/wu-huan-111/taobao-web-project> | `git clone https://gitee.com/wu-huan-111/taobao-web-project.git` | 国内镜像仓库，与 GitHub 保持同一份提交历史 |
+| 首页 | `GET /api/products/list?page=1&size=100` | `routes/products.js` | `wu_product` |
+| 女装列表 | `GET /api/products/list?category=女装` | 同上 | `wu_product`（过滤） |
+| 详情 | `GET /api/products/detail?id=3` | 同上 | `wu_product`（主键） |
+| 登录 | `GET /api/user/captcha` + `POST /api/user/login` | `routes/user.js` | `wu_user` |
+| 后台 | `GET /api/admin/stat/overview`（Bearer） | `routes/admin.js` | 三表聚合 |
+| AI | `POST /api/ai/chat`（`stream:true`） | `routes/ai.js` | 不查表，读会话 JSON，返回 SSE |
 
-- 本地远程名称：GitHub 为 `github`，Gitee 为 `origin`。
-- 推送 GitHub（使用本机已配置的 SSH 公钥）：`git push github main`
-- 推送 Gitee：`git push origin main`
+请求文件指代码写在哪（`list.html`），请求参数指本次携带的数据（`category=女装`），同路径不同参数即不同结果。AI 会话存 JSON，不是数据库表。
 
-## 十一、在线访问地址（发布网址）
+## 7. 数据表（3 张）
 
-| 用途 | 地址 | 说明 |
+| 表 | 内容 | 关键字段 |
 | --- | --- | --- |
-| GitHub Pages | <https://wuhuan-dev.github.io/taobao/> | 由 `gh-pages` 分支发布，公网可直接访问，纯静态 |
-| 云端后端（Node.js） | <https://37pj3al4sgkwhk21cvh.traesite.cn> | FunctionWeb 部署，提供 `/api` 接口，同时托管同一套前端页面 |
-| API 健康检查 | <https://37pj3al4sgkwhk21cvh.traesite.cn/api/health> | 返回 `{ "code": 0 }` 说明后端在线 |
-| 静态预览（备用） | <https://37ph2il3pwoxmpm3aig.traesite.cn> | 托管于公网 CDN，内容与 `gh-pages` 一致 |
+| `wu_product` | 商品 | name、price、img、category、stock、desc |
+| `wu_category` | 分类 | name、code |
+| `wu_user` | 账号 | username、passwordHash、salt、role |
 
-**接口地址配置**：统一在 `frontend/js/wu_config.js` 中维护。
+行结构统一 `id + data(JSON) + createdAt`。库文件 `backend/data/taobao_ai.sqlite`，建表 SQL 见 [wuhuan_database.md](backend/wuhuan_database.md)。
 
-- 本地访问（`localhost` / `127.0.0.1`）：自动使用同源接口，即 `http://localhost:8028/api/...`
-- 线上访问（GitHub Pages 等）：自动使用 `WU_CLOUD_API_BASE` 配置的云端后端地址
+## 8. 接口
 
-```js
-// frontend/js/wu_config.js
-var WU_CLOUD_API_BASE = 'https://37pj3al4sgkwhk21cvh.traesite.cn';
-```
+响应统一 `{ code, msg, data }`，`code=0` 成功；未登录 401、无权限 403。完整示例见 [wuhuan_interface.md](backend/wuhuan_interface.md)，可导入 [Postman 集合](backend/wuhuan_postman_collection.json)。
 
-> 云端后端使用 Node.js 20 运行，`node:sqlite` 不可用时自动降级为 JSON 存储；云平台文件系统为临时目录，重启或重新部署后数据会重置为种子数据。AI 对话需要 `LLM_API_KEY`，云端当前未注入密钥，因此在线版 AI 对话不可用，本机 `npm start` 后可用。
+| 模块 | 接口 |
+| --- | --- |
+| 商品 | `GET /api/products/list`、`/detail?id=`、`/search?keyword=` |
+| 用户 | `GET /api/user/captcha`、`POST /api/user/register`、`/login`、`GET /api/user/me` |
+| 后台 | `GET /api/admin/stat/overview`、`/products`、`/categories`、`/users`（增删改查）、`/images`、`/product-presets` |
+| AI | `GET /api/ai/config`、`/prompt`、`/conversations`（增删改查）、`POST /api/ai/chat`、`GET /api/ai/conversations/:id/export` |
 
-本地运行（页面 + 接口 + AI 对话全部可用）：
+## 9. 约定与安全
 
-```bash
-cd backend
-npm start
-# 访问 http://localhost:8028/
-```
+- 密钥只存 `backend/.env`（已 gitignore），接口只返回"是否已配置"
+- token 用 HMAC-SHA256 签名，含 uid 与 7 天有效期，篡改即失效
+- CSS 类名、JS 变量/函数、表名统一 `wu_` 前缀；文件头注释含姓名、学号、时间、模型
+- 前端接口日志与错误统一输出到控制台
 
-> `gh-pages` 分支只包含 `frontend/` 的静态文件，供 GitHub Pages 托管，不含后端接口；因此在线版可浏览页面与商品展示，AI 对话、登录注册、后台管理需在本机 `npm start` 后使用。
+## 10. 在线地址
 
-### 更新 GitHub Pages
+| 用途 | 地址 |
+| --- | --- |
+| 页面（GitHub Pages） | <https://wuhuan-dev.github.io/taobao/> |
+| 云端后端 | <https://37pj3al4sgkwhk21cvh.traesite.cn> |
+| GitHub / Gitee | <https://github.com/wuhuan-dev/taobao> / <https://gitee.com/wu-huan-111/taobao-web-project> |
 
-前端改动提交到 `main` 后，用以下命令把最新静态文件重新发布到 `gh-pages`：
+接口地址在 `frontend/js/wu_config.js` 维护：本地走同源，线上自动切云端。发布前端：`git subtree push --prefix frontend github gh-pages`。云端为临时目录，重启回到空库；未注入密钥，在线 AI 不可用。
 
-```powershell
-git subtree push --prefix frontend github gh-pages
-```
+## 11. 常见问题
 
+- **首页暂无商品**：初始空库，后台新增后出现
+- **关掉后端页面也打不开**：本机单进程，属正常；云端版页面可开
+- **AI 提示未配置密钥**：`.env` 缺 `LLM_API_KEY`
+- **双击 HTML 取不到数据**：须用 `http://localhost:8028/`，`file://` 会被跨域拦截
+- **后台改完前台没变**：Ctrl+F5 强刷，或后端未启动
